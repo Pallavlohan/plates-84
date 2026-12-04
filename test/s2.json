@@ -1,0 +1,5 @@
+[
+ {"name": "train", "date": "2026-12-04T09:30:00", "state": {"onboarded": true}, "actions": [["click", "#nav button[data-v=train]"], ["shot", "10-trainA"], ["click", ".li[data-v=ex]"], ["wait", 400], ["shot", "11-exsheet"], ["click", ".sheet .x"], ["click", ".seg button[data-v=pool]"], ["shot", "12-pool"], ["click", ".seg button[data-v=power]"], ["shot", "13-power"]]},
+ {"name": "fuel", "date": "2026-12-04T09:30:00", "state": {"onboarded": true}, "actions": [["click", "#nav button[data-v=fuel]"], ["shot", "14-fuel"], ["click", ".meal[data-arg='2']"], ["wait", 400], ["shot", "15-recipe"], ["click", ".sheet .x"], ["click", ".seg button[data-v=cook]"], ["shot", "16-fuelcook"], ["click", ".seg button[data-v=shop]"], ["shot", "17-shop"]]},
+ {"name": "plan2", "date": "2026-12-20T09:30:00", "state": {"onboarded": true}, "actions": [["click", "#nav button[data-v=plan]"], ["shot", "18-plan"]]}
+]

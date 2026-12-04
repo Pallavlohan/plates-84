@@ -1,0 +1,60 @@
+const store = {};
+global.window = global;
+global.localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+require('../web/data.js'); require('../web/engine.js');
+const E = ENG, D = PLAN;
+E.load();
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('FAIL', m); } };
+// calendar
+const kinds = []; for (let n = 1; n <= 14; n++) kinds.push(E.kind(n));
+console.log('days1-14', kinds.join(' '));
+ok(kinds.join('') === 'ASHRBSEARBSHRASEBR', 'pattern');
+ok(E.fmtDate(1, true) === 'Fri, Dec 4', 'date1 ' + E.fmtDate(1, true));
+ok(E.fmtDate(84) === 'Feb 25', 'date84 ' + E.fmtDate(84));
+ok(E.holiday(22) === 'Christmas Day' && E.holiday(23) === 'Boxing Day' && E.holiday(29) === "New Year's Day", 'holidays');
+ok(E.isTestDay(83) && E.kind(83) === 'B', 'test day 83 ' + E.kind(83));
+ok(E.isSwimTest(2) && E.isSwimTest(37) && E.isSwimTest(79), 'swim tests');
+ok(E.isWaistDay(3) && E.isWaistDay(10) && !E.isWaistDay(7), 'waist days');
+console.log('batch day3', JSON.stringify(E.batchFor(3)), 'day7', JSON.stringify(E.batchFor(7)), 'day84', JSON.stringify(E.batchFor(84)));
+ok(E.batchFor(3).days === 4 && E.batchFor(7).days === 3, 'batch sizes');
+console.log('power slots wk1', [1,4,6].map(E.powerSlot).join(','), 'wk2', [8,11,13].map(E.powerSlot).join(','));
+// workouts
+const w1 = E.workout(1); console.log('W1 A:', w1.items.map(i => i.exs.map(e => `${e.key}:${e.id} ${e.sets}x${e.lo}-${e.hi} rir${e.rir} sug ${e.sug.w}${e.sug.u}`).join(' | ')).join('\n  '));
+const w36 = E.workout(36); console.log('W6 (day36', E.kind(36) + '):', w36.items.map(i => i.exs.map(e => `${e.key}:${e.id} ${e.sets}x rir${e.rir}`).join(' | ')).join('; '), 'jog', w36.jog);
+const w50 = E.workout(50); console.log('W8 (day50', E.kind(50) + '):', w50.items.map(i => i.exs.map(e => `${e.id} ${e.sets}x${e.lo}-${e.hi} rir${e.rir}`).join(' | ')).join('; '));
+const w78 = E.workout(78); console.log('W12 (day78', E.kind(78) + '):', w78.items.map(i => i.exs.map(e => `${e.id} ${e.sets}x rir${e.rir}`).join(' | ')).join('; '));
+ok(w36.items[0].exs[0].sets === 2 && w36.items[4].exs[0].sets === 1, 'deload sets');
+ok(w78.items[0].exs[0].sets === 2 && w78.items[4].exs[0].sets === 1, 'taper sets');
+console.log('power wk1 d1', JSON.stringify(E.powerList(1).map(p => p.id)), 'd6', JSON.stringify(E.powerList(6)));
+console.log('power wk5 d29 (no ankle test)', JSON.stringify(E.powerList(29).map(p => p.id + (p.locked ? '(locked)' : ''))));
+S = E.S(); S.ankle.tests[28] = { pass: true }; 
+console.log('power wk5 after pass', JSON.stringify(E.powerList(29).map(p => p.id)), 'wk8 s1', JSON.stringify(E.powerList(50).map(p => p.id)), 'wk8 s2', JSON.stringify(E.powerList(53).map(p => p.id)));
+S.ankle.jog = { 36: 0, 41: 1 };
+console.log('wk8 s1 sprints ok', JSON.stringify(E.powerList(50).map(p => p.id)), 'wk11', JSON.stringify(E.powerList(71).map(p => p.id)));
+// progression
+S.hist.legpress = [{ d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 10, rir: 3 }, { w: 60, r: 9, rir: 3 }, { w: 60, r: 8, rir: 3 }] }];
+let s = E.suggest('legpress', 8, 8, 12, 2); console.log('after 10,9,8 ->', s.w, s.why); ok(s.w === 60, 'keep');
+S.hist.legpress.push({ d: 8, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 12, rir: 2 }, { w: 60, r: 12, rir: 2 }, { w: 60, r: 12, rir: 2 }] });
+s = E.suggest('legpress', 13, 8, 12, 2); console.log('after 12,12,12 ->', s.w, s.why); ok(s.w === 65, 'add');
+s = E.suggest('legpress', 50, 6, 10, 1); console.log('peak shift ->', s.w, s.why);
+s = E.suggest('inclinedb', 1, 8, 12, 3); console.log('first inclinedb ->', s.w, s.u, s.why);
+// check-in
+for (let n = 1; n <= 28; n++) E.day(n).w = 90 - n * 0.03;
+E.day(3).waist = 96; E.day(17).waist = 95.9; E.day(24).waist = 95.8;
+let c = E.checkin(14); console.log('ci14', c.verdict, c.rate && c.rate.toFixed(3));
+c = E.checkin(28); console.log('ci28', c.verdict, c.rate && c.rate.toFixed(3), 'wd', c.wd);
+ok(c.verdict === 'cut', 'cut verdict');
+for (let n = 1; n <= 28; n++) E.day(n).w = 90 - n * 0.1;
+c = E.checkin(28); console.log('ci28 fast', c.verdict, c.rate.toFixed(3)); ok(c.verdict === 'boost', 'boost');
+// macros, rice, levels
+console.log('macros d1', JSON.stringify(E.dayMacros(1)), 'd8', JSON.stringify(E.dayMacros(8)));
+S.riceLvl = -1; console.log('rice lvl -1', E.rice(0), E.rice(1), E.riceWater(0)); ok(E.rice(0) === 590 && E.rice(1) === 440, 'rice cut');
+S.riceLvl = 1; ok(E.rice(0) === 910 && E.rice(1) === 680, 'rice boost'); S.riceLvl = 0;
+console.log('level 0', JSON.stringify(E.level(0)), 'plates 100', JSON.stringify(E.plates(100)), 'plates 200', E.plates(200).map(p => p[0]).join('+'));
+console.log('items d3', E.items(3).map(i => i.key).join(','));
+console.log('swim d2', JSON.stringify(E.swimPlan(2).parts.map(p => p.what)));
+S.swim[2] = { t400: 420, t200: 200, pace: 110 };
+console.log('swim d5', JSON.stringify(E.swimPlan(5).parts.map(p => [p.what, p.target]))); console.log('swim d44', JSON.stringify(E.swimPlan(44).parts.map(p => p.what)));
+console.log('sessions', [1,2,3,22,28,36,42,83,84].map(n => `${n}:${E.session(n).name}[${E.session(n).tags.join('/')}]`).join(' '));
+E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.swapWarn(22, 23));
+console.log(fails ? `${fails} FAILURES` : 'ALL OK');

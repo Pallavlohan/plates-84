@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../web/rig.css">
+<style>body{background:#0E1420;color:#cfd6e0;font:12px sans-serif;margin:8px}
+.row{display:flex;gap:6px;align-items:center;margin-bottom:6px}.row b{width:120px;font-size:11px}
+.cell{width:var(--cw,220px);background:#161E2C;border-radius:6px;padding:2px}</style></head><body>
+<div id="out"></div>
+<script src="../web/rig.js"></script>
+<script>
+const ids = (new URLSearchParams(location.search).get('ids') || Object.keys(Rig.EX).join(',')).split(',');
+const ts = (new URLSearchParams(location.search).get('ts') || '0,0.25,0.5,0.75').split(',').map(Number);
+let h='';
+for (const id of ids){ h+=`<div class="row"><b>${id}</b>`+ts.map(t=>`<div class="cell">${Rig.svg(id,t,'a')}</div>`).join('')+`</div>`; }
+const cw=new URLSearchParams(location.search).get('cw'); if(cw) document.getElementById('out').style.setProperty('--cw',cw+'px'); document.getElementById('out').innerHTML=h;
+</script></body></html>

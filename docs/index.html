@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plates 84 — 84-day training and kitchen app for Android</title>
+<meta name="description" content="Plates 84 is an offline Android app for an 84-day lifting, swimming and meal-prep plan. 33 animated exercise figures, automatic weights, cook mode and a barbell that fills as you train.">
+<meta property="og:title" content="Plates 84">
+<meta property="og:description" content="84 days of lifting, swimming and cooking, one plate a day. Offline, free, no account.">
+<meta property="og:image" content="assets/screens/today.png">
+<meta name="theme-color" content="#0E1420">
+<link rel="icon" href="assets/icon.png">
+<link rel="stylesheet" href="assets/rig.css">
+<style>
+@font-face{font-family:Anton;src:url(assets/fonts/Anton-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:400;src:url(assets/fonts/FiraSans-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:500;src:url(assets/fonts/FiraSans-Medium.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:600;src:url(assets/fonts/FiraSans-SemiBold.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fira Sans";font-weight:700;src:url(assets/fonts/FiraSans-Bold.woff2) format("woff2");font-display:swap}
+:root{
+  --ink:#0E1420;--panel:#161E2C;--line:#26324A;--bone:#E6EBF2;--mute:#9AA7BA;
+  --red:#F0503C;--blue:#5B95F9;--yellow:#F5C518;--green:#33C47A;--cyan:#36C2D9;
+  --max:1120px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--bone);font:400 17px/1.6 "Fira Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px;border-radius:4px}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+h1,h2,h3{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1;margin:0}
+p{margin:0}
+
+/* top bar */
+.bar{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font:400 24px/1 Anton,sans-serif;letter-spacing:.02em}
+.brand img{width:36px;height:36px;border-radius:9px}
+.bar nav{display:flex;gap:28px;font-weight:500;font-size:15px;color:var(--mute)}
+.bar nav a{text-decoration:none}
+.bar nav a:hover{color:var(--bone)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:40px 0 56px}
+.hero h1{font-size:clamp(64px,10.5vw,148px);line-height:1}
+.hero h1 span{display:block}
+.lede{max-width:34em;margin-top:28px;font-size:20px;color:#C5CEDC}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:12px;font-weight:700;font-size:17px;text-decoration:none;border:2px solid transparent;transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.main{background:var(--red);color:#fff}
+.btn.main:hover{background:#ff6450}
+.btn.ghost{border-color:var(--line);color:var(--bone)}
+.btn.ghost:hover{border-color:var(--mute)}
+.fine{margin-top:16px;font-size:14px;color:var(--mute)}
+
+.phone{justify-self:center;width:318px;height:664px;border-radius:44px;background:#05080F;padding:10px;box-shadow:0 0 0 2px #2A3650,0 40px 80px -20px rgba(0,0,0,.7);position:relative}
+.phone .screen{width:298px;height:644px;border-radius:34px;overflow:hidden;background:var(--ink);position:relative}
+.phone iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform:scale(.764);transform-origin:0 0}
+
+/* plates strip: the 84 days */
+.strip{padding:28px 0 8px}
+.plates{display:grid;grid-template-columns:repeat(28,1fr);gap:6px}
+.pl{aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 0 0 4px rgba(255,255,255,.14)}
+.pl.rest{background:#DCE3EE}
+.strip small{display:block;margin-top:14px;color:var(--mute);font-size:14px}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;vertical-align:-1px}
+
+section{padding:88px 0 0}
+.head{max-width:36em;margin-bottom:36px}
+.head h2{font-size:clamp(40px,5.5vw,68px)}
+.head p{margin-top:16px;color:#C5CEDC}
+
+/* figures */
+.figs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.fig{background:var(--panel);border-radius:18px;padding:10px 10px 16px}
+.fig .art{background:#111826;border-radius:12px;padding:6px}
+.fig h3{font:600 15px/1.25 "Fira Sans",sans-serif;margin:12px 6px 0;letter-spacing:0}
+.fig p{margin:2px 6px 0;font-size:13.5px;color:var(--mute)}
+.more{margin-top:16px;color:var(--mute);font-size:15px}
+
+/* screens */
+.shots{display:flex;gap:18px;overflow-x:auto;padding-bottom:18px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.shot{flex:0 0 auto;width:250px;scroll-snap-align:start}
+.shot img{display:block;width:100%;height:auto;border-radius:22px;box-shadow:0 0 0 1px var(--line)}
+.shot h3{font:600 16px/1.3 "Fira Sans",sans-serif;margin-top:14px;letter-spacing:0}
+.shot p{font-size:14.5px;color:var(--mute);margin-top:2px}
+.shots::-webkit-scrollbar{height:8px}.shots::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+
+/* feature rows */
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:260px 1fr;gap:32px;padding:26px 0;border-bottom:1px solid var(--line)}
+.row h3{font-size:30px}
+.row p{color:#C5CEDC;max-width:42em}
+
+/* download */
+.dl{background:var(--panel);border-radius:28px;padding:48px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px}
+.dl h2{font-size:clamp(40px,5vw,60px)}
+.dl ol{margin:18px 0 0;padding-left:20px;color:#C5CEDC}
+.dl li{margin:6px 0}
+.dl .cta{margin-top:26px}
+.facts{margin:0;font-size:15px}
+.facts dt{color:var(--mute);margin-top:16px;font-size:13.5px}
+.facts dt:first-child{margin-top:0}
+.facts dd{margin:2px 0 0;word-break:break-all}
+.facts code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#C5CEDC}
+
+footer{padding:56px 0 64px;color:var(--mute);font-size:14.5px;display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer a{color:var(--bone)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:36px}
+  .figs{grid-template-columns:repeat(2,1fr)}
+  .row{grid-template-columns:1fr;gap:6px}
+  .dl{grid-template-columns:1fr;padding:30px;gap:32px}
+  .plates{grid-template-columns:repeat(21,1fr)}
+  .bar nav a:not(:last-child){display:none}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="36" height="36">Plates 84</a>
+    <nav aria-label="Sections"><a href="#lifts">Exercises</a><a href="#screens">Screens</a><a href="#what">What it does</a><a href="#get">Download</a></nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1><span>84 days.</span><span>One plate</span><span>a day.</span></h1>
+        <p class="lede">A training and kitchen app for the whole 84 days: lifting, swimming, and the food you cook to fuel it. It tells you what to do today, what weight to lift, and what to eat. It runs offline on your phone.</p>
+        <div class="cta">
+          <a class="btn main" href="https://github.com/Pallavlohan/plates-84/releases/latest/download/Plates-84-v1.0.apk">Download for Android</a>
+          <a class="btn ghost" href="app/">Try it in your browser</a>
+        </div>
+        <p class="fine">Free. No account, no ads, no internet permission. Android 7.0 or newer.</p>
+      </div>
+      <div class="phone" aria-label="The app, running live. Tap around.">
+        <div class="screen"><iframe src="app/index.html" title="Plates 84 running live" loading="lazy"></iframe></div>
+      </div>
+    </div>
+
+    <div class="strip" aria-label="The 84-day calendar">
+      <div class="plates" id="plates" role="img" aria-label="84 plates, one per day, coloured by the session"></div>
+      <small>Every day is a plate on the bar. The colour is the session.</small>
+      <div class="key">
+        <span><i style="background:var(--red)"></i>Gym A</span>
+        <span><i style="background:var(--blue)"></i>Gym B</span>
+        <span><i style="background:var(--yellow)"></i>Hard swim</span>
+        <span><i style="background:var(--green)"></i>Easy swim</span>
+        <span><i style="background:#DCE3EE"></i>Rest and cook</span>
+      </div>
+    </div>
+
+    <section id="lifts">
+      <div class="head">
+        <h2>Every exercise moves</h2>
+        <p>There are 33 animated figures, drawn for the app: all 16 gym lifts, the warm-ups, the jumps, the swim and the stretches. The muscle doing the work is lit up. These are live, not GIFs.</p>
+      </div>
+      <div class="figs" id="figs"></div>
+      <p class="more">The app also links each lift to a form video, for when you want to see it done by a person.</p>
+    </section>
+
+    <section id="screens">
+      <div class="head">
+        <h2>A day in the app</h2>
+        <p>Screens below show sample data from a pretend day 30.</p>
+      </div>
+      <div class="shots">
+        <figure class="shot" style="margin:0"><img src="assets/screens/today.png" alt="Today screen: Day 1, Gym A, a checklist for the day" loading="lazy" width="446" height="952"><h3>Today</h3><p>The session, the meals and the checklist for the day.</p></figure>
+        <figure class="shot" style="margin:0"><img src="assets/screens/player.png" alt="Workout player showing the leg press animation and a set logger" loading="lazy" width="446" height="952"><h3>Workout player</h3><p>Today's weight, the animation, a set logger and a rest timer.</p></figure>
+        <figure class="shot" style="margin:0"><img src="assets/screens/plan.png" alt="The 84-day calendar of coloured plates" loading="lazy" width="446" height="952"><h3>Plan</h3><p>All 84 days in four phases, with swaps and the easy week.</p></figure>
+        <figure class="shot" style="margin:0"><img src="assets/screens/fuel.png" alt="Fuel screen showing the daily menu and calories" loading="lazy" width="446" height="952"><h3>Fuel</h3><p>The menu, recipes, cook mode, shopping list and fixes.</p></figure>
+        <figure class="shot" style="margin:0"><img src="assets/screens/me.png" alt="Me screen showing a loaded barbell, streaks and a weight chart" loading="lazy" width="446" height="952"><h3>Me</h3><p>The barbell, streaks, badges, lifts and check-ins.</p></figure>
+      </div>
+    </section>
+
+    <section id="what">
+      <div class="head"><h2>What it does for you</h2></div>
+      <div class="rows">
+        <div class="row"><h3>Picks your weights</h3><p>It starts you light, then adds weight on its own once every set reaches the top of the rep range. Log weight, reps, reps left in the tank and ankle pain. It catches personal records and holds the plan back when something hurts.</p></div>
+        <div class="row"><h3>Sets your swim pace</h3><p>Enter your 200 m and 400 m test times and it works out both swim paces, easy and hard, then writes the sets.</p></div>
+        <div class="row"><h3>Runs the kitchen</h3><p>Cook mode gives you a minute-by-minute plan with timers, a container map and calculators for splitting rice, masala and dal. It resizes the batch for 4, 3 or 2 days.</p></div>
+        <div class="row"><h3>Tunes your food</h3><p>Every two weeks it looks at your 7-day weight average and your waist, then suggests a rice change. Nothing changes until you tap Apply.</p></div>
+        <div class="row"><h3>Makes it a game</h3><p>Every check and every record adds kilos to a barbell, up to 200 kg over 15 levels. There are streaks, 16 badges and confetti on a full day.</p></div>
+        <div class="row"><h3>Stays on your phone</h3><p>The app has no internet permission, so it can't send anything anywhere. Your data lives on the phone, and you can back it up to a file and restore it.</p></div>
+      </div>
+    </section>
+
+    <section id="get">
+      <div class="dl">
+        <div>
+          <h2>Get Plates 84</h2>
+          <ol>
+            <li>Download the APK on your phone.</li>
+            <li>Open it. When Android asks, allow installs from your browser or Files app.</li>
+            <li>Tap Install, then open Plates 84.</li>
+          </ol>
+          <div class="cta">
+            <a class="btn main" href="https://github.com/Pallavlohan/plates-84/releases/latest/download/Plates-84-v1.0.apk">Download APK (421 KB)</a>
+            <a class="btn ghost" href="https://github.com/Pallavlohan/plates-84">View the source</a>
+          </div>
+          <p class="fine">Back up your data from the Me tab now and then. Uninstalling the app deletes it.</p>
+        </div>
+        <dl class="facts">
+          <dt>Version</dt><dd>1.0</dd>
+          <dt>Package</dt><dd>com.pallav.plates</dd>
+          <dt>Permissions</dt><dd>Vibration only</dd>
+          <dt>SHA-256 of the APK</dt><dd><code>33d895d87ee9b21599a3846999ead350db56066ca4536970d27650b338521216</code></dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Plates 84 is a personal training tool, not medical advice. Stop a lift if something hurts.</span>
+    <span><a href="https://github.com/Pallavlohan/plates-84">Source on GitHub</a> · MIT licence</span>
+  </footer>
+</div>
+
+<script src="assets/rig.js"></script>
+<script>
+(function(){
+  /* 84 plates: gym, hard swim, rest, gym, easy swim, gym, rest; gym alternates A and B */
+  var pat=['g','sh','r','g','se','g','r'],g=0,h='';
+  for(var d=0;d<84;d++){
+    var k=pat[d%7],c,cls='';
+    if(k==='g'){c=(g++%2===0)?'var(--red)':'var(--blue)'}
+    else if(k==='sh')c='var(--yellow)';
+    else if(k==='se')c='var(--green)';
+    else{c='#DCE3EE';cls=' rest'}
+    h+='<span class="pl'+cls+'" style="--c:'+c+'"></span>';
+  }
+  document.getElementById('plates').innerHTML=h;
+
+  /* live exercise figures */
+  var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var set=[
+    ['legpress','a','Heavy legs, no balance needed'],
+    ['pulldown','b','Back width for the V shape'],
+    ['goblet','warm','Squat pattern with a light weight'],
+    ['rdl','a','Hamstrings and a strong hinge'],
+    ['facepull','b','Rear delts and healthy shoulders'],
+    ['boxjump','power','Power, once the ankle test passes'],
+    ['pallof','warm','Core that resists twisting'],
+    ['swim','swim','Side view, for the pool days']
+  ];
+  var out=document.getElementById('figs'),html='';
+  set.forEach(function(s,i){
+    var name=Rig.EX[s[0]].name;
+    html+='<figure class="fig" style="margin:0"><div class="art" id="f'+i+'"></div><h3>'+name+'</h3><p>'+s[2]+'</p></figure>';
+  });
+  out.innerHTML=html;
+  set.forEach(function(s,i){
+    var el=document.getElementById('f'+i);
+    Rig.mount(el,s[0],{col:s[1],play:!calm,t:calm?0.35:0,fps:30,phase:i*0.13});
+  });
+})();
+</script>
+</body>
+</html>

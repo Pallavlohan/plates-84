@@ -1,0 +1,16 @@
+[
+ {"name": "gym-player", "date": "2026-12-04T11:30:00", "state": {"onboarded": true}, "actions": [
+   ["click", "button[data-a=startSession]"], ["wait", 500], ["shot", "20-gym-warm"],
+   ["click", ".ov-foot .btn.pri"], ["shot", "21-gym-power"],
+   ["click", ".ov-foot .btn.pri"], ["shot", "22-gym-ex1"],
+   ["click", "button[data-a=logSet]"], ["wait", 700], ["shot", "23-gym-rest"],
+   ["click", "#restGo"], ["click", "button[data-a=logSet]"], ["click", "#restGo"], ["click", "button[data-a=logSet]"], ["click", "#restGo"],
+   ["scroll", ".ov-body", 400], ["shot", "24-gym-ex1-done"],
+   ["eval", "U.ov.st.i = 7; U.renderOv(true); null"], ["shot", "25-gym-pair"],
+   ["eval", "U.ov.st.i = U.ov.st.steps.length - 1; U.renderOv(true); null"], ["shot", "26-gym-done"]]},
+ {"name": "swimtest", "date": "2026-12-05T13:00:00", "state": {"onboarded": true}, "actions": [
+   ["click", "button[data-a=startSession]"], ["wait", 500], ["fill", "input[data-s=a]", "7:12"], ["fill", "input[data-s=b]", "3:25"], ["shot", "27-swimtest"]]},
+ {"name": "cook", "date": "2026-12-06T11:20:00", "state": {"onboarded": true}, "actions": [
+   ["click", "button[data-a=startSession]"], ["wait", 500], ["click", "button[data-a=cookClock]"], ["eval", "E=ENG; E.day(3).cook.start = Date.now() - 31*60000; E.save(); U.renderOv(true); null"], ["wait", 400], ["shot", "28-cook"], ["scroll", ".ov-body", 900], ["shot", "29-cook-steps"]]},
+ {"name": "mob", "date": "2026-12-06T11:20:00", "state": {"onboarded": true}, "actions": [["click", ".tl-row div[data-a=mob]"], ["wait", 500], ["click", "button[data-a=mobCtl]"], ["wait", 1200], ["shot", "30-mob"]]}
+]

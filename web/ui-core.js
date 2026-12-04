@@ -1,0 +1,308 @@
+/* Plates 84 — UI core: rendering, sheets, overlays, feedback, timers. */
+(function (G) {
+  'use strict';
+  const D = G.PLAN, E = G.ENG, R = G.Rig;
+  const U = G.U = { tab: 'today', dayN: null, sub: { train: 'A', fuel: 'today' }, sheets: [], ov: null, A: {}, V: {}, SH: {}, OV: {}, draft: {} };
+  const $ = U.$ = (s, el) => (el || document).querySelector(s);
+  U.$$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const S = U.S = () => E.S();
+  U.esc = s => String(s === undefined || s === null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  U.fw = w => { if (w === null || w === undefined || isNaN(w)) return '–'; const r = Math.round(w * 100) / 100; return String(r); };
+  U.f1 = x => (x === null || x === undefined || isNaN(x)) ? '–' : (Math.round(x * 10) / 10).toFixed(1);
+  U.fmtK = x => Math.round(x).toLocaleString('en-CA');
+  U.mmss = s => E.fmtSec(s);
+  U.ACC = { red: '#E5412D', blue: '#3F7FEA', yellow: '#F2C200', green: '#1FA463', white: '#EEF1F5' };
+  U.ACT = { red: '#fff', blue: '#fff', yellow: '#0B111B', green: '#fff', white: '#0B111B' };
+  U.MC = { m1: 'var(--m1)', m2: 'var(--m2)', m3: 'var(--m3)', m4: 'var(--m4)', rice: 'var(--rice)', prep: 'var(--prep)' };
+  U.accStyle = col => `--acc:${U.ACC[col]};--acc-tx:${U.ACT[col]}`;
+  U.rigCol = { A: 'a', B: 'b' };
+
+  const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  U.I = {
+    today: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.3"/>'),
+    plan: ic('<circle cx="5.5" cy="5.5" r="1.7"/><circle cx="12" cy="5.5" r="1.7"/><circle cx="18.5" cy="5.5" r="1.7"/><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/><circle cx="5.5" cy="18.5" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/><circle cx="18.5" cy="18.5" r="1.7"/>'),
+    train: ic('<path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/>'),
+    fuel: ic('<path d="M3 11.5h18a9 8 0 0 1-18 0zM8.5 8c0-1.6 1.2-2 1.2-3.6M12.5 8c0-1.6 1.2-2 1.2-3.6"/>'),
+    me: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/>'),
+    x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+    chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
+    left: ic('<path d="m15 6-6 6 6 6"/>'),
+    right: ic('<path d="m9 6 6 6-6 6"/>'),
+    timer: ic('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/>'),
+    play: ic('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
+    swap: ic('<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/>'),
+    check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    yt: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+  };
+
+  /* ---------- feedback ---------- */
+  let actx = null;
+  function tone(seq) {
+    if (!S().sound) return;
+    try {
+      actx = actx || new (G.AudioContext || G.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t0 = actx.currentTime + 0.01;
+      seq.forEach(([f, d, at, type, vol]) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = type || 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t0 + at);
+        g.gain.exponentialRampToValueAtTime(vol || 0.2, t0 + at + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + d);
+        o.connect(g); g.connect(actx.destination); o.start(t0 + at); o.stop(t0 + at + d + 0.03);
+      });
+    } catch (e) { /* audio unavailable */ }
+  }
+  U.sfx = {
+    clink: () => tone([[1568, 0.16, 0, 'triangle', 0.16], [2637, 0.2, 0.025, 'sine', 0.06]]),
+    done: () => tone([[784, 0.13, 0, 'triangle', 0.2], [988, 0.13, 0.11, 'triangle', 0.2], [1319, 0.34, 0.22, 'triangle', 0.22]]),
+    alarm: () => tone([[880, 0.16, 0, 'square', 0.1], [880, 0.16, 0.26, 'square', 0.1], [1175, 0.4, 0.52, 'square', 0.12]]),
+    level: () => tone([[523, 0.12, 0, 'triangle', 0.2], [659, 0.12, 0.1, 'triangle', 0.2], [784, 0.12, 0.2, 'triangle', 0.2], [1047, 0.45, 0.3, 'triangle', 0.22]]),
+  };
+  U.buzz = pat => {
+    if (!S().haptics) return;
+    try {
+      if (G.Android && G.Android.vibrate) G.Android.vibrate(String(pat));
+      else if (navigator.vibrate) navigator.vibrate(String(pat).split(',').map(Number));
+    } catch (e) { /* no vibration */ }
+  };
+  let toastT = 0;
+  U.toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('in'), 2600); };
+  U.confetti = () => {
+    if (G.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = $('#fx'), x = c.getContext('2d'), dpr = G.devicePixelRatio || 1;
+    const W = c.width = innerWidth * dpr, H = c.height = innerHeight * dpr;
+    const cols = ['#E5412D', '#3F7FEA', '#F2C200', '#1FA463', '#EEF1F5'];
+    const P = Array.from({ length: 120 }, () => ({ x: W / 2 + (Math.random() - 0.5) * W * 0.25, y: H * 0.42, vx: (Math.random() - 0.5) * W * 0.02, vy: -Math.random() * H * 0.022 - H * 0.006,
+      r: (5 + Math.random() * 7) * dpr, c: cols[Math.floor(Math.random() * 5)], a: Math.random() * 6, va: (Math.random() - 0.5) * 0.3, sq: Math.random() < 0.35 }));
+    const t0 = performance.now();
+    (function f(now) {
+      const t = now - t0; x.clearRect(0, 0, W, H);
+      P.forEach(p => {
+        p.vy += H * 0.00055; p.x += p.vx; p.y += p.vy; p.a += p.va;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.globalAlpha = Math.max(0, 1 - t / 1700); x.fillStyle = p.c;
+        if (p.sq) x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2);
+        else { x.beginPath(); x.ellipse(0, 0, p.r * 0.6, p.r * 0.6 * Math.abs(Math.cos(p.a)) + 1, 0, 0, 7); x.fill(); x.globalAlpha *= 0.5; x.fillStyle = '#0B111B'; x.beginPath(); x.arc(0, 0, p.r * 0.16, 0, 7); x.fill(); }
+        x.restore();
+      });
+      if (t < 1800) requestAnimationFrame(f); else x.clearRect(0, 0, W, H);
+    })(t0);
+  };
+  U.keepAwake = on => { try { if (G.Android && G.Android.keepAwake) G.Android.keepAwake(!!(on && S().awake)); } catch (e) { /* ignore */ } };
+
+  /* ---------- rendering ---------- */
+  U.mountRigs = root => {
+    U.$$('[data-rig]', root).forEach(el => {
+      if (el._rig && el._rig.ex && el._rig.ex.id === el.dataset.rig) return;
+      R.mount(el, el.dataset.rig, { col: el.dataset.col || 'a', fps: +(el.dataset.fps || 60), phase: +(el.dataset.ph || 0) });
+    });
+  };
+  U.rig = (id, col, cls, fps) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}></div>`;
+  U.render = keep => {
+    const m = $('#main'), st = m.scrollTop;
+    m.innerHTML = (U.V[U.tab] || U.V.today)();
+    m.scrollTop = keep ? st : 0;
+    U.renderNav();
+    U.mountRigs(m);
+  };
+  U.refresh = () => {
+    U.render(true);
+    if (U.sheets.length) U.renderSheet(true);
+    if (U.ov) U.renderOv(true);
+    U.checkRewards();
+  };
+  U.renderNav = () => {
+    const n = E.clampN(U.dayN !== null ? U.dayN : E.todayN());
+    const col = E.todayN() < 1 ? 'white' : (E.session(n) || { col: 'red' }).col;
+    const tabs = [['today', 'Today'], ['plan', 'Plan'], ['train', 'Train'], ['fuel', 'Fuel'], ['me', 'Me']];
+    $('#nav').style.setProperty('--acc', U.ACC[col] || U.ACC.red);
+    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}">${U.I[k]}<span>${l}</span></button>`).join('');
+  };
+
+  /* sheets */
+  U.openSheet = (name, arg) => { U.sheets.push({ name, arg }); U.renderSheet(false); };
+  U.closeSheet = () => {
+    const root = $('#sheet-root'), sh = root.querySelector('.sheet'), sc = root.querySelector('.scrim');
+    U.sheets.pop();
+    if (U.sheets.length) { U.renderSheet(false, true); return; }
+    if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) root.innerHTML = ''; }, 280); }
+  };
+  U.renderSheet = (keep, instant) => {
+    const s = U.sheets[U.sheets.length - 1], root = $('#sheet-root');
+    if (!s) { root.innerHTML = ''; return; }
+    const v = U.SH[s.name](s.arg);
+    let sh = root.querySelector('.sheet');
+    if (sh && keep) {
+      const b = sh.querySelector('.sh-body'), st = b.scrollTop;
+      sh.querySelector('.sh-head h2').innerHTML = v.title; b.innerHTML = v.body; b.scrollTop = st;
+    } else {
+      root.innerHTML = `<div class="scrim" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" style="${v.style || ''}"><div class="grab"></div><div class="sh-head"><h2>${v.title}</h2><button class="x" data-a="closeSheet" aria-label="Close">${U.I.x}</button></div><div class="sh-body">${v.body}</div></div>`;
+      sh = root.querySelector('.sheet');
+      const sc = root.querySelector('.scrim');
+      if (instant) { sh.classList.add('in'); sc.classList.add('in'); }
+      else { void sh.offsetHeight; requestAnimationFrame(() => { sh.classList.add('in'); sc.classList.add('in'); }); }
+      dragClose(sh);
+    }
+    U.mountRigs(root);
+  };
+  function dragClose(sh) {
+    let y0 = null, dy = 0;
+    const head = sh.querySelector('.grab'), hd = sh.querySelector('.sh-head');
+    const start = e => { y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; };
+    const move = e => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; };
+    const end = () => { if (y0 === null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 90) U.closeSheet(); y0 = null; };
+    [head, hd].forEach(el => { el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); });
+  }
+  /* overlays */
+  U.openOv = (name, arg, st) => { U.ov = { name, arg, st: st || {} }; document.body.classList.add('ov-open'); U.renderOv(false); if (U.OV[name].awake) U.keepAwake(true); };
+  U.closeOv = () => {
+    const root = $('#overlay-root'), o = root.querySelector('.ov');
+    if (U.ov && U.OV[U.ov.name].onClose) U.OV[U.ov.name].onClose(U.ov);
+    U.ov = null; U.keepAwake(false); document.body.classList.remove('ov-open');
+    if (o) { o.classList.remove('in'); setTimeout(() => { if (!U.ov) root.innerHTML = ''; }, 260); }
+    U.refresh();
+  };
+  U.renderOv = keep => {
+    const root = $('#overlay-root');
+    if (!U.ov) { root.innerHTML = ''; return; }
+    const v = U.OV[U.ov.name].render(U.ov);
+    let o = root.querySelector('.ov');
+    if (o && keep && o.dataset.name === U.ov.name) {
+      const b = o.querySelector('.ov-body'), st = b ? b.scrollTop : 0;
+      o.setAttribute('style', v.style || '');
+      o.querySelector('.ov-head').innerHTML = v.head;
+      if (b) { b.innerHTML = v.body; b.scrollTop = U.ov.resetScroll ? 0 : st; }
+      const f = o.querySelector('.ov-foot'); if (f) { f.innerHTML = v.foot || ''; f.classList.toggle('hide', !v.foot); }
+      const ex = o.querySelector('.ov-extra'); if (ex) ex.innerHTML = v.extra || '';
+      U.ov.resetScroll = false;
+    } else {
+      root.innerHTML = `<div class="ov" data-name="${U.ov.name}" style="${v.style || ''}" role="dialog" aria-modal="true"><div class="ov-head">${v.head}</div><div class="ov-body">${v.body}</div><div class="ov-foot${v.foot ? '' : ' hide'}">${v.foot || ''}</div><div class="ov-extra">${v.extra || ''}</div></div>`;
+      o = root.querySelector('.ov'); void o.offsetHeight;
+      requestAnimationFrame(() => o.classList.add('in'));
+    }
+    U.mountRigs(root);
+  };
+  U.ovHead = (title, sub, right) => `<button class="x" data-a="closeOv" aria-label="Close">${U.I.x}</button><div class="ttl"><b>${title}</b><span>${sub || ''}</span></div>${right || ''}`;
+
+  /* pickers (0–10 etc.) */
+  U.pick = (title, values, cur, cb) => {
+    const el = document.createElement('div');
+    el.className = 'pick';
+    el.innerHTML = `<div class="pp"><div class="row-flex"><b class="grow">${title}</b><button class="x" data-pk="x">${U.I.x}</button></div><div class="grid11">${values.map(v => `<button data-pk="${v}" class="${String(v) === String(cur) ? 'on' : ''}">${v}</button>`).join('')}</div></div>`;
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-pk]');
+      if (e.target === el || (b && b.dataset.pk === 'x')) { el.remove(); U.pickEl = null; return; }
+      if (b) { el.remove(); U.pickEl = null; cb(b.dataset.pk); }
+    });
+    document.body.appendChild(el); U.pickEl = el;
+  };
+  U.confirm = (title, text, yes, no, cb) => {
+    const el = document.createElement('div');
+    el.className = 'pick';
+    el.innerHTML = `<div class="pp"><b style="font-size:17px">${title}</b><p class="tx2" style="margin-top:8px;font-size:14.5px">${text}</p><div class="row-flex" style="margin-top:16px"><button class="btn grow" data-pk="0">${no || 'Cancel'}</button><button class="btn pri grow" data-pk="1" style="--acc:var(--yellow);--acc-tx:#0B111B">${yes}</button></div></div>`;
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-pk]');
+      if (e.target === el || b) { el.remove(); U.pickEl = null; if (b && b.dataset.pk === '1') cb(); }
+    });
+    document.body.appendChild(el); U.pickEl = el;
+  };
+
+  /* ---------- rewards ---------- */
+  let lastLevel = null;
+  U.checkRewards = () => {
+    const lv = E.level(E.xp()).i;
+    if (lastLevel !== null && lv > lastLevel) { U.sfx.level(); U.confetti(); U.toast(`Level up: the bar is now ${D.LEVELS[lv][0]} kg`); }
+    lastLevel = lv;
+    const t = E.todayN();
+    if (t >= 1 && t <= 84) {
+      const pct = E.score(t).pct;
+      if (U.lastPct !== undefined && pct > U.lastPct) {
+        if (U.lastPct < 1 && pct >= 1) { setTimeout(() => { U.confetti(); U.sfx.level(); U.toast(`Full plate: every box on Day ${t} ticked`); }, 200); }
+        else if (U.lastPct < 0.8 && pct >= 0.8) { U.sfx.done(); U.toast(`Day ${t} locked in. Streak: ${E.streak()} day${E.streak() === 1 ? '' : 's'}`); }
+      }
+      U.lastPct = pct;
+    }
+    const fresh = E.newBadges();
+    if (fresh.length) {
+      const b = D.BADGES.find(x => x.id === fresh[0]);
+      setTimeout(() => { U.confetti(); U.sfx.level(); U.openSheet('badge', b.id); }, 350);
+    }
+  };
+
+  /* ---------- timers ---------- */
+  U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); };
+  let lastPill = '';
+  U.tick = force => {
+    const now = Date.now();
+    (E.timers() || []).forEach(t => {
+      if (!t.fired && t.end <= now) { t.fired = true; E.save(); U.sfx.alarm(); U.buzz('400,150,400,150,600'); U.toast(`${t.label}: time’s up`); }
+    });
+    const act = (S().timers || []).filter(t => !t.fired || t.end > now - 20000).sort((a, b) => a.end - b.end);
+    const pill = $('#tpill');
+    if (act.length && !(U.ov && U.ov.name === 'gym' && U.ov.st.rest)) {
+      const t = act[0], left = Math.max(0, Math.ceil((t.end - now) / 1000));
+      const html = `${U.I.timer.replace('<svg', '<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')}<span>${U.esc(t.label)}</span><span class="num">${left ? U.mmss(left) : 'Done'}</span>${act.length > 1 ? `<span class="mu">+${act.length - 1}</span>` : ''}`;
+      if (html !== lastPill || force) { pill.innerHTML = html; lastPill = html; }
+      pill.classList.remove('hide'); pill.classList.toggle('ring', !left);
+    } else pill.classList.add('hide');
+    U.$$('[data-cd]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.cd - now) / 1000)); el.textContent = U.mmss(left); });
+    U.$$('[data-el]').forEach(el => { el.textContent = U.mmss(Math.max(0, (now - +el.dataset.el) / 1000)); });
+    if (U.ov && U.OV[U.ov.name].tick) U.OV[U.ov.name].tick(U.ov, now);
+  };
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-a]');
+    if (!el || el.hasAttribute('disabled')) return;
+    const fn = U.A[el.dataset.a];
+    if (fn) { e.preventDefault(); fn(el, e); }
+  });
+  document.addEventListener('change', e => {
+    const el = e.target.closest('[data-in]');
+    if (!el) return;
+    const fn = U.A[el.dataset.in];
+    if (fn) fn(el, e);
+  });
+  document.addEventListener('input', e => {
+    const el = e.target.closest('[data-live]');
+    if (el && U.L && U.L[el.dataset.live]) U.L[el.dataset.live](el, e);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && e.target.matches('input[data-in]')) e.target.blur();
+    if (e.key === 'Escape') G.appBack();
+  });
+  G.appBack = () => {
+    if (U.pickEl) { U.pickEl.remove(); U.pickEl = null; return true; }
+    if (U.ov) {
+      const o = U.OV[U.ov.name];
+      if (o.back && o.back(U.ov)) return true;
+      U.closeOv(); return true;
+    }
+    if (U.sheets.length) { U.closeSheet(); return true; }
+    if (U.tab !== 'today' || U.dayN !== null) { U.tab = 'today'; U.dayN = null; U.render(); return true; }
+    return false;
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) E.saveNow(); else U.refresh(); });
+  G.addEventListener('pagehide', () => E.saveNow());
+
+  U.A.tab = el => { U.tab = el.dataset.v; if (U.tab === 'today') U.dayN = null; U.render(); };
+  U.A.closeSheet = () => U.closeSheet();
+  U.A.closeOv = () => G.appBack();
+  U.A.sheet = el => U.openSheet(el.dataset.v, el.dataset.arg);
+  U.A.sub = el => { U.sub[el.dataset.t] = el.dataset.v; U.render(); };
+  U.A.timer = el => U.startTimer(el.dataset.l, +el.dataset.s, el.dataset.k);
+  U.A.timers = () => U.openSheet('timers');
+  U.A.stopTimer = el => { E.dropTimer(el.dataset.id); U.refresh(); U.tick(true); };
+  U.A.ext = el => { const url = el.dataset.url; if (G.Android && G.Android.openUrl) G.Android.openUrl(url); else G.open(url, '_blank', 'noopener'); };
+
+  U.init = () => {
+    E.load();
+    U.render();
+    U.tick(true);
+    setInterval(U.tick, 250);
+    if (!S().onboarded) U.openOv('onboard');
+    lastLevel = E.level(E.xp()).i;
+    E.newBadges();
+    document.getElementById('tpill').addEventListener('click', () => U.openSheet('timers'));
+  };
+})(window);

@@ -1,0 +1,12 @@
+# Signing key and local config: never commit these
+*.jks
+*.keystore
+keystore.properties
+local.properties
+# Build output
+android/build/
+android/app/build/
+android/.gradle/
+android/build.log
+dist/
+.DS_Store

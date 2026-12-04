@@ -1,0 +1,3 @@
+[{"name": "lockin", "date": "2026-12-05T09:30:00", "state": {"onboarded": true}, "actions": [
+  ["fill", "input[data-in=weigh]", "89.5"], ["click", ".chk[data-k=m1]"], ["click", ".chk[data-k=m2]"], ["click", ".chk[data-k=m3]"], ["click", ".chk[data-k=m4]"], ["click", ".chk[data-k=supp]"], ["click", ".chk[data-k=steps]"], ["click", ".chk[data-k=mob]"],
+  ["eval", "JSON.stringify(ENG.score(2))"], ["click", ".chk[data-k=bed]", 300], ["shot", "60-lockin"], ["click", "#nav button[data-v=fuel]"], ["shot", "61-fuel-tabs"]]}]

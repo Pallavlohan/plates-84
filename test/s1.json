@@ -1,0 +1,6 @@
+[
+ {"name": "onboarding", "state": null, "actions": [["shot", "01-onboard"]]},
+ {"name": "prestart", "state": {"onboarded": true}, "actions": [["shot", "02-prestart"], ["scroll", "#main", 700], ["shot", "03-prestart-b"]]},
+ {"name": "day1", "date": "2026-12-04T09:30:00", "state": {"onboarded": true}, "actions": [["shot", "04-day1"], ["scroll", "#main", 760], ["shot", "05-day1-b"], ["scroll", "#main", 1500], ["shot", "06-day1-c"]]},
+ {"name": "plan", "date": "2026-12-20T09:30:00", "state": {"onboarded": true}, "actions": [["click", "#nav button[data-v=plan]"], ["shot", "07-plan"], ["click", ".cp.today"], ["shot", "08-daysheet"]]}
+]

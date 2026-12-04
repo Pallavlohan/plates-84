@@ -1,0 +1,23 @@
+.rig{display:block;width:100%;height:auto;overflow:visible}
+.rig line{stroke-linecap:round;fill:none}
+.rig .rn{stroke:#E6EBF2}.rig .rnf{fill:#E6EBF2}
+.rig .rf{stroke:#7D889C}.rig .rff{fill:#7D889C}
+.rig .rh{stroke:var(--hl)}.rig .rhf{fill:var(--hl)}.rig .rh2{stroke:var(--hl);opacity:.5}
+.rig .p1{stroke:#5B6B85}.rig .p1f{fill:#5B6B85}.rig .p0f{fill:#0E1420}
+.rig .p2{stroke:#34425A}.rig .p2f{fill:#34425A}
+.rig .p3{stroke:#9AA7BA}.rig .p3f{fill:#9AA7BA}
+.rig .pc{stroke:#A9B5C7}
+.rig .pfl{stroke:#2C374A}
+.rig .pw{fill:#1A2231}
+.rig .pband{stroke:#33C47A}
+.rig .pball{fill:#B7793E}.rig .pseam{stroke:#7A4E24;fill:none;stroke-width:1.2}
+.rig .pbox{fill:#2A3446;stroke:#5B6B85;stroke-width:1.5}
+.rig .ptb{fill:#8C99AD;font:600 10px 'Fira Sans',sans-serif}
+.rig .pt{fill:#8C99AD;font:500 9px 'Fira Sans',sans-serif}.rig .pt2{fill:#6B778B;font:500 8.5px 'Fira Sans',sans-serif}
+.rig .pmark{stroke:#F5C518}
+.rig .pdash{stroke:#3A4659}
+.rig .pdoor{fill:#4A3D2C}
+.rig .pwater{fill:#13283F}.rig .psurf{stroke:#5FB4E6;stroke-width:1.6;fill:none}.rig .plane{stroke:#1F3D5C}
+.rig .parrow{stroke:#F5C518;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rig .pline{stroke:#5B6B85}
+.rig .ptouch{fill:none;stroke:#F5C518;stroke-width:1.5;opacity:.7}
