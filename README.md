@@ -2,7 +2,7 @@
 <p align="center"><b>84 days of lifting, swimming and cooking. One plate a day.</b><br>An offline Android app. No account, no ads, no internet permission.</p>
 
 <p align="center">
-  <a href="https://github.com/Pallavlohan/plates-84/releases/latest"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-F0503C?style=for-the-badge"></a>
+  <a href="https://pallavlohan.github.io/plates-84/download/Plates-84-v1.0.apk"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-F0503C?style=for-the-badge"></a>
   <a href="https://Pallavlohan.github.io/plates-84/"><img alt="Live site" src="https://img.shields.io/badge/Website-live-5B95F9?style=for-the-badge"></a>
   <a href="https://Pallavlohan.github.io/plates-84/app/"><img alt="Try in browser" src="https://img.shields.io/badge/Try%20it-in%20browser-33C47A?style=for-the-badge"></a>
 </p>
@@ -30,7 +30,7 @@ Plates 84 turns an 84-day plan into an app that tells you what to do today. The 
 
 ## Install
 
-1. Download `Plates-84-v1.0.apk` from the [latest release](https://github.com/Pallavlohan/plates-84/releases/latest) on your phone.
+1. Download `Plates-84-v1.0.apk` from the [download page](https://pallavlohan.github.io/plates-84/#get) on your phone.
 2. Open it. Allow installs from your browser or Files app when Android asks.
 3. Tap Install.
 
