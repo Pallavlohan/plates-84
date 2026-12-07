@@ -10,3 +10,5 @@ android/.gradle/
 android/build.log
 dist/
 .DS_Store
+shots/
+__pycache__/

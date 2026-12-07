@@ -1,13 +1,18 @@
 import sys, json, asyncio
 from playwright.async_api import async_playwright
-URL = "file:///home/claude/plates/dist/index.html"
+import os, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+URL = (ROOT / "dist" / "index.html").as_uri()
+CHROME = os.environ.get("CHROME_PATH") or None  # unset = Playwright's bundled Chromium
+SHOTS = ROOT / "shots" / "ui"
+SHOTS.mkdir(parents=True, exist_ok=True)
 def mockdate(iso):
     return """(() => { const fixed = new Date('%s').getTime(); const D = Date; const off = fixed - D.now();
       class MD extends D { constructor(...a) { if (a.length === 0) super(D.now() + off); else super(...a); } static now() { return D.now() + off; } }
       window.Date = MD; })();""" % iso
 async def run(scen):
     async with async_playwright() as p:
-        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"])
+        b = await p.chromium.launch(executable_path=CHROME, args=["--no-sandbox"])
         for sc in scen:
             ctx = await b.new_context(viewport={"width": 400, "height": 860}, device_scale_factor=2, has_touch=True, is_mobile=True)
             pg = await ctx.new_page()
@@ -26,7 +31,7 @@ async def run(scen):
                     elif kind == "eval": r = await pg.evaluate(a[1]); (print("  eval ->", str(r)[:300]) if r is not None else None); await pg.wait_for_timeout(350)
                     elif kind == "wait": await pg.wait_for_timeout(a[1])
                     elif kind == "scroll": await pg.evaluate(f"(document.querySelector('{a[1]}')||document.scrollingElement).scrollTop = {a[2]}"); await pg.wait_for_timeout(300)
-                    elif kind == "shot": await pg.screenshot(path=f"/home/claude/plates/shots/ui/{a[1]}.png"); print("  shot", a[1])
+                    elif kind == "shot": await pg.screenshot(path=str(SHOTS / f"{a[1]}.png")); print("  shot", a[1])
                     elif kind == "fill": await pg.fill(a[1], a[2]); await pg.press(a[1], "Enter"); await pg.wait_for_timeout(300)
                 except Exception as e:
                     errs.append(f"ACTION {a[:2]} failed: {str(e).splitlines()[0]}")
