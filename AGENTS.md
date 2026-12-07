@@ -45,9 +45,21 @@ cp dist/index.html docs/app/index.html && cp dist/index.html android/app/src/mai
 
 ## Build the APK
 
-Needs JDK 17+ and the Android SDK (`platforms;android-35`, `build-tools;35.0.0`). See README.md.
-Copy `dist/index.html` to `android/app/src/main/assets/index.html` before `./gradlew assembleRelease`.
-Release signing needs `android/keystore.properties`, which is intentionally not in git.
+Needs JDK 17+ and the Android SDK (`platforms;android-35`, `build-tools;35.0.0`). Verified on macOS with Homebrew:
+`brew install openjdk@17` and the SDK at `~/Library/Android/sdk`.
+
+```bash
+python3 tools/build.py && cp dist/index.html android/app/src/main/assets/index.html
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17 ANDROID_HOME="$HOME/Library/Android/sdk"
+cd android && ./gradlew assembleRelease     # writes app/build/outputs/apk/release/app-release.apk
+"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+- Release signing needs `android/keystore.properties` and the keystore file. Both stay outside git (the owner keeps them).
+  Always sign with the same key as v1.0, or Android refuses to install the update over the old app and the user's data is lost.
+  Compare the `apksigner` certificate SHA-256 with the previous APK before handing one over.
+- Raise `versionCode` in `android/app/build.gradle` on every release, or Android treats it as a downgrade.
+- Do not publish an APK to the project site (`docs/download/`) without the owner asking.
 
 ## Conventions
 
