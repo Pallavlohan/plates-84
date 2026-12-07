@@ -2131,6 +2131,23 @@ table.t tr.cur td{color:var(--yellow)}
     const m = D.MACROS, chia = n >= 8 ? 1 : 0, L = S.riceLvl;
     return { kcal: m.kcal + chia * 30 + L * D.RICE_STEP.kcal, p: m.p + chia + L * D.RICE_STEP.p, c: m.c + chia * 3 + L * D.RICE_STEP.c, f: m.f + chia * 2 };
   };
+  E.mealMacros = (mealNum, n) => {
+    const m = D.MEALS[mealNum - 1];
+    if (!m) return null;
+    if (m.n === 1 && n >= 8 && m.from8) return Object.assign({}, m.from8);
+    const L = S.riceLvl;
+    if (m.n === 2 || m.n === 4) {
+      const baseRice = m.n === 2 ? 125 : 65, frac = baseRice / 190;
+      return {
+        kcal: m.kcal + Math.round(L * D.RICE_STEP.kcal * frac),
+        p: m.p + Math.round(L * D.RICE_STEP.p * frac),
+        c: m.c + Math.round(L * D.RICE_STEP.c * frac),
+        f: m.f,
+        riceG: Math.max(0, baseRice + Math.round(L * 40 * frac)),
+      };
+    }
+    return { kcal: m.kcal, p: m.p, c: m.c, f: m.f };
+  };
 
   /* ---------- daily checklist + scoring ---------- */
   E.items = n => {
@@ -2827,8 +2844,8 @@ table.t tr.cur td{color:var(--yellow)}
       right: `<input class="inp n" style="width:92px" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="kg" value="${typeof L.w === 'number' ? L.w : ''}" data-in="weigh" data-n="${n}" aria-label="Weight in kg">` }));
     rows.push(tlRow({ time: '', stack: true, t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
       extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}" aria-pressed="${am === x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
-    const meal = (i, time, extraS) => { const m = D.MEALS[i - 1]; const kc = i === 1 && n >= 8 ? m.from8.kcal : m.kcal; const p = i === 1 && n >= 8 ? m.from8.p : m.p;
-      rows.push(tlRow({ time, t: `Meal ${i}: ${m.name}`, s: `${kc} kcal, ${p} g protein. ${m.src}.${extraS || ''}`, on: E.done(n, 'm' + i), a: 'sheet', attrs: `data-v="meal" data-arg="${i}"`, right: chkBtn(n, 'm' + i, E.done(n, 'm' + i), U.MC['m' + i]) })); };
+    const meal = (i, time, extraS) => { const m = D.MEALS[i - 1], mm = E.mealMacros(i, n);
+      rows.push(tlRow({ time, t: `Meal ${i}: ${m.name}`, s: `${mm.kcal} kcal, ${mm.p} g protein. ${m.src}.${extraS || ''}`, on: E.done(n, 'm' + i), a: 'sheet', attrs: `data-v="meal" data-arg="${i}|${n}"`, right: chkBtn(n, 'm' + i, E.done(n, 'm' + i), U.MC['m' + i]) })); };
     meal(1, '07:15', n >= 8 ? '' : ' Chia 6 g this week.');
     if (E.isWaistDay(n)) rows.push(tlRow({ time: '08:00', t: 'Waist at the navel', s: 'Before food, average of 3 readings', on: E.done(n, 'waist'),
       right: `<input class="inp n" style="width:92px" type="number" inputmode="decimal" step="0.1" placeholder="cm" value="${typeof L.waist === 'number' ? L.waist : ''}" data-in="waist" data-n="${n}" aria-label="Waist in cm">` }));
@@ -3130,12 +3147,12 @@ table.t tr.cur td{color:var(--yellow)}
   const LVL_NAME = l => l === 0 ? 'Normal' : l < 0 ? `Cut Toggle${l < -1 ? ' × ' + -l : ''}` : `Fuel Boost${l > 1 ? ' × ' + l : ''}`;
   function fuelToday() {
     const n = E.clampN(E.todayN()), m = E.dayMacros(n), L = S().riceLvl;
-    const kc = D.MEALS.map(x => (x.n === 1 && n >= 8 ? x.from8.kcal : x.kcal) + (x.n === 2 ? Math.round(L * 150 * 125 / 190) : x.n === 4 ? Math.round(L * 150 * 65 / 190) : 0));
-    const tot = kc.reduce((a, b) => a + b, 0);
+    const ms = D.MEALS.map(x => E.mealMacros(x.n, n));
+    const tot = ms.reduce((a, b) => a + b.kcal, 0);
     return `<p class="lead" style="margin-top:14px">One menu, the same every day, for at least the first 28 days. It’s your LockIn app’s Rotation A with the spirulina taken out.</p>
       <div class="macros"><div class="macro"><div class="num">${U.fmtK(m.kcal)}</div><div class="lb">kcal</div></div><div class="macro"><div class="num">${m.p}</div><div class="lb">g protein</div></div><div class="macro"><div class="num">${m.c}</div><div class="lb">g carbs</div></div><div class="macro"><div class="num">${m.f}</div><div class="lb">g fat</div></div></div>
-      <div class="mbar">${D.MEALS.map((x, i) => `<i style="--c:${U.MC['m' + x.n]};flex:${kc[i] / tot}"></i>`).join('')}</div>
-      <div style="margin-top:6px">${D.MEALS.map((x, i) => `<div class="meal" style="--c:${U.MC['m' + x.n]}" data-a="sheet" data-v="meal" data-arg="${x.n}"><span class="bar"></span><div><div class="xs mu">${x.time}, Meal ${x.n}</div><div class="b">${esc(x.name)}</div><div class="xs mu">${esc(x.how)}</div></div><div class="k">${kc[i]}<small>${x.n === 1 && n >= 8 ? x.from8.p : x.p} g protein</small></div></div>`).join('')}</div>
+      <div class="mbar">${D.MEALS.map((x, i) => `<i style="--c:${U.MC['m' + x.n]};flex:${ms[i].kcal / tot}"></i>`).join('')}</div>
+      <div style="margin-top:6px">${D.MEALS.map((x, i) => `<div class="meal" style="--c:${U.MC['m' + x.n]}" data-a="sheet" data-v="meal" data-arg="${x.n}|${n}"><span class="bar"></span><div><div class="xs mu">${x.time}, Meal ${x.n}</div><div class="b">${esc(x.name)}</div><div class="xs mu">${esc(x.how)}</div></div><div class="k">${ms[i].kcal}<small>${ms[i].p} g protein</small></div></div>`).join('')}</div>
       <p class="xs mu" style="margin-top:8px">From Day 8 the shake gets 12 g chia (about 2,630 kcal). ${esc(D.LOCKIN)}</p>
       <div class="sec"><h2>Rice level: ${LVL_NAME(L)}</h2><p class="lead">Only rice changes at a check-in. 4-day batch: ${E.rice(0)} g dry rice. 3-day batch: ${E.rice(1)} g.</p><button class="btn sm" style="margin-top:10px" data-a="sheet" data-v="rice">Change rice level</button></div>
       <div class="sec"><h2>Supplements</h2>${suppHTML()}</div>
@@ -3150,19 +3167,23 @@ table.t tr.cur td{color:var(--yellow)}
     <div class="chips" style="margin-top:14px">${[-2, -1, 0, 1, 2].map(l => `<button class="chipb ${S().riceLvl === l ? 'on y' : ''}" data-a="setRice" data-v="${l}">${l > 0 ? '+' : ''}${l}</button>`).join('')}</div>` });
   U.A.setRice = el => { S().riceLvl = +el.dataset.v; E.save(); U.toast(`Rice level: ${LVL_NAME(S().riceLvl)}`); U.refresh(); };
   function fuelRecipes() {
-    return `<div class="list" style="margin-top:14px">${D.MEALS.map(x => `<div class="li" data-a="sheet" data-v="meal" data-arg="${x.n}"><div class="pl" style="--c:${U.MC['m' + x.n]};width:46px;height:46px"><span class="num" style="font-size:20px">${x.n}</span></div><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${x.time}, ${x.kcal} kcal, ${x.p} g protein. ${esc(x.how)}.</div></div>${U.I.chev}</div>`).join('')}
+    const n = E.clampN(E.todayN());
+    return `<div class="list" style="margin-top:14px">${D.MEALS.map(x => { const mm = E.mealMacros(x.n, n); return `<div class="li" data-a="sheet" data-v="meal" data-arg="${x.n}|${n}"><div class="pl" style="--c:${U.MC['m' + x.n]};width:46px;height:46px"><span class="num" style="font-size:20px">${x.n}</span></div><div class="grow"><div class="t">${esc(x.name)}</div><div class="s">${x.time}, ${mm.kcal} kcal, ${mm.p} g protein. ${esc(x.how)}.</div></div>${U.I.chev}</div>`; }).join('')}
       ${[['ninja', 'Rice and dal in the Ninja', 'Both pressure-cooker jobs, step by step, and the parts system'], ['batch', 'Batch amounts and setup', 'What to weigh for 4, 3 or 2 days'], ['rhythm', 'Your week', 'The gym-day and cook-day rhythm, and how the batches line up']].map(([v, t, s]) => `<div class="li" data-a="sheet" data-v="${v}"><div class="pl white" style="width:46px;height:46px"><span class="num" style="font-size:16px">${v === 'ninja' ? 'N' : v === 'batch' ? 'g' : '7'}</span></div><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div>${U.I.chev}</div>`).join('')}</div>`;
   }
   U.SH.meal = arg => {
-    const m = D.MEALS[+arg - 1], c = U.MC['m' + m.n];
+    const [mn, nn] = String(arg).split('|'), n = +nn || E.clampN(E.todayN()), m = D.MEALS[+mn - 1], mm = E.mealMacros(m.n, n), c = U.MC['m' + m.n], L = S().riceLvl;
     const stepsHTML = `<ol class="steps" style="--c:${c}">${m.steps.map(s => `<li><b>${esc(s[0])}.</b> ${esc(s[1])}${s[2] ? ` <button class="btn xs" style="margin-left:4px" data-a="timer" data-l="${esc(s[0])}" data-s="${s[2]}">${U.I.timer}${mmss(s[2])}</button>` : ''}</li>`).join('')}</ol>`;
     const ing = m.ing ? `<table class="t"><tbody>${m.ing.map(r => `<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td></tr>`).join('')}</tbody></table>` :
-      `<table class="t"><thead><tr><th></th><th class="r">${m.n === 2 ? '1 bowl' : '1 plate'}</th><th class="r">4 days</th></tr></thead><tbody>${m.amounts.map(r => `${r[3] ? `<tr><td colspan="3" class="b" style="color:${c};padding-top:12px">${r[3]}</td></tr>` : ''}<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td><td class="r">${esc(r[2])}</td></tr>`).join('')}</tbody></table>`;
+      `<table class="t"><thead><tr><th></th><th class="r">${m.n === 2 ? '1 bowl' : '1 plate'}</th><th class="r">4 days</th></tr></thead><tbody>${m.amounts.map(r => {
+        const one = (r[0] === 'Basmati, dry' && mm.riceG !== undefined) ? `${mm.riceG} g` : r[1];
+        return `${r[3] ? `<tr><td colspan="3" class="b" style="color:${c};padding-top:12px">${r[3]}</td></tr>` : ''}<tr><td>${esc(r[0])}</td><td class="r">${esc(one)}</td><td class="r">${esc(r[2])}</td></tr>`;
+      }).join('')}</tbody></table>`;
     const extras = [].concat(m.extra ? [m.extra] : [], m.daily ? [m.daily] : [], m.extras || []);
     return { title: `Meal ${m.n}: ${esc(m.name)}`, body: `
       <div class="row-flex"><div class="pl" style="--c:${c};width:58px;height:58px"><span class="num" style="font-size:24px">${m.n}</span></div><div class="grow"><div class="b">${m.time} ${m.n === 2 ? 'after the gym or pool' : ''}</div><div class="mu sm">${esc(m.how)}</div></div></div>
-      <div class="macros"><div class="macro"><div class="num">${m.kcal}</div><div class="lb">kcal</div></div><div class="macro"><div class="num">${m.p}</div><div class="lb">g protein</div></div><div class="macro"><div class="num">${m.c}</div><div class="lb">g carbs</div></div><div class="macro"><div class="num">${m.f}</div><div class="lb">g fat</div></div></div>
-      <p class="xs mu" style="margin-top:6px">${m.leu} g leucine.${m.from8 ? ` From Day 8, with 12 g chia: ${m.from8.kcal} kcal, ${m.from8.p} g protein, ${m.from8.c} g carbs, ${m.from8.f} g fat.` : ''}</p>
+      <div class="macros"><div class="macro"><div class="num">${mm.kcal}</div><div class="lb">kcal</div></div><div class="macro"><div class="num">${mm.p}</div><div class="lb">g protein</div></div><div class="macro"><div class="num">${mm.c}</div><div class="lb">g carbs</div></div><div class="macro"><div class="num">${mm.f}</div><div class="lb">g fat</div></div></div>
+      <p class="xs mu" style="margin-top:6px">${m.leu} g leucine.${m.from8 ? (n >= 8 ? ` Includes 12 g chia (Days 1–7 used 6 g: ${m.kcal} kcal).` : ` From Day 8, with 12 g chia: ${m.from8.kcal} kcal, ${m.from8.p} g protein, ${m.from8.c} g carbs, ${m.from8.f} g fat.`) : ''}${(m.n === 2 || m.n === 4) && L !== 0 ? ` Adjusted for ${LVL_NAME(L)} (${mm.riceG} g dry rice).` : ''}</p>
       <div class="sec" style="margin-top:18px"><h2 class="h3" style="margin-bottom:6px">${m.ing ? 'One serving' : 'Amounts'}</h2>${ing}${m.spices ? `<p class="sm tx2" style="margin-top:10px"><b>Spices, 4-day batch.</b> ${esc(m.spices)}</p>` : ''}</div>
       <div class="sec" style="margin-top:18px"><h2 class="h3" style="margin-bottom:4px">${m.n === 2 || m.n === 4 ? 'On cook day' : 'Method'}</h2>${stepsHTML}</div>
       ${extras.map(x => `<div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:4px">${esc(x.title)}</h2><ol class="steps" style="--c:${c}">${x.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>${x.timer ? `<button class="btn xs" style="margin-top:8px" data-a="timer" data-l="Dinner veg" data-s="${x.timer}">${U.I.timer}Veg timer ${mmss(x.timer)}</button>` : ''}</div>`).join('')}

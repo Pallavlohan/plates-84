@@ -347,6 +347,23 @@
     const m = D.MACROS, chia = n >= 8 ? 1 : 0, L = S.riceLvl;
     return { kcal: m.kcal + chia * 30 + L * D.RICE_STEP.kcal, p: m.p + chia + L * D.RICE_STEP.p, c: m.c + chia * 3 + L * D.RICE_STEP.c, f: m.f + chia * 2 };
   };
+  E.mealMacros = (mealNum, n) => {
+    const m = D.MEALS[mealNum - 1];
+    if (!m) return null;
+    if (m.n === 1 && n >= 8 && m.from8) return Object.assign({}, m.from8);
+    const L = S.riceLvl;
+    if (m.n === 2 || m.n === 4) {
+      const baseRice = m.n === 2 ? 125 : 65, frac = baseRice / 190;
+      return {
+        kcal: m.kcal + Math.round(L * D.RICE_STEP.kcal * frac),
+        p: m.p + Math.round(L * D.RICE_STEP.p * frac),
+        c: m.c + Math.round(L * D.RICE_STEP.c * frac),
+        f: m.f,
+        riceG: Math.max(0, baseRice + Math.round(L * 40 * frac)),
+      };
+    }
+    return { kcal: m.kcal, p: m.p, c: m.c, f: m.f };
+  };
 
   /* ---------- daily checklist + scoring ---------- */
   E.items = n => {

@@ -194,4 +194,15 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(!!E.suggest('legpress', 15, 8, 12, 2).stall, 'stall detection works across equivalent kg/lb sessions');
   E.reset();
 }
+// mealMacros reflects Day 8+ chia and active riceLvl consistently
+{
+  E.reset();
+  ok(E.mealMacros(1, 1).kcal === 590 && E.mealMacros(1, 8).kcal === 620, 'Meal 1 reflects Day 8 chia ramp');
+  E.S().riceLvl = -1;
+  const m2 = E.mealMacros(2, 10), m4 = E.mealMacros(4, 10);
+  ok(m2.kcal === 699 && m4.kcal === 743 && m2.riceG + m4.riceG === 150, 'Meal 2 and 4 split Cut Toggle rice (-40 g/day)');
+  E.S().riceLvl = 1;
+  ok(E.mealMacros(2, 10).riceG + E.mealMacros(4, 10).riceG === 230, 'Meal 2 and 4 split Fuel Boost rice (+40 g/day)');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');
