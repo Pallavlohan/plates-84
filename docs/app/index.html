@@ -3345,14 +3345,25 @@ table.t tr.cur td{color:var(--yellow)}
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); G.onExported(true);
   };
   G.onImport = text => {
-    try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !o.log) throw new Error('bad'); delete o.exported; delete o.app; E.replace(o); E.noteBackup(new Date()); U.toast('Backup restored'); U.dayN = null; U.refresh(); }
-    catch (e) { U.toast('That file isn’t a Plates 84 backup'); }
+    if (text === '__TOO_LARGE__') { U.toast('That file is too large to be a Plates 84 backup'); return; }
+    try {
+      const o = JSON.parse(text);
+      if (!o || typeof o !== 'object' || Array.isArray(o) || !o.log || typeof o.log !== 'object') throw new Error('bad');
+      const days = Object.keys(o.log).filter(k => +k >= 1 && +k <= 84).length;
+      const lifts = o.hist && typeof o.hist === 'object' ? Object.keys(o.hist).length : 0;
+      const exp = typeof o.exported === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.exported) ? o.exported.slice(0, 10) : null;
+      const info = `${days} logged day${days === 1 ? '' : 's'}${lifts ? `, ${lifts} lift${lifts === 1 ? '' : 's'}` : ''}${exp ? `, saved ${exp}` : ''}`;
+      delete o.exported; delete o.app;
+      U.confirm('Restore this backup?', `Backup contains ${info}. This replaces everything currently in the app.`, 'Restore backup', 'Cancel', () => {
+        E.replace(o); E.noteBackup(new Date()); U.toast('Backup restored'); U.dayN = null; U.refresh();
+      });
+    } catch (e) { U.toast('That file isn’t a Plates 84 backup'); }
   };
   G.onExported = ok => { if (ok) { E.noteBackup(new Date()); U.refresh(); } U.toast(ok ? 'Backup saved' : 'Backup not saved'); };
   U.A.import = () => {
     if (G.Android && G.Android.importBackup) { G.Android.importBackup(); return; }
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json,.json';
-    i.onchange = () => { const f = i.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => G.onImport(String(r.result)); r.readAsText(f); };
+    i.onchange = () => { const f = i.files[0]; if (!f) return; if (f.size > 5 * 1024 * 1024) { G.onImport('__TOO_LARGE__'); return; } const r = new FileReader(); r.onload = () => G.onImport(String(r.result)); r.readAsText(f); };
     i.click();
   };
   U.A.resetAll = () => U.confirm('Reset all data?', 'This deletes every log, weight, set and setting in the app. Back up first if you might want it.', 'Reset everything', 'Keep my data', () => { E.reset(); U.dayN = null; U.render(); U.openOv('onboard'); });

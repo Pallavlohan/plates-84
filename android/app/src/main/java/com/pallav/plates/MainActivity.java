@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private static final int REQ_EXPORT = 41;
     private static final int REQ_IMPORT = 42;
     private static final int REQ_NOTIF = 43;
+    private static final int MAX_IMPORT_BYTES = 5 * 1024 * 1024;
     private static volatile boolean foreground;
 
     private WebView web;
@@ -174,11 +175,15 @@ public class MainActivity extends Activity {
 
     private File stateFile() { return new File(getFilesDir(), "state.json"); }
 
-    private static String readAll(InputStream in) throws Exception {
+    private static String readAll(InputStream in, int maxBytes) throws Exception {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         byte[] buf = new byte[8192];
-        int n;
-        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        int n, total = 0;
+        while ((n = in.read(buf)) > 0) {
+            total += n;
+            if (maxBytes > 0 && total > maxBytes) throw new IllegalArgumentException("file too large");
+            bo.write(buf, 0, n);
+        }
         return bo.toString("UTF-8");
     }
 
@@ -202,8 +207,10 @@ public class MainActivity extends Activity {
             if (resultCode != RESULT_OK || u == null) return;
             try (InputStream is = getContentResolver().openInputStream(u)) {
                 if (is == null) return;
-                String text = readAll(is);
+                String text = readAll(is, MAX_IMPORT_BYTES);
                 callJs("window.onImport && window.onImport(" + JSONObject.quote(text) + ")");
+            } catch (IllegalArgumentException e) {
+                callJs("window.onImport && window.onImport('__TOO_LARGE__')");
             } catch (Exception e) {
                 callJs("window.onImport && window.onImport('')");
             }
@@ -286,7 +293,7 @@ public class MainActivity extends Activity {
             File f = stateFile();
             if (!f.exists()) return "";
             try (FileInputStream fi = new FileInputStream(f)) {
-                return readAll(fi);
+                return readAll(fi, 0);
             } catch (Exception e) {
                 return "";
             }
@@ -319,7 +326,7 @@ public class MainActivity extends Activity {
                 try {
                     startActivityForResult(i, REQ_IMPORT);
                 } catch (ActivityNotFoundException ignored) {
-                    // no picker
+                    callJs("window.U && window.U.toast && window.U.toast('No file picker found on this device')");
                 }
             });
         }
