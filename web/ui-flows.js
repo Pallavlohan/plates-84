@@ -237,7 +237,17 @@
     if (!isNaN(v)) { d.w = Math.max(0, v); d.blank = false; if (v < 0) el.value = '0'; }
   };
   U.A.dSet = el => { const d = U.ov.st.d[el.dataset.k]; d[el.dataset.f] = +el.dataset.v; if (el.dataset.f === 'ank') U.ov.st.ank = +el.dataset.v; U.renderOv(true); };
-  U.A.dUnit = el => { const d = U.ov.st.d[el.dataset.k]; d.u = d.u === 'kg' ? 'lb' : 'kg'; U.renderOv(true); };
+  U.A.dUnit = el => {
+    const key = el.dataset.k, d = U.ov.st.d[key];
+    if (!d) return;
+    const [nn, id] = key.split(':'), n = +nn, ex = D.EX[id];
+    const oldU = d.u, newU = oldU === 'kg' ? 'lb' : 'kg';
+    const isUntouchedStart = ex && !E.history(id, n).length && !setsOf(id, n).length && !d.blank && d.w === ex.start[oldU];
+    if (isUntouchedStart) d.w = ex.start[newU];
+    else if (!d.blank && d.w > 0) d.w = E.convertWeight(d.w, oldU, newU);
+    d.u = newU;
+    U.renderOv(true);
+  };
   U.A.logSet = el => {
     const n = U.ov.arg.n, id = el.dataset.id, i = +el.dataset.i;
     const [e, it] = findEx(id, n); if (!e) return;

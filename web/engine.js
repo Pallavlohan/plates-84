@@ -205,6 +205,10 @@
   E.weightFor = (e1, r) => { const f = e1rmFactor(r); return e1 > 0 && f > 0 ? e1 / f : 0; };
   E.toKg = (w, u) => (u === 'lb' ? w * 0.45359237 : w);
   E.fromKg = (w, u) => (u === 'lb' ? w / 0.45359237 : w);
+  E.convertWeight = (w, fromU, toU) => {
+    if (fromU === toU || !w || w <= 0) return w || 0;
+    return Math.round(E.fromKg(E.toKg(w, fromU), toU) * 2) / 2;
+  };
   const floorTo = (x, s) => Math.floor(x / s + 1e-6) * s;
   E.history = (id, before) => (S.hist[id] || []).filter(h => (before === undefined || h.d < before) && h.sets && h.sets.length);
   E.suggest = (id, n, lo, hi, rir) => {
@@ -225,7 +229,8 @@
     const allTop = work.length >= (last.target || work.length) && work.every(s => s.r >= (last.hi || hi));
     if (allTop && !noAdd) return { w: lw + step, u, why: `Every set hit ${last.hi || hi} last time. Add ${step} ${u}, back to ${lo} reps.`, up: true };
     const same = h.slice(-3);
-    if (same.length === 3 && same.every(x => Math.max.apply(null, x.sets.map(s => s.w)) === lw)) {
+    const lwKg = E.toKg(lw, u);
+    if (same.length === 3 && same.every(x => Math.abs(E.toKg(Math.max.apply(null, x.sets.map(s => s.w)), x.u || S.unit) - lwKg) < 0.6)) {
       const tot = same.map(x => x.sets.reduce((a, s) => a + s.r, 0));
       if (tot[2] <= tot[1] && tot[1] <= tot[0]) return { w: lw, u, why: 'Stalled two sessions: watch your set-2 video, then add 1 rep or the smallest weight on set 1.', stall: true };
     }

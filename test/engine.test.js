@@ -182,4 +182,16 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(JSON.stringify(sum.badges) === JSON.stringify(E.badges()), 'summary.badges matches');
   E.reset();
 }
+// convertWeight and cross-unit stall detection
+{
+  ok(E.convertWeight(60, 'kg', 'lb') === 132.5, '60 kg converts to 132.5 lb');
+  ok(E.convertWeight(135, 'lb', 'kg') === 61, '135 lb converts to 61 kg');
+  ok(E.convertWeight(0, 'kg', 'lb') === 0, '0 kg stays 0');
+  E.reset();
+  E.saveExercise(1, 'legpress', { d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 10 }, { w: 60, r: 10 }, { w: 60, r: 9 }] });
+  E.saveExercise(6, 'legpress', { d: 6, u: 'lb', lo: 8, hi: 12, target: 3, sets: [{ w: 132.5, r: 10 }, { w: 132.5, r: 9 }, { w: 132.5, r: 9 }] });
+  E.saveExercise(11, 'legpress', { d: 11, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 10 }, { w: 60, r: 9 }, { w: 60, r: 9 }] });
+  ok(!!E.suggest('legpress', 15, 8, 12, 2).stall, 'stall detection works across equivalent kg/lb sessions');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');
