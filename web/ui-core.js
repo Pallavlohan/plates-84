@@ -259,7 +259,7 @@
     if (document.hidden) return false;
     if ((S().timers || []).length > 0) return true;
     if (!U.ov) return false;
-    if (U.ov.name === 'gym') return true;
+    if (U.ov.name === 'gym') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.gym && L.gym.start && !L.gym.done); }
     if (U.ov.name === 'cook') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.cook && L.cook.start); }
     if (U.ov.name === 'mob') return !!(U.ov.st && U.ov.st.end);
     return false;

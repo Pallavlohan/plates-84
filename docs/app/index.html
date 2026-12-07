@@ -2580,7 +2580,7 @@ table.t tr.cur td{color:var(--yellow)}
     if (document.hidden) return false;
     if ((S().timers || []).length > 0) return true;
     if (!U.ov) return false;
-    if (U.ov.name === 'gym') return true;
+    if (U.ov.name === 'gym') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.gym && L.gym.start && !L.gym.done); }
     if (U.ov.name === 'cook') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.cook && L.cook.start); }
     if (U.ov.name === 'mob') return !!(U.ov.st && U.ov.st.end);
     return false;
@@ -3478,11 +3478,24 @@ table.t tr.cur td{color:var(--yellow)}
     }
     return st.d[k];
   }
+  const hasGymActivity = (n, wo, L) => {
+    if (L.gym && L.gym.done) return true;
+    if (L.jog) return true;
+    if (L.power && Object.values(L.power).some(v => v > 0)) return true;
+    if (L.holds && Object.values(L.holds).some(v => v > 0)) return true;
+    return wo.items.some(it => it.exs.some(e => setsOf(e.id, n).length > 0));
+  };
+  const touchGymStart = n => {
+    const L = E.day(n); L.gym = L.gym || {};
+    if (!L.gym.start) { L.gym.start = Date.now(); E.save(); U.syncTicker(); }
+  };
   U.OV.gym = {
     awake: true,
     render(o) {
       const n = o.arg.n, wo = E.workout(n), st = o.st, L = E.day(n), s = E.session(n);
-      L.gym = L.gym || {}; if (!L.gym.start) { L.gym.start = Date.now(); E.save(); }
+      L.gym = L.gym || {};
+      // Clean up a stale start timestamp left over from an earlier peek when nothing was logged.
+      if (L.gym.start && !hasGymActivity(n, wo, L) && Date.now() - L.gym.start > 4 * 3600000) { delete L.gym.start; E.save(); }
       st.steps = steps(wo); st.i = Math.min(st.i || 0, st.steps.length - 1);
       const step = st.steps[st.i], col = s.col;
       const dots = st.steps.map((x, j) => `<i class="${j < st.i ? 'on' : j === st.i ? 'cur' : ''}"></i>`).join('');
@@ -3494,9 +3507,10 @@ table.t tr.cur td{color:var(--yellow)}
       else body = donePage(n, wo, L);
       const last = st.i === st.steps.length - 1;
       const nextLab = st.steps[st.i + 1] ? (st.steps[st.i + 1].type === 'ex' ? `Next: ${wo.items[st.steps[st.i + 1].i].exs.map(e => e.ex.short).join(' + ')}` : st.steps[st.i + 1].type === 'done' ? 'Finish' : st.steps[st.i + 1].type === 'power' ? 'Next: power block' : 'Next: easy jog') : '';
+      const sub = L.gym.start ? `<span data-el="${L.gym.start}">${mmss(Math.max(0, (Date.now() - L.gym.start) / 1000))}</span> elapsed${L.gym.done ? ', saved' : ''}` : (L.gym.done ? 'Saved' : 'Clock starts on first check or set');
       return {
         style: U.accStyle(col),
-        head: U.ovHead(`${s.name}, Day ${n}`, `<span data-el="${L.gym.start}">0:00</span> elapsed${L.gym.done ? ', saved' : ''}`, `<span class="num" style="font-size:20px">${st.i + 1}<span class="mu" style="font-size:14px">/${st.steps.length}</span></span>`),
+        head: U.ovHead(`${s.name}, Day ${n}`, sub, `<span class="num" style="font-size:20px">${st.i + 1}<span class="mu" style="font-size:14px">/${st.steps.length}</span></span>`),
         body: `<div class="pdots">${dots}</div>${body}<div style="height:24px"></div>`,
         foot: last ? '' : `${st.i > 0 ? `<button class="btn" data-a="gStep" data-d="-1" aria-label="Previous">${U.I.left}</button>` : ''}<button class="btn pri grow" data-a="gStep" data-d="1">${esc(nextLab)}${U.I.right}</button>`,
         extra: restHTML(),
@@ -3542,7 +3556,7 @@ table.t tr.cur td{color:var(--yellow)}
       <div class="row-flex" style="margin-top:10px">${['kL', 'kR'].map((k, i) => `<div class="grow"><div class="xs mu" style="margin-bottom:4px">${i ? 'Right' : 'Left'}, cm</div><input class="inp sm" style="width:100%" type="number" inputmode="decimal" step="0.5" value="${(E.day(1).ankleCheck || {})[k] || ''}" data-live="ankChk" data-k="${k}" aria-label="Knee-to-wall ${i ? 'right' : 'left'} cm"></div>`).join('')}<div class="grow"><div class="xs mu" style="margin-bottom:4px">Pain 0–10</div><input class="inp sm" style="width:100%" type="number" inputmode="numeric" min="0" max="10" value="${(E.day(1).ankleCheck || {}).p !== undefined ? E.day(1).ankleCheck.p : ''}" data-live="ankChk" data-k="p" aria-label="Ankle pain 0 to 10"></div></div></div>` : '';
     return `<div class="page"><div class="ex-name">Warm-up, 7 minutes</div><p class="tx2 sm" style="margin-top:4px">Then ${wo.power.length ? 'the power block' : 'straight into exercise 1'}.</p>${ankle}<div class="list" style="margin-top:12px">${rows}</div></div>`;
   }
-  U.A.warmChk = el => { const st = U.ov.st; st.warm[el.dataset.i] = !st.warm[el.dataset.i]; if (st.warm[el.dataset.i]) U.sfx.clink(); U.renderOv(true); };
+  U.A.warmChk = el => { const st = U.ov.st; st.warm[el.dataset.i] = !st.warm[el.dataset.i]; if (st.warm[el.dataset.i]) { touchGymStart(U.ov.arg.n); U.sfx.clink(); } U.renderOv(true); };
   U.L.ankChk = el => { const L = E.day(1); L.ankleCheck = L.ankleCheck || {}; const v = parseFloat(el.value); if (isNaN(v)) delete L.ankleCheck[el.dataset.k]; else L.ankleCheck[el.dataset.k] = v; E.save(); };
 
   function powerPage(n, wo, st) {
@@ -3558,7 +3572,7 @@ table.t tr.cur td{color:var(--yellow)}
   U.A.pwSet = el => {
     const n = U.ov.arg.n, L = E.day(n), j = +el.dataset.j, k = +el.dataset.k;
     L.power[j] = (L.power[j] || 0) > k ? k : k + 1; E.save();
-    if (L.power[j] > k) { U.sfx.clink(); U.buzz(15); const wo = E.workout(n), p = wo.power[j]; if (k + 1 < p.n) startRest(+el.dataset.r, `Next: ${D.POWER_MOVES[p.id].name}, set ${k + 2}`); }
+    if (L.power[j] > k) { touchGymStart(n); U.sfx.clink(); U.buzz(15); const wo = E.workout(n), p = wo.power[j]; if (k + 1 < p.n) startRest(+el.dataset.r, `Next: ${D.POWER_MOVES[p.id].name}, set ${k + 2}`); }
     U.renderOv(true);
   };
 
@@ -3594,7 +3608,7 @@ table.t tr.cur td{color:var(--yellow)}
     const L = E.day(n); L.holds = L.holds || {}; const d = L.holds[e.id] || 0;
     return `<div class="chips" style="margin-top:10px">${[0, 1, 2].map(k => `<button class="chipb ${k < d ? 'on' : ''}" style="min-width:76px;height:44px" data-a="holdSet" data-id="${e.id}" data-k="${k}">Hold ${k + 1}</button>`).join('')}</div><button class="btn xs" style="margin-top:8px" data-a="timer" data-l="Calf hold" data-s="30">${U.I.timer}0:30</button>`;
   }
-  U.A.holdSet = el => { const L = E.day(U.ov.arg.n); L.holds = L.holds || {}; const k = +el.dataset.k, id = el.dataset.id; L.holds[id] = (L.holds[id] || 0) > k ? k : k + 1; E.save(); U.sfx.clink(); U.renderOv(true); };
+  U.A.holdSet = el => { const n = U.ov.arg.n, L = E.day(n); L.holds = L.holds || {}; const k = +el.dataset.k, id = el.dataset.id; L.holds[id] = (L.holds[id] || 0) > k ? k : k + 1; if (L.holds[id] > k) touchGymStart(n); E.save(); U.sfx.clink(); U.renderOv(true); };
   U.A.cueTog = el => { const st = U.ov.st; st.cue = st.cue === el.dataset.id ? null : el.dataset.id; U.renderOv(true); };
   function setCard(n, it, e, i, isNext) {
     const done = setsOf(e.id, n)[i], who = it.exs.length > 1 ? `<span class="who">${esc(e.ex.short)}</span>` : '';
@@ -3637,6 +3651,7 @@ table.t tr.cur td{color:var(--yellow)}
       if (isNaN(v)) { U.toast('Enter a valid weight'); inp.focus(); return; }
       d.w = Math.max(0, v); d.blank = false;
     }
+    touchGymStart(n);
     let rec = recOf(id, n);
     if (!rec) rec = { d: n, u: d.u, lo: e.lo, hi: e.hi, target: e.sets, rir: e.rir, sets: [] };
     if (rec.sets.length && rec.u !== d.u) rec.sets = rec.sets.map(s => Object.assign({}, s, { w: Math.round(E.fromKg(E.toKg(s.w, rec.u), d.u) * 100) / 100 }));
@@ -3683,12 +3698,12 @@ table.t tr.cur td{color:var(--yellow)}
       <button class="btn pri wide" style="margin-top:14px" data-a="timer" data-l="Easy jog" data-s="900">${U.I.timer}Start 15:00</button>
       <button class="btn wide" style="margin-top:8px" data-a="jogDone" data-n="${n}">${E.day(n).jog ? 'Jog logged' : 'Mark the jog done'}</button></div>`;
   }
-  U.A.jogDone = el => { const L = E.day(+el.dataset.n); L.jog = !L.jog; E.save(); if (L.jog) U.sfx.clink(); U.renderOv(true); };
+  U.A.jogDone = el => { const n = +el.dataset.n, L = E.day(n); L.jog = !L.jog; if (L.jog) { touchGymStart(n); U.sfx.clink(); } E.save(); U.renderOv(true); };
   function donePage(n, wo, L) {
     let sets = 0, vol = 0;
     wo.items.forEach(it => it.exs.forEach(e => { const r = recOf(e.id, n); if (r) r.sets.forEach(s => { sets++; vol += E.toKg(s.w, r.u) * s.r * (e.ex.perHand ? 2 : 1); }); }));
     const prs = E.prs().filter(p => p.d === n);
-    const mins = Math.round(((L.gym.end || Date.now()) - L.gym.start) / 60000);
+    const mins = L.gym.start ? Math.max(0, Math.round(((L.gym.end || Date.now()) - L.gym.start) / 60000)) : 0;
     const planned = wo.items.reduce((a, it) => a + it.exs.reduce((b, e) => b + (e.mode === 'lift' ? e.sets : 0), 0), 0);
     return `<div class="page" style="text-align:center;padding-top:26px"><div class="pl ${E.session(n).col}" style="width:120px;height:120px;margin:0 auto"><span class="num" style="font-size:44px">${n}</span></div>
       <div class="ex-name" style="margin-top:16px">${L.gym.done ? 'Session saved' : 'Session summary'}</div>
