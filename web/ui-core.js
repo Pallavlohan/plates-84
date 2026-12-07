@@ -94,16 +94,29 @@
   U.mountRigs = root => {
     U.$$('[data-rig]', root).forEach(el => {
       if (el._rig && el._rig.ex && el._rig.ex.id === el.dataset.rig) return;
-      R.mount(el, el.dataset.rig, { col: el.dataset.col || 'a', fps: +(el.dataset.fps || 60), phase: +(el.dataset.ph || 0) });
+      const fps = el.dataset.fps ? Math.min(20, +el.dataset.fps) : 30;
+      const inst = R.mount(el, el.dataset.rig, { col: el.dataset.col || 'a', fps, phase: +(el.dataset.ph || 0) });
+      if (inst && !inst.playing) {
+        const tn = el.parentElement && el.parentElement.querySelector('.tapnote');
+        if (tn) tn.textContent = 'Paused, tap to play';
+      }
     });
+  };
+  U.syncRigRoot = () => {
+    if (!R.setActiveRoot) return;
+    if (U.ov) R.setActiveRoot($('#overlay-root'));
+    else if (U.sheets.length) R.setActiveRoot($('#sheet-root'));
+    else R.setActiveRoot(null);
   };
   U.rig = (id, col, cls, fps) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}></div>`;
   U.render = keep => {
     const m = $('#main'), st = m.scrollTop;
+    if (R.unmountAll) R.unmountAll(m);
     m.innerHTML = (U.V[U.tab] || U.V.today)();
     m.scrollTop = keep ? st : 0;
     U.renderNav();
     U.mountRigs(m);
+    U.syncRigRoot();
   };
   U.refresh = () => {
     U.render(true);
@@ -125,17 +138,20 @@
     const root = $('#sheet-root'), sh = root.querySelector('.sheet'), sc = root.querySelector('.scrim');
     U.sheets.pop();
     if (U.sheets.length) { U.renderSheet(false, true); return; }
-    if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) root.innerHTML = ''; }, 280); }
+    U.syncRigRoot();
+    if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; } }, 280); }
   };
   U.renderSheet = (keep, instant) => {
     const s = U.sheets[U.sheets.length - 1], root = $('#sheet-root');
-    if (!s) { root.innerHTML = ''; return; }
+    if (!s) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; U.syncRigRoot(); return; }
     const v = U.SH[s.name](s.arg);
     let sh = root.querySelector('.sheet');
     if (sh && keep) {
       const b = sh.querySelector('.sh-body'), st = b.scrollTop;
+      if (R.unmountAll) R.unmountAll(b);
       sh.querySelector('.sh-head h2').innerHTML = v.title; b.innerHTML = v.body; b.scrollTop = st;
     } else {
+      if (R.unmountAll) R.unmountAll(root);
       root.innerHTML = `<div class="scrim" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" style="${v.style || ''}"><div class="grab"></div><div class="sh-head"><h2>${v.title}</h2><button class="x" data-a="closeSheet" aria-label="Close">${U.I.x}</button></div><div class="sh-body">${v.body}</div></div>`;
       sh = root.querySelector('.sheet');
       const sc = root.querySelector('.scrim');
@@ -144,6 +160,7 @@
       dragClose(sh);
     }
     U.mountRigs(root);
+    U.syncRigRoot();
   };
   function dragClose(sh) {
     let y0 = null, dy = 0;
@@ -154,21 +171,24 @@
     [head, hd].forEach(el => { el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); });
   }
   /* overlays */
-  U.openOv = (name, arg, st) => { U.ov = { name, arg, st: st || {} }; document.body.classList.add('ov-open'); U.renderOv(false); if (U.OV[name].awake) U.keepAwake(true); };
+  U.openOv = (name, arg, st) => { U.ov = { name, arg, st: st || {} }; document.body.classList.add('ov-open'); U.renderOv(false); if (U.OV[name].awake) U.keepAwake(true); U.syncTicker(); };
   U.closeOv = () => {
     const root = $('#overlay-root'), o = root.querySelector('.ov');
     if (U.ov && U.OV[U.ov.name].onClose) U.OV[U.ov.name].onClose(U.ov);
     U.ov = null; U.keepAwake(false); document.body.classList.remove('ov-open');
-    if (o) { o.classList.remove('in'); setTimeout(() => { if (!U.ov) root.innerHTML = ''; }, 260); }
+    U.syncRigRoot();
+    if (o) { o.classList.remove('in'); setTimeout(() => { if (!U.ov) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; } }, 260); }
     U.refresh();
+    U.syncTicker();
   };
   U.renderOv = keep => {
     const root = $('#overlay-root');
-    if (!U.ov) { root.innerHTML = ''; return; }
+    if (!U.ov) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; U.syncRigRoot(); return; }
     const v = U.OV[U.ov.name].render(U.ov);
     let o = root.querySelector('.ov');
     if (o && keep && o.dataset.name === U.ov.name) {
       const b = o.querySelector('.ov-body'), st = b ? b.scrollTop : 0;
+      if (R.unmountAll && b) R.unmountAll(b);
       o.setAttribute('style', v.style || '');
       o.querySelector('.ov-head').innerHTML = v.head;
       if (b) { b.innerHTML = v.body; b.scrollTop = U.ov.resetScroll ? 0 : st; }
@@ -176,11 +196,14 @@
       const ex = o.querySelector('.ov-extra'); if (ex) ex.innerHTML = v.extra || '';
       U.ov.resetScroll = false;
     } else {
+      if (R.unmountAll) R.unmountAll(root);
       root.innerHTML = `<div class="ov" data-name="${U.ov.name}" style="${v.style || ''}" role="dialog" aria-modal="true"><div class="ov-head">${v.head}</div><div class="ov-body">${v.body}</div><div class="ov-foot${v.foot ? '' : ' hide'}">${v.foot || ''}</div><div class="ov-extra">${v.extra || ''}</div></div>`;
       o = root.querySelector('.ov'); void o.offsetHeight;
       requestAnimationFrame(() => o.classList.add('in'));
     }
     U.mountRigs(root);
+    U.syncRigRoot();
+    U.syncTicker();
   };
   U.ovHead = (title, sub, right) => `<button class="x" data-a="closeOv" aria-label="Close">${U.I.x}</button><div class="ttl"><b>${title}</b><span>${sub || ''}</span></div>${right || ''}`;
 
@@ -210,7 +233,8 @@
   /* ---------- rewards ---------- */
   let lastLevel = null;
   U.checkRewards = () => {
-    const lv = E.level(E.xp()).i;
+    const sum = E.summary();
+    const lv = E.level(sum.xp).i;
     if (lastLevel !== null && lv > lastLevel) { U.sfx.level(); U.confetti(); U.toast(`Level up: the bar is now ${D.LEVELS[lv][0]} kg`); }
     lastLevel = lv;
     const t = E.todayN();
@@ -218,11 +242,11 @@
       const pct = E.score(t).pct;
       if (U.lastPct !== undefined && pct > U.lastPct) {
         if (U.lastPct < 1 && pct >= 1) { setTimeout(() => { U.confetti(); U.sfx.level(); U.toast(`Full plate: every box on Day ${t} ticked`); }, 200); }
-        else if (U.lastPct < 0.8 && pct >= 0.8) { U.sfx.done(); U.toast(`Day ${t} locked in. Streak: ${E.streak()} day${E.streak() === 1 ? '' : 's'}`); }
+        else if (U.lastPct < 0.8 && pct >= 0.8) { U.sfx.done(); U.toast(`Day ${t} locked in. Streak: ${sum.streak} day${sum.streak === 1 ? '' : 's'}`); }
       }
       U.lastPct = pct;
     }
-    const fresh = E.newBadges();
+    const fresh = E.newBadges(sum);
     if (fresh.length) {
       const b = D.BADGES.find(x => x.id === fresh[0]);
       setTimeout(() => { U.confetti(); U.sfx.level(); U.openSheet('badge', b.id); }, 350);
@@ -230,18 +254,34 @@
   };
 
   /* ---------- timers ---------- */
-  U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); };
+  let tickId = 0;
+  const needsTick = () => {
+    if (document.hidden) return false;
+    if ((S().timers || []).length > 0) return true;
+    if (!U.ov) return false;
+    if (U.ov.name === 'gym') return true;
+    if (U.ov.name === 'cook') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.cook && L.cook.start); }
+    if (U.ov.name === 'mob') return !!(U.ov.st && U.ov.st.end);
+    return false;
+  };
+  U.syncTicker = () => {
+    if (needsTick()) { if (!tickId) tickId = setInterval(U.tick, 250); }
+    else if (tickId) { clearInterval(tickId); tickId = 0; }
+  };
+  U.isTicking = () => !!tickId;
+  U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); U.syncTicker(); };
   let lastPill = '';
   U.tick = force => {
     const now = Date.now();
-    (E.timers(now) || []).forEach(t => {
+    const timers = E.timers(now) || [];
+    timers.forEach(t => {
       if (!t.fired && t.end <= now) {
         t.fired = true; t.firedAt = now; E.save();
         U.sfx.alarm(); U.buzz(t.kind === 'rest' ? '300,120,300,120,500' : '400,150,400,150,600');
         if (!(t.kind === 'rest' && U.ov && U.ov.name === 'gym')) U.toast(`${t.label}: time’s up`);
       }
     });
-    const act = (S().timers || []).filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
+    const act = timers.filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
     const pill = $('#tpill');
     const showPill = act.filter(t => !(t.kind === 'rest' && U.ov && U.ov.name === 'gym'));
     if (showPill.length) {
@@ -250,9 +290,12 @@
       if (html !== lastPill || force) { pill.innerHTML = html; lastPill = html; }
       pill.classList.remove('hide'); pill.classList.toggle('ring', !left);
     } else pill.classList.add('hide');
-    U.$$('[data-cd]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.cd - now) / 1000)); el.textContent = U.mmss(left); });
-    U.$$('[data-el]').forEach(el => { el.textContent = U.mmss(Math.max(0, (now - +el.dataset.el) / 1000)); });
-    if (U.ov && U.OV[U.ov.name].tick) U.OV[U.ov.name].tick(U.ov, now);
+    if (timers.length) U.$$('[data-cd]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.cd - now) / 1000)); el.textContent = U.mmss(left); });
+    if (U.ov) {
+      U.$$('[data-el]').forEach(el => { el.textContent = U.mmss(Math.max(0, (now - +el.dataset.el) / 1000)); });
+      if (U.OV[U.ov.name].tick) U.OV[U.ov.name].tick(U.ov, now);
+    }
+    if (!needsTick() && tickId) { clearInterval(tickId); tickId = 0; }
   };
 
   /* ---------- events ---------- */
@@ -287,7 +330,7 @@
     if (U.tab !== 'today' || U.dayN !== null) { U.tab = 'today'; U.dayN = null; U.render(); return true; }
     return false;
   };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) E.saveNow(); else U.refresh(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { E.saveNow(); U.syncTicker(); } else { U.tick(true); U.refresh(); U.syncTicker(); } });
   G.addEventListener('pagehide', () => E.saveNow());
 
   U.A.tab = el => { U.tab = el.dataset.v; if (U.tab === 'today') U.dayN = null; U.render(); };
@@ -297,7 +340,7 @@
   U.A.sub = el => { U.sub[el.dataset.t] = el.dataset.v; U.render(); };
   U.A.timer = el => U.startTimer(el.dataset.l, +el.dataset.s, el.dataset.k);
   U.A.timers = () => U.openSheet('timers');
-  U.A.stopTimer = el => { E.dropTimer(el.dataset.id); U.refresh(); U.tick(true); };
+  U.A.stopTimer = el => { E.dropTimer(el.dataset.id); U.refresh(); U.tick(true); U.syncTicker(); };
   U.A.ext = el => { const url = el.dataset.url; if (G.Android && G.Android.openUrl) G.Android.openUrl(url); else G.open(url, '_blank', 'noopener'); };
 
   U.init = () => {
@@ -305,10 +348,11 @@
     E.syncTimers();
     U.render();
     U.tick(true);
-    setInterval(U.tick, 250);
+    U.syncTicker();
     if (!S().onboarded) U.openOv('onboard');
-    lastLevel = E.level(E.xp()).i;
-    E.newBadges();
+    const sum = E.summary();
+    lastLevel = E.level(sum.xp).i;
+    E.newBadges(sum);
     const tp = document.getElementById('tpill');
     tp.addEventListener('click', () => U.openSheet('timers'));
     tp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.openSheet('timers'); } });

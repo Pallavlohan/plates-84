@@ -300,7 +300,7 @@
       ${moved ? `<button class="btn ghost grow" data-a="undoMove" data-n="${n}">Undo move</button>` : ''}</div>
       <p class="xs mu" style="margin-top:12px">Missed a gym day? Do it on the next free day and keep the A/B order. Never two gym days in a row.</p>` };
   };
-  U.A.openDay = el => { U.dayN = +el.dataset.n; U.tab = 'today'; U.sheets = []; U.$('#sheet-root').innerHTML = ''; U.render(); };
+  U.A.openDay = el => { U.dayN = +el.dataset.n; U.tab = 'today'; U.sheets = []; if (G.Rig && G.Rig.unmountAll) G.Rig.unmountAll(U.$('#sheet-root')); U.$('#sheet-root').innerHTML = ''; U.render(); };
 
   /* ================= TRAIN ================= */
   const nextOf = kind => { const t = E.clampN(E.todayN()); for (let n = t; n <= 84; n++) if (E.kind(n) === kind && !E.isTestDay(n)) return n; for (let n = 1; n <= 84; n++) if (E.kind(n) === kind) return n; return 1; };
@@ -583,10 +583,10 @@
     return `<svg viewBox="0 0 320 100" role="img" aria-label="Barbell loaded to ${kg} kg"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
   };
   U.V.me = () => {
-    const xp = E.xp(), lv = E.level(xp), c = E.counts(), st = E.streak(), best = E.bestStreak(), prs = E.prs();
+    const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, st = sum.streak, best = sum.bestStreak, prs = sum.prs, got = sum.badges;
     const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
     const waists = []; for (let n = 1; n <= 84; n++) { const x = S().log[n] && S().log[n].waist; if (typeof x === 'number') waists.push([n, x]); }
-    const w0 = E.startWaist(), got = E.badges();
+    const w0 = E.startWaist();
     const tests = Object.keys(S().swim).map(Number).sort((a, b) => a - b).filter(d => S().swim[d].pace);
     return `<div class="page">
       <h1 class="big-title">Me</h1>

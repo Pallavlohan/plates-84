@@ -169,4 +169,17 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   delete global.Android;
   E.reset();
 }
+// summary matches individual xp/counts/streak/bestStreak/prs/badges in one 84-day pass
+{
+  const fs = require('fs');
+  const st30 = JSON.parse(fs.readFileSync(require('path').join(__dirname, 'state30.json'), 'utf8'));
+  E.replace(st30);
+  const sum = E.summary();
+  ok(sum.xp === E.xp(), 'summary.xp matches E.xp()');
+  ok(sum.streak === E.streak() && sum.bestStreak === E.bestStreak(), 'summary streaks match');
+  ok(JSON.stringify(sum.counts) === JSON.stringify(E.counts()), 'summary.counts matches');
+  ok(sum.prs.length === E.prs().length, 'summary.prs matches');
+  ok(JSON.stringify(sum.badges) === JSON.stringify(E.badges()), 'summary.badges matches');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');

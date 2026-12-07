@@ -354,8 +354,9 @@
     if (k === 'SH' || k === 'SE') it.push({ key: 'swim', label: E.isSwimTest(n) ? 'Swim test' : D.KINDS[k].name, xp: E.isSwimTest(n) ? D.XP.swim + D.XP.swimtest : D.XP.swim, session: true });
     if (k === 'R') it.push({ key: 'cook', label: 'Batch cook', xp: D.XP.cook, session: true });
     it.push({ key: 'steps', label: '8,500 steps', xp: 5 }, { key: 'mob', label: 'Mobility, 4 min', xp: 5 });
-    if (E.isWaistDay(n)) it.push({ key: 'waist', label: 'Waist', xp: 5 });
-    if (E.isPhotoDay(n)) it.push({ key: 'photo', label: 'Progress photos', xp: 5 });
+    const waist = E.isWaistDay(n);
+    if (waist) it.push({ key: 'waist', label: 'Waist', xp: 5 });
+    if ((waist && E.week(n) % 2 === 1) || n === 84) it.push({ key: 'photo', label: 'Progress photos', xp: 5 });
     if (E.isAnkleTestDay(n)) it.push({ key: 'ankletest', label: 'Ankle test', xp: D.XP.ankletest });
     if (E.isCheckin(n)) it.push({ key: 'check', label: 'Check-in', xp: D.XP.check });
     it.push({ key: 'bed', label: 'In bed by 19:30', xp: 5 });
@@ -411,8 +412,8 @@
     }
     return { gyms, swims, cooks, meals, locked, bedBest };
   };
-  E.badges = () => {
-    const c = E.counts(), got = {};
+  const computeBadges = (c, best, prs, today) => {
+    const got = {};
     const L1 = Object.keys(S.log).map(Number).filter(n => S.log[n].gym && S.log[n].gym.done);
     if (L1.length) got.day1 = Math.min.apply(null, L1);
     for (let w = 1; w <= 12; w++) {
@@ -420,25 +421,64 @@
       for (let n = (w - 1) * 7 + 1; n <= w * 7; n++) { const k = E.kind(n); if (k === 'R') continue; any = true; if (!E.done(n, k === 'A' || k === 'B' ? 'gym' : 'swim')) ok = false; }
       if (ok && any) { got.week = w * 7; break; }
     }
-    if (E.bestStreak() >= 7) got.streak7 = 1;
-    if (E.bestStreak() >= 14) got.streak14 = 1;
+    if (best >= 7) got.streak7 = 1;
+    if (best >= 14) got.streak14 = 1;
     if (Object.keys(S.swim).some(d => S.swim[d].pace)) got.lane = 1;
     if (Object.keys(S.ankle.tests).some(d => S.ankle.tests[d].pass)) got.cleared = 1;
     if (c.cooks >= 5) got.batch = 1;
     if (c.meals >= 100) got.meals = 1;
-    if (E.prs().length >= 10) got.pr = 1;
+    if (prs.length >= 10) got.pr = 1;
     if (Object.keys(S.checkins).length >= 3) got.check = 1;
     if (c.swims >= 12) got.swimmer = 1;
     if (c.bedBest >= 7) got.early = 1;
     if (c.locked >= 66) got.auto = 1;
     if (c.gyms >= 30) got.iron = 1;
-    const t = Math.min(84, E.todayN());
+    const t = Math.min(84, today);
     if (t >= 1 && E.checkin(t).verdict === 'finish') got.finish = 1;
-    if (E.todayN() >= 84 && (S.log[84] || S.checkins[84])) got.d84 = 1;
+    if (today >= 84 && (S.log[84] || S.checkins[84])) got.d84 = 1;
     return got;
   };
-  E.newBadges = () => {
-    const got = E.badges(), fresh = [];
+  // Single 84-day pass for Me tab and reward checks instead of walking 1..84 five separate times.
+  E.summary = () => {
+    const today = E.todayN(), tClamp = E.clampN(today), tMax = Math.min(84, today);
+    let xp = 0, gyms = 0, swims = 0, cooks = 0, meals = 0, locked = 0, bedRun = 0, bedBest = 0;
+    let bestStreak = 0, run = 0;
+    const lockedArr = new Array(85);
+    for (let n = 1; n <= 84; n++) {
+      const sc = E.score(n);
+      xp += sc.xp;
+      const isLock = sc.total > 0 && sc.pct >= 0.8;
+      lockedArr[n] = isLock;
+      const L = S.log[n] || {};
+      if (L.gym && L.gym.done) gyms++;
+      if (L.swim && L.swim.done) swims++;
+      if (L.cook && L.cook.done) cooks++;
+      if (L.chk) {
+        if (L.chk.m1) meals++;
+        if (L.chk.m2) meals++;
+        if (L.chk.m3) meals++;
+        if (L.chk.m4) meals++;
+        if (L.chk.bed) { bedRun++; if (bedRun > bedBest) bedBest = bedRun; } else bedRun = 0;
+      } else bedRun = 0;
+      if (isLock) locked++;
+      if (n <= tMax) {
+        if (isLock) { run++; if (run > bestStreak) bestStreak = run; } else run = 0;
+      }
+    }
+    const prs = E.prs();
+    xp += prs.length * D.XP.pr;
+    let streak = 0;
+    if (today >= 1) {
+      let n = lockedArr[tClamp] ? tClamp : tClamp - 1;
+      while (n >= 1 && lockedArr[n]) { streak++; n--; }
+    }
+    const counts = { gyms, swims, cooks, meals, locked, bedBest };
+    const badges = computeBadges(counts, bestStreak, prs, today);
+    return { xp, counts, streak, bestStreak, prs, badges };
+  };
+  E.badges = () => computeBadges(E.counts(), E.bestStreak(), E.prs(), E.todayN());
+  E.newBadges = sum => {
+    const got = sum ? sum.badges : E.badges(), fresh = [];
     Object.keys(got).forEach(id => { if (!S.badges[id]) { S.badges[id] = Math.max(1, Math.min(84, E.todayN())); fresh.push(id); } });
     if (fresh.length) E.save();
     return fresh;

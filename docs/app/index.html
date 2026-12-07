@@ -1724,22 +1724,26 @@ table.t tr.cur td{color:var(--yellow)}
   }
   const live = new Set();
   let raf = 0;
+  let activeRoot = null;
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => {
     es.forEach(e => { const i = e.target._rig; if (i) i.vis = e.isIntersecting; });
     kick();
   }) : null;
+  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function mount(el, id, opt) {
     opt = opt || {};
     const ex = EX[id];
     if (!ex) { el.innerHTML = ''; return null; }
     if (el._rig) unmount(el);
-    el.innerHTML = svg(id, opt.t || 0, opt.col, opt.cls);
-    const inst = { el, ex, g: el.querySelector('.dy'), t0: -(opt.phase || 0) * ex.dur * 1000, vis: !io, playing: opt.play !== false,
-      step: 1000 / (opt.fps || 60), last: 0, speed: opt.speed || 1 };
+    const play = opt.play !== undefined ? opt.play !== false : !reduce;
+    const initT = opt.t !== undefined ? opt.t : (play ? 0 : 0.35);
+    el.innerHTML = svg(id, initT, opt.col, opt.cls);
+    const inst = { el, ex, g: el.querySelector('.dy'), t0: -(opt.phase || 0) * ex.dur * 1000, pausedAt: initT * ex.dur * 1000, vis: !io, playing: play,
+      step: 1000 / (opt.fps || 30), last: 0, speed: opt.speed || 1 };
     el._rig = inst;
     live.add(inst);
     if (io) io.observe(el);
-    kick();
+    if (play) kick();
     return inst;
   }
   function unmount(el) {
@@ -1749,26 +1753,33 @@ table.t tr.cur td{color:var(--yellow)}
     if (io) io.unobserve(el);
     el._rig = null;
   }
+  function unmountAll(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-rig]').forEach(unmount);
+  }
+  function setActiveRoot(root) {
+    activeRoot = root || null;
+    kick();
+  }
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
-  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(now) {
     raf = 0;
     let any = false;
     live.forEach(i => {
       if (!i.el.isConnected) { live.delete(i); if (io) io.unobserve(i.el); return; }
       if (!i.vis || !i.playing || document.hidden) return;
+      if (activeRoot && !activeRoot.contains(i.el)) return;
       any = true;
       if (now - i.last < i.step - 1) return;
       i.last = now;
-      const sp = reduce ? i.speed * 0.6 : i.speed;
-      const t = (((now - i.t0) / 1000) * sp / i.ex.dur) % 1;
+      const t = (((now - i.t0) / 1000) * i.speed / i.ex.dur) % 1;
       i.g.innerHTML = frame(i.ex, t);
     });
     if (any) kick();
   }
   document.addEventListener('visibilitychange', kick);
   function toggle(el) { const i = el && el._rig; if (!i) return; i.playing = !i.playing; if (i.playing) { i.t0 = performance.now() - (i.pausedAt || 0); kick(); } else i.pausedAt = performance.now() - i.t0; return i.playing; }
-  G.Rig = { EX, svg, mount, unmount, toggle, frame, COL };
+  G.Rig = { EX, svg, mount, unmount, unmountAll, setActiveRoot, toggle, frame, COL };
 })(window);
 
 /* Plates 84 — state, calendar, progression, check-ins, scoring. */
@@ -2127,8 +2138,9 @@ table.t tr.cur td{color:var(--yellow)}
     if (k === 'SH' || k === 'SE') it.push({ key: 'swim', label: E.isSwimTest(n) ? 'Swim test' : D.KINDS[k].name, xp: E.isSwimTest(n) ? D.XP.swim + D.XP.swimtest : D.XP.swim, session: true });
     if (k === 'R') it.push({ key: 'cook', label: 'Batch cook', xp: D.XP.cook, session: true });
     it.push({ key: 'steps', label: '8,500 steps', xp: 5 }, { key: 'mob', label: 'Mobility, 4 min', xp: 5 });
-    if (E.isWaistDay(n)) it.push({ key: 'waist', label: 'Waist', xp: 5 });
-    if (E.isPhotoDay(n)) it.push({ key: 'photo', label: 'Progress photos', xp: 5 });
+    const waist = E.isWaistDay(n);
+    if (waist) it.push({ key: 'waist', label: 'Waist', xp: 5 });
+    if ((waist && E.week(n) % 2 === 1) || n === 84) it.push({ key: 'photo', label: 'Progress photos', xp: 5 });
     if (E.isAnkleTestDay(n)) it.push({ key: 'ankletest', label: 'Ankle test', xp: D.XP.ankletest });
     if (E.isCheckin(n)) it.push({ key: 'check', label: 'Check-in', xp: D.XP.check });
     it.push({ key: 'bed', label: 'In bed by 19:30', xp: 5 });
@@ -2184,8 +2196,8 @@ table.t tr.cur td{color:var(--yellow)}
     }
     return { gyms, swims, cooks, meals, locked, bedBest };
   };
-  E.badges = () => {
-    const c = E.counts(), got = {};
+  const computeBadges = (c, best, prs, today) => {
+    const got = {};
     const L1 = Object.keys(S.log).map(Number).filter(n => S.log[n].gym && S.log[n].gym.done);
     if (L1.length) got.day1 = Math.min.apply(null, L1);
     for (let w = 1; w <= 12; w++) {
@@ -2193,25 +2205,64 @@ table.t tr.cur td{color:var(--yellow)}
       for (let n = (w - 1) * 7 + 1; n <= w * 7; n++) { const k = E.kind(n); if (k === 'R') continue; any = true; if (!E.done(n, k === 'A' || k === 'B' ? 'gym' : 'swim')) ok = false; }
       if (ok && any) { got.week = w * 7; break; }
     }
-    if (E.bestStreak() >= 7) got.streak7 = 1;
-    if (E.bestStreak() >= 14) got.streak14 = 1;
+    if (best >= 7) got.streak7 = 1;
+    if (best >= 14) got.streak14 = 1;
     if (Object.keys(S.swim).some(d => S.swim[d].pace)) got.lane = 1;
     if (Object.keys(S.ankle.tests).some(d => S.ankle.tests[d].pass)) got.cleared = 1;
     if (c.cooks >= 5) got.batch = 1;
     if (c.meals >= 100) got.meals = 1;
-    if (E.prs().length >= 10) got.pr = 1;
+    if (prs.length >= 10) got.pr = 1;
     if (Object.keys(S.checkins).length >= 3) got.check = 1;
     if (c.swims >= 12) got.swimmer = 1;
     if (c.bedBest >= 7) got.early = 1;
     if (c.locked >= 66) got.auto = 1;
     if (c.gyms >= 30) got.iron = 1;
-    const t = Math.min(84, E.todayN());
+    const t = Math.min(84, today);
     if (t >= 1 && E.checkin(t).verdict === 'finish') got.finish = 1;
-    if (E.todayN() >= 84 && (S.log[84] || S.checkins[84])) got.d84 = 1;
+    if (today >= 84 && (S.log[84] || S.checkins[84])) got.d84 = 1;
     return got;
   };
-  E.newBadges = () => {
-    const got = E.badges(), fresh = [];
+  // Single 84-day pass for Me tab and reward checks instead of walking 1..84 five separate times.
+  E.summary = () => {
+    const today = E.todayN(), tClamp = E.clampN(today), tMax = Math.min(84, today);
+    let xp = 0, gyms = 0, swims = 0, cooks = 0, meals = 0, locked = 0, bedRun = 0, bedBest = 0;
+    let bestStreak = 0, run = 0;
+    const lockedArr = new Array(85);
+    for (let n = 1; n <= 84; n++) {
+      const sc = E.score(n);
+      xp += sc.xp;
+      const isLock = sc.total > 0 && sc.pct >= 0.8;
+      lockedArr[n] = isLock;
+      const L = S.log[n] || {};
+      if (L.gym && L.gym.done) gyms++;
+      if (L.swim && L.swim.done) swims++;
+      if (L.cook && L.cook.done) cooks++;
+      if (L.chk) {
+        if (L.chk.m1) meals++;
+        if (L.chk.m2) meals++;
+        if (L.chk.m3) meals++;
+        if (L.chk.m4) meals++;
+        if (L.chk.bed) { bedRun++; if (bedRun > bedBest) bedBest = bedRun; } else bedRun = 0;
+      } else bedRun = 0;
+      if (isLock) locked++;
+      if (n <= tMax) {
+        if (isLock) { run++; if (run > bestStreak) bestStreak = run; } else run = 0;
+      }
+    }
+    const prs = E.prs();
+    xp += prs.length * D.XP.pr;
+    let streak = 0;
+    if (today >= 1) {
+      let n = lockedArr[tClamp] ? tClamp : tClamp - 1;
+      while (n >= 1 && lockedArr[n]) { streak++; n--; }
+    }
+    const counts = { gyms, swims, cooks, meals, locked, bedBest };
+    const badges = computeBadges(counts, bestStreak, prs, today);
+    return { xp, counts, streak, bestStreak, prs, badges };
+  };
+  E.badges = () => computeBadges(E.counts(), E.bestStreak(), E.prs(), E.todayN());
+  E.newBadges = sum => {
+    const got = sum ? sum.badges : E.badges(), fresh = [];
     Object.keys(got).forEach(id => { if (!S.badges[id]) { S.badges[id] = Math.max(1, Math.min(84, E.todayN())); fresh.push(id); } });
     if (fresh.length) E.save();
     return fresh;
@@ -2364,16 +2415,29 @@ table.t tr.cur td{color:var(--yellow)}
   U.mountRigs = root => {
     U.$$('[data-rig]', root).forEach(el => {
       if (el._rig && el._rig.ex && el._rig.ex.id === el.dataset.rig) return;
-      R.mount(el, el.dataset.rig, { col: el.dataset.col || 'a', fps: +(el.dataset.fps || 60), phase: +(el.dataset.ph || 0) });
+      const fps = el.dataset.fps ? Math.min(20, +el.dataset.fps) : 30;
+      const inst = R.mount(el, el.dataset.rig, { col: el.dataset.col || 'a', fps, phase: +(el.dataset.ph || 0) });
+      if (inst && !inst.playing) {
+        const tn = el.parentElement && el.parentElement.querySelector('.tapnote');
+        if (tn) tn.textContent = 'Paused, tap to play';
+      }
     });
+  };
+  U.syncRigRoot = () => {
+    if (!R.setActiveRoot) return;
+    if (U.ov) R.setActiveRoot($('#overlay-root'));
+    else if (U.sheets.length) R.setActiveRoot($('#sheet-root'));
+    else R.setActiveRoot(null);
   };
   U.rig = (id, col, cls, fps) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}></div>`;
   U.render = keep => {
     const m = $('#main'), st = m.scrollTop;
+    if (R.unmountAll) R.unmountAll(m);
     m.innerHTML = (U.V[U.tab] || U.V.today)();
     m.scrollTop = keep ? st : 0;
     U.renderNav();
     U.mountRigs(m);
+    U.syncRigRoot();
   };
   U.refresh = () => {
     U.render(true);
@@ -2395,17 +2459,20 @@ table.t tr.cur td{color:var(--yellow)}
     const root = $('#sheet-root'), sh = root.querySelector('.sheet'), sc = root.querySelector('.scrim');
     U.sheets.pop();
     if (U.sheets.length) { U.renderSheet(false, true); return; }
-    if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) root.innerHTML = ''; }, 280); }
+    U.syncRigRoot();
+    if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; } }, 280); }
   };
   U.renderSheet = (keep, instant) => {
     const s = U.sheets[U.sheets.length - 1], root = $('#sheet-root');
-    if (!s) { root.innerHTML = ''; return; }
+    if (!s) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; U.syncRigRoot(); return; }
     const v = U.SH[s.name](s.arg);
     let sh = root.querySelector('.sheet');
     if (sh && keep) {
       const b = sh.querySelector('.sh-body'), st = b.scrollTop;
+      if (R.unmountAll) R.unmountAll(b);
       sh.querySelector('.sh-head h2').innerHTML = v.title; b.innerHTML = v.body; b.scrollTop = st;
     } else {
+      if (R.unmountAll) R.unmountAll(root);
       root.innerHTML = `<div class="scrim" data-a="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" style="${v.style || ''}"><div class="grab"></div><div class="sh-head"><h2>${v.title}</h2><button class="x" data-a="closeSheet" aria-label="Close">${U.I.x}</button></div><div class="sh-body">${v.body}</div></div>`;
       sh = root.querySelector('.sheet');
       const sc = root.querySelector('.scrim');
@@ -2414,6 +2481,7 @@ table.t tr.cur td{color:var(--yellow)}
       dragClose(sh);
     }
     U.mountRigs(root);
+    U.syncRigRoot();
   };
   function dragClose(sh) {
     let y0 = null, dy = 0;
@@ -2424,21 +2492,24 @@ table.t tr.cur td{color:var(--yellow)}
     [head, hd].forEach(el => { el.addEventListener('touchstart', start, { passive: true }); el.addEventListener('touchmove', move, { passive: true }); el.addEventListener('touchend', end); });
   }
   /* overlays */
-  U.openOv = (name, arg, st) => { U.ov = { name, arg, st: st || {} }; document.body.classList.add('ov-open'); U.renderOv(false); if (U.OV[name].awake) U.keepAwake(true); };
+  U.openOv = (name, arg, st) => { U.ov = { name, arg, st: st || {} }; document.body.classList.add('ov-open'); U.renderOv(false); if (U.OV[name].awake) U.keepAwake(true); U.syncTicker(); };
   U.closeOv = () => {
     const root = $('#overlay-root'), o = root.querySelector('.ov');
     if (U.ov && U.OV[U.ov.name].onClose) U.OV[U.ov.name].onClose(U.ov);
     U.ov = null; U.keepAwake(false); document.body.classList.remove('ov-open');
-    if (o) { o.classList.remove('in'); setTimeout(() => { if (!U.ov) root.innerHTML = ''; }, 260); }
+    U.syncRigRoot();
+    if (o) { o.classList.remove('in'); setTimeout(() => { if (!U.ov) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; } }, 260); }
     U.refresh();
+    U.syncTicker();
   };
   U.renderOv = keep => {
     const root = $('#overlay-root');
-    if (!U.ov) { root.innerHTML = ''; return; }
+    if (!U.ov) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; U.syncRigRoot(); return; }
     const v = U.OV[U.ov.name].render(U.ov);
     let o = root.querySelector('.ov');
     if (o && keep && o.dataset.name === U.ov.name) {
       const b = o.querySelector('.ov-body'), st = b ? b.scrollTop : 0;
+      if (R.unmountAll && b) R.unmountAll(b);
       o.setAttribute('style', v.style || '');
       o.querySelector('.ov-head').innerHTML = v.head;
       if (b) { b.innerHTML = v.body; b.scrollTop = U.ov.resetScroll ? 0 : st; }
@@ -2446,11 +2517,14 @@ table.t tr.cur td{color:var(--yellow)}
       const ex = o.querySelector('.ov-extra'); if (ex) ex.innerHTML = v.extra || '';
       U.ov.resetScroll = false;
     } else {
+      if (R.unmountAll) R.unmountAll(root);
       root.innerHTML = `<div class="ov" data-name="${U.ov.name}" style="${v.style || ''}" role="dialog" aria-modal="true"><div class="ov-head">${v.head}</div><div class="ov-body">${v.body}</div><div class="ov-foot${v.foot ? '' : ' hide'}">${v.foot || ''}</div><div class="ov-extra">${v.extra || ''}</div></div>`;
       o = root.querySelector('.ov'); void o.offsetHeight;
       requestAnimationFrame(() => o.classList.add('in'));
     }
     U.mountRigs(root);
+    U.syncRigRoot();
+    U.syncTicker();
   };
   U.ovHead = (title, sub, right) => `<button class="x" data-a="closeOv" aria-label="Close">${U.I.x}</button><div class="ttl"><b>${title}</b><span>${sub || ''}</span></div>${right || ''}`;
 
@@ -2480,7 +2554,8 @@ table.t tr.cur td{color:var(--yellow)}
   /* ---------- rewards ---------- */
   let lastLevel = null;
   U.checkRewards = () => {
-    const lv = E.level(E.xp()).i;
+    const sum = E.summary();
+    const lv = E.level(sum.xp).i;
     if (lastLevel !== null && lv > lastLevel) { U.sfx.level(); U.confetti(); U.toast(`Level up: the bar is now ${D.LEVELS[lv][0]} kg`); }
     lastLevel = lv;
     const t = E.todayN();
@@ -2488,11 +2563,11 @@ table.t tr.cur td{color:var(--yellow)}
       const pct = E.score(t).pct;
       if (U.lastPct !== undefined && pct > U.lastPct) {
         if (U.lastPct < 1 && pct >= 1) { setTimeout(() => { U.confetti(); U.sfx.level(); U.toast(`Full plate: every box on Day ${t} ticked`); }, 200); }
-        else if (U.lastPct < 0.8 && pct >= 0.8) { U.sfx.done(); U.toast(`Day ${t} locked in. Streak: ${E.streak()} day${E.streak() === 1 ? '' : 's'}`); }
+        else if (U.lastPct < 0.8 && pct >= 0.8) { U.sfx.done(); U.toast(`Day ${t} locked in. Streak: ${sum.streak} day${sum.streak === 1 ? '' : 's'}`); }
       }
       U.lastPct = pct;
     }
-    const fresh = E.newBadges();
+    const fresh = E.newBadges(sum);
     if (fresh.length) {
       const b = D.BADGES.find(x => x.id === fresh[0]);
       setTimeout(() => { U.confetti(); U.sfx.level(); U.openSheet('badge', b.id); }, 350);
@@ -2500,18 +2575,34 @@ table.t tr.cur td{color:var(--yellow)}
   };
 
   /* ---------- timers ---------- */
-  U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); };
+  let tickId = 0;
+  const needsTick = () => {
+    if (document.hidden) return false;
+    if ((S().timers || []).length > 0) return true;
+    if (!U.ov) return false;
+    if (U.ov.name === 'gym') return true;
+    if (U.ov.name === 'cook') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.cook && L.cook.start); }
+    if (U.ov.name === 'mob') return !!(U.ov.st && U.ov.st.end);
+    return false;
+  };
+  U.syncTicker = () => {
+    if (needsTick()) { if (!tickId) tickId = setInterval(U.tick, 250); }
+    else if (tickId) { clearInterval(tickId); tickId = 0; }
+  };
+  U.isTicking = () => !!tickId;
+  U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); U.syncTicker(); };
   let lastPill = '';
   U.tick = force => {
     const now = Date.now();
-    (E.timers(now) || []).forEach(t => {
+    const timers = E.timers(now) || [];
+    timers.forEach(t => {
       if (!t.fired && t.end <= now) {
         t.fired = true; t.firedAt = now; E.save();
         U.sfx.alarm(); U.buzz(t.kind === 'rest' ? '300,120,300,120,500' : '400,150,400,150,600');
         if (!(t.kind === 'rest' && U.ov && U.ov.name === 'gym')) U.toast(`${t.label}: time’s up`);
       }
     });
-    const act = (S().timers || []).filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
+    const act = timers.filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
     const pill = $('#tpill');
     const showPill = act.filter(t => !(t.kind === 'rest' && U.ov && U.ov.name === 'gym'));
     if (showPill.length) {
@@ -2520,9 +2611,12 @@ table.t tr.cur td{color:var(--yellow)}
       if (html !== lastPill || force) { pill.innerHTML = html; lastPill = html; }
       pill.classList.remove('hide'); pill.classList.toggle('ring', !left);
     } else pill.classList.add('hide');
-    U.$$('[data-cd]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.cd - now) / 1000)); el.textContent = U.mmss(left); });
-    U.$$('[data-el]').forEach(el => { el.textContent = U.mmss(Math.max(0, (now - +el.dataset.el) / 1000)); });
-    if (U.ov && U.OV[U.ov.name].tick) U.OV[U.ov.name].tick(U.ov, now);
+    if (timers.length) U.$$('[data-cd]').forEach(el => { const left = Math.max(0, Math.ceil((+el.dataset.cd - now) / 1000)); el.textContent = U.mmss(left); });
+    if (U.ov) {
+      U.$$('[data-el]').forEach(el => { el.textContent = U.mmss(Math.max(0, (now - +el.dataset.el) / 1000)); });
+      if (U.OV[U.ov.name].tick) U.OV[U.ov.name].tick(U.ov, now);
+    }
+    if (!needsTick() && tickId) { clearInterval(tickId); tickId = 0; }
   };
 
   /* ---------- events ---------- */
@@ -2557,7 +2651,7 @@ table.t tr.cur td{color:var(--yellow)}
     if (U.tab !== 'today' || U.dayN !== null) { U.tab = 'today'; U.dayN = null; U.render(); return true; }
     return false;
   };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) E.saveNow(); else U.refresh(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { E.saveNow(); U.syncTicker(); } else { U.tick(true); U.refresh(); U.syncTicker(); } });
   G.addEventListener('pagehide', () => E.saveNow());
 
   U.A.tab = el => { U.tab = el.dataset.v; if (U.tab === 'today') U.dayN = null; U.render(); };
@@ -2567,7 +2661,7 @@ table.t tr.cur td{color:var(--yellow)}
   U.A.sub = el => { U.sub[el.dataset.t] = el.dataset.v; U.render(); };
   U.A.timer = el => U.startTimer(el.dataset.l, +el.dataset.s, el.dataset.k);
   U.A.timers = () => U.openSheet('timers');
-  U.A.stopTimer = el => { E.dropTimer(el.dataset.id); U.refresh(); U.tick(true); };
+  U.A.stopTimer = el => { E.dropTimer(el.dataset.id); U.refresh(); U.tick(true); U.syncTicker(); };
   U.A.ext = el => { const url = el.dataset.url; if (G.Android && G.Android.openUrl) G.Android.openUrl(url); else G.open(url, '_blank', 'noopener'); };
 
   U.init = () => {
@@ -2575,10 +2669,11 @@ table.t tr.cur td{color:var(--yellow)}
     E.syncTimers();
     U.render();
     U.tick(true);
-    setInterval(U.tick, 250);
+    U.syncTicker();
     if (!S().onboarded) U.openOv('onboard');
-    lastLevel = E.level(E.xp()).i;
-    E.newBadges();
+    const sum = E.summary();
+    lastLevel = E.level(sum.xp).i;
+    E.newBadges(sum);
     const tp = document.getElementById('tpill');
     tp.addEventListener('click', () => U.openSheet('timers'));
     tp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.openSheet('timers'); } });
@@ -2887,7 +2982,7 @@ table.t tr.cur td{color:var(--yellow)}
       ${moved ? `<button class="btn ghost grow" data-a="undoMove" data-n="${n}">Undo move</button>` : ''}</div>
       <p class="xs mu" style="margin-top:12px">Missed a gym day? Do it on the next free day and keep the A/B order. Never two gym days in a row.</p>` };
   };
-  U.A.openDay = el => { U.dayN = +el.dataset.n; U.tab = 'today'; U.sheets = []; U.$('#sheet-root').innerHTML = ''; U.render(); };
+  U.A.openDay = el => { U.dayN = +el.dataset.n; U.tab = 'today'; U.sheets = []; if (G.Rig && G.Rig.unmountAll) G.Rig.unmountAll(U.$('#sheet-root')); U.$('#sheet-root').innerHTML = ''; U.render(); };
 
   /* ================= TRAIN ================= */
   const nextOf = kind => { const t = E.clampN(E.todayN()); for (let n = t; n <= 84; n++) if (E.kind(n) === kind && !E.isTestDay(n)) return n; for (let n = 1; n <= 84; n++) if (E.kind(n) === kind) return n; return 1; };
@@ -3170,10 +3265,10 @@ table.t tr.cur td{color:var(--yellow)}
     return `<svg viewBox="0 0 320 100" role="img" aria-label="Barbell loaded to ${kg} kg"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
   };
   U.V.me = () => {
-    const xp = E.xp(), lv = E.level(xp), c = E.counts(), st = E.streak(), best = E.bestStreak(), prs = E.prs();
+    const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, st = sum.streak, best = sum.bestStreak, prs = sum.prs, got = sum.badges;
     const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
     const waists = []; for (let n = 1; n <= 84; n++) { const x = S().log[n] && S().log[n].waist; if (typeof x === 'number') waists.push([n, x]); }
-    const w0 = E.startWaist(), got = E.badges();
+    const w0 = E.startWaist();
     const tests = Object.keys(S().swim).map(Number).sort((a, b) => a - b).filter(d => S().swim[d].pace);
     return `<div class="page">
       <h1 class="big-title">Me</h1>
