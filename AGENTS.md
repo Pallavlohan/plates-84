@@ -12,7 +12,7 @@ GitHub: https://github.com/Pallavlohan/plates-84
 ## Hard rules
 
 - **Offline only.** No internet permission, no network calls, no analytics, no CDN links, no cloud APIs.
-  The only manifest permission is vibration. Do not add more.
+  The only manifest permissions are `VIBRATE` and `POST_NOTIFICATIONS` (for background rest/cook timer alerts). Do not add more.
 - **No new dependencies** in the web app. Plain HTML, CSS and JavaScript.
 - **Never commit** `*.jks`, `*.keystore`, `keystore.properties`, `local.properties` or any secret.
 - Do not delete files; move unused ones to an `archive/` folder.

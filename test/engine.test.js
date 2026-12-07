@@ -142,4 +142,31 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(E.liftsDown(25) === 0, 'zero baseline weight is not flagged as a 5% drop');
   E.reset();
 }
+// timers: native alarm sync, overdue unfired timers kept until alerted, +15s overtime rest fix
+{
+  const sched = [], canc = [];
+  global.Android = {
+    scheduleTimer: (id, label, sub, end, sound, haptics) => sched.push({ id, label, sub, end, sound, haptics }),
+    cancelTimer: id => canc.push(id),
+  };
+  E.reset();
+  const t = E.addTimer('Soya boil', 600, 'k');
+  ok(sched.length === 1 && sched[0].id === t.id && sched[0].label === 'Soya boil', 'addTimer schedules native alarm');
+  // Simulate returning 120s after expiry without having fired yet
+  t.end = Date.now() - 120000;
+  ok(E.timers().some(x => x.id === t.id), 'overdue unfired timer is kept for alerting (>60s)');
+  t.fired = true; t.firedAt = Date.now() - 70000;
+  ok(!E.timers().some(x => x.id === t.id), 'fired timer older than 60s is pruned');
+  // Rest timer persists in S.timers and +15s while overtime adds from now (not stale past end)
+  const now = Date.now();
+  const r = E.setRestTimer(90, 'Next: Leg press, set 2', now);
+  ok(r.id === 'rest' && sched[sched.length - 1].id === 'rest' && sched[sched.length - 1].sub === 'Next: Leg press, set 2', 'rest timer schedules native alarm');
+  r.end = now - 20000; r.fired = true; r.firedAt = now - 20000;
+  const r2 = E.adjustRestTimer(15, now);
+  ok(r2 && r2.end === now + 15000 && !r2.fired, '+15s after overtime adds 15s from now and clears fired');
+  E.clearRestTimer();
+  ok(!E.getRestTimer(now) && canc.includes('rest'), 'clearRestTimer drops rest and cancels native alarm');
+  delete global.Android;
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');

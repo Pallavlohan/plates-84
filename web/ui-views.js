@@ -605,7 +605,7 @@
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };
   U.A.setUnit = el => { S().unit = el.dataset.v; E.save(); U.refresh(); };
-  U.A.setFlag = el => { const k = el.dataset.k; S()[k] = !S()[k]; E.save(); U.refresh(); };
+  U.A.setFlag = el => { const k = el.dataset.k; S()[k] = !S()[k]; E.save(); if (k === 'sound' || k === 'haptics') E.syncTimers(); U.refresh(); };
   U.A.setStart = el => { if (/^\d{4}-\d{2}-\d{2}$/.test(el.value)) { S().start = el.value; E.save(); U.dayN = null; U.refresh(); U.toast(`Day 1 is now ${E.fmtDate(1, true)}`); } };
   U.A.export = () => {
     const json = JSON.stringify(Object.assign({ exported: new Date().toISOString(), app: 'Plates 84' }, S()));
@@ -701,6 +701,6 @@
     S().swim[n] = { t400: a, t200: b, pace: (a - b) / 2 };
     delete U.draft['sw' + n]; E.save(); U.sfx.done(); U.toast(`Test pace ${mmss((a - b) / 2)} per 100 m`); U.closeSheet(); U.refresh();
   };
-  U.SH.timers = () => { const ts = (S().timers || []).slice().sort((a, b) => a.end - b.end); return { title: 'Timers', body: ts.length ? ts.map(t => `<div class="li"><div class="grow"><div class="t">${esc(t.label)}</div><div class="s">${mmss(t.dur)} timer</div></div><span class="num" style="font-size:24px" data-cd="${t.end}">${mmss(Math.max(0, (t.end - Date.now()) / 1000))}</span><button class="btn xs" data-a="stopTimer" data-id="${t.id}">${t.end <= Date.now() ? 'Clear' : 'Stop'}</button></div>`).join('') : '<div class="empty">No timers running. Recipe steps and cook mode have timer buttons.</div>' }; };
+  U.SH.timers = () => { const ts = E.timers().slice().sort((a, b) => a.end - b.end); return { title: 'Timers', body: ts.length ? ts.map(t => `<div class="li"><div class="grow"><div class="t">${esc(t.label)}</div><div class="s">${mmss(t.dur)} timer</div></div><span class="num" style="font-size:24px" data-cd="${t.end}">${mmss(Math.max(0, (t.end - Date.now()) / 1000))}</span><button class="btn xs" data-a="stopTimer" data-id="${t.id}">${t.end <= Date.now() ? 'Clear' : 'Stop'}</button></div>`).join('') : '<div class="empty">No timers running. Recipe steps and cook mode have timer buttons.</div>' }; };
   U.SH.day1 = () => ({ title: 'Day 1, step by step', body: `<ol class="steps">${D.DAY1.map(r => `<li><b>${esc(r[0])}.</b> ${esc(r[1])}</li>`).join('')}</ol><div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">Finding your weights</h2><p class="tx2">${esc(D.FIND_WEIGHT)}</p><table class="t" style="margin-top:10px"><tbody>${D.START_TABLE.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="mu">${r[2]}</td></tr>`).join('')}</tbody></table></div>` });
 })(window);

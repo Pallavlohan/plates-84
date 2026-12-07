@@ -98,22 +98,22 @@
         head: U.ovHead(`${s.name}, Day ${n}`, `<span data-el="${L.gym.start}">0:00</span> elapsed${L.gym.done ? ', saved' : ''}`, `<span class="num" style="font-size:20px">${st.i + 1}<span class="mu" style="font-size:14px">/${st.steps.length}</span></span>`),
         body: `<div class="pdots">${dots}</div>${body}<div style="height:24px"></div>`,
         foot: last ? '' : `${st.i > 0 ? `<button class="btn" data-a="gStep" data-d="-1" aria-label="Previous">${U.I.left}</button>` : ''}<button class="btn pri grow" data-a="gStep" data-d="1">${esc(nextLab)}${U.I.right}</button>`,
-        extra: restHTML(st),
+        extra: restHTML(),
       };
     },
     tick(o, now) {
-      const r = o.st.rest; if (!r) return;
+      const r = E.getRestTimer(now); if (!r) return;
       const left = (r.end - now) / 1000, el = U.$('#restT'), ring = U.$('#restRing'), box = U.$('.rest');
       if (!el) return;
       el.textContent = left > 0 ? mmss(Math.ceil(left)) : 'Go';
       ring.setAttribute('stroke-dashoffset', (326.7 * (1 - Math.max(0, left) / r.dur)).toFixed(1));
-      if (left <= 0 && !r.fired) { r.fired = true; box.classList.add('over'); U.sfx.alarm(); U.buzz('300,120,300,120,500'); U.$('#restGo').textContent = 'Go'; }
-      if (left <= -45) { o.st.rest = null; U.renderOv(true); }
+      if (left <= 0) { box.classList.add('over'); const go = U.$('#restGo'); if (go) go.textContent = 'Go'; }
+      if (r.fired && now - (r.firedAt || r.end) >= 45000) { E.clearRestTimer(); U.renderOv(true); }
     },
-    back(o) { if (o.st.rest) { o.st.rest = null; U.renderOv(true); return true; } if (o.st.edit) { o.st.edit = null; U.renderOv(true); return true; } if (o.st.i > 0) { o.st.i--; o.resetScroll = true; U.renderOv(true); return true; } return false; },
+    back(o) { if (E.getRestTimer()) { E.clearRestTimer(); U.renderOv(true); return true; } if (o.st.edit) { o.st.edit = null; U.renderOv(true); return true; } if (o.st.i > 0) { o.st.i--; o.resetScroll = true; U.renderOv(true); return true; } return false; },
   };
-  function restHTML(st) {
-    const r = st.rest;
+  function restHTML() {
+    const r = E.getRestTimer();
     if (!r) return '<div class="rest"></div>';
     const left = Math.max(0, (r.end - Date.now()) / 1000);
     return `<div class="rest in ${left <= 0 ? 'over' : ''}" role="timer"><div class="row-flex"><b class="grow">Rest</b><span class="xs mu">${mmss(r.dur)} planned</span></div>
@@ -121,11 +121,11 @@
       <div class="nx">${esc(r.next || '')}</div>
       <div class="ctl"><button class="btn" data-a="restAdj" data-d="-15">−15 s</button><button class="btn" data-a="restAdj" data-d="15">+15 s</button><button class="btn pri" id="restGo" data-a="restSkip">${left > 0 ? 'Skip' : 'Go'}</button></div></div>`;
   }
-  U.A.gStep = el => { const st = U.ov.st; st.i = Math.max(0, Math.min(st.steps.length - 1, st.i + +el.dataset.d)); st.rest = null; st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
-  U.A.gGo = el => { const st = U.ov.st; st.i = +el.dataset.i; st.rest = null; st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
-  U.A.restAdj = el => { const r = U.ov.st.rest; if (!r) return; r.end += +el.dataset.d * 1000; r.dur = Math.max(5, r.dur + +el.dataset.d); r.fired = false; U.renderOv(true); };
-  U.A.restSkip = () => { U.ov.st.rest = null; U.renderOv(true); };
-  const startRest = (secs, next) => { U.ov.st.rest = { end: Date.now() + secs * 1000, dur: secs, next }; };
+  U.A.gStep = el => { const st = U.ov.st; st.i = Math.max(0, Math.min(st.steps.length - 1, st.i + +el.dataset.d)); E.clearRestTimer(); st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
+  U.A.gGo = el => { const st = U.ov.st; st.i = +el.dataset.i; E.clearRestTimer(); st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
+  U.A.restAdj = el => { if (!E.adjustRestTimer(+el.dataset.d)) return; U.renderOv(true); };
+  U.A.restSkip = () => { E.clearRestTimer(); U.renderOv(true); };
+  const startRest = (secs, next) => { E.setRestTimer(secs, next); };
 
   function warmPage(n, wo, st) {
     st.warm = st.warm || {};
@@ -263,7 +263,7 @@
     const n = U.ov.arg.n, id = el.dataset.id, i = +el.dataset.i;
     E.removeSet(n, id, i);
     if (U.ov.st.d) Object.keys(U.ov.st.d).forEach(k => { if (k.startsWith(`${n}:${id}:`)) delete U.ov.st.d[k]; });
-    U.ov.st.edit = null; U.ov.st.rest = null; U.renderOv(true);
+    U.ov.st.edit = null; E.clearRestTimer(); U.renderOv(true);
   };
   function jogPage(n) {
     return `<div class="stage">${U.rig('jog', 'power')}</div><div class="page"><div class="ex-name">Easy treadmill jog, 15 minutes</div>
@@ -359,7 +359,7 @@
         const extra = s.parts ? U.partsCalc('cook', v.days) : s.divide ? divCalc(s.divide, v.days) : '';
         return `<div class="cstep ${i === cur ? 'now' : i < cur ? 'past' : ''}" ${i === cur ? 'id="cnow"' : ''}><div class="at">${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')}</div><div class="tx"><span class="bar" style="--c:${U.MC[s.col]}"></span>${esc(tx)}${timer ? `<div>${timer}</div>` : ''}${extra}</div></div>`;
       }).join('');
-      const timers = (S().timers || []).filter(t => t.end > Date.now() - 20000);
+      const timers = E.timers().filter(t => t.kind !== 'rest' && (!t.fired || (t.firedAt || t.end) > Date.now() - 20000));
       return {
         style: U.accStyle('white'),
         head: U.ovHead(n ? `Cook day, Day ${n}` : 'Starter batch', `${b.label}, ${v.days} days${L.cook.done ? ', saved' : ''}`),
@@ -420,14 +420,19 @@
       if (el) el.textContent = mmss(Math.max(0, Math.ceil(left)));
       const ph = MOB[st.p];
       if (!st.halfDone && left <= ph.secs / 2) { st.halfDone = true; U.buzz('200,100,200'); U.sfx.clink(); U.toast(ph.half); }
-      if (left <= 0) { U.sfx.alarm(); U.buzz('300,100,300'); st.p++; st.end = st.p < 2 ? Date.now() + MOB[st.p].secs * 1000 : null; st.left = undefined; st.halfDone = false; U.renderOv(true); }
+      if (left <= 0) {
+        U.sfx.alarm(); U.buzz('300,100,300'); st.p++; st.end = st.p < 2 ? Date.now() + MOB[st.p].secs * 1000 : null; st.left = undefined; st.halfDone = false;
+        if (st.end) E.scheduleNative('mob', MOB[st.p].name, 'Mobility done', st.end); else E.cancelNative('mob');
+        U.renderOv(true);
+      }
     },
+    onClose() { E.cancelNative('mob'); },
   };
   U.A.mobCtl = el => {
     const st = U.ov.st, v = el.dataset.v, ph = MOB[st.p];
-    if (v === 'go') st.end = Date.now() + (st.left !== undefined ? st.left : ph.secs) * 1000;
-    if (v === 'pause') { st.left = Math.max(0, (st.end - Date.now()) / 1000); st.end = null; }
-    if (v === 'skip') { st.p++; st.end = st.p < 2 && st.end ? Date.now() + MOB[st.p].secs * 1000 : null; st.left = undefined; st.halfDone = false; }
+    if (v === 'go') { st.end = Date.now() + (st.left !== undefined ? st.left : ph.secs) * 1000; E.scheduleNative('mob', ph.name, st.p === 0 ? 'Next: ' + MOB[1].name : 'Mobility done', st.end); }
+    if (v === 'pause') { st.left = Math.max(0, (st.end - Date.now()) / 1000); st.end = null; E.cancelNative('mob'); }
+    if (v === 'skip') { st.p++; st.end = st.p < 2 && st.end ? Date.now() + MOB[st.p].secs * 1000 : null; st.left = undefined; st.halfDone = false; if (st.end) E.scheduleNative('mob', MOB[st.p].name, 'Mobility done', st.end); else E.cancelNative('mob'); }
     U.renderOv(true);
   };
   U.A.mobDone = () => { const n = U.ov.arg.n; if (n >= 1 && n <= 84 && !E.done(n, 'mob')) E.toggle(n, 'mob', true); U.sfx.done(); U.closeOv(); };

@@ -50,8 +50,8 @@
     if (b && b.saveState) { try { b.saveState(s); } catch (e) { /* ignore */ } }
   };
   E.save = () => { if (!saveT) saveT = setTimeout(E.saveNow, 250); };
-  E.replace = obj => { S = normalize(obj); E.saveNow(); };
-  E.reset = () => { S = DEF(); E.saveNow(); };
+  E.replace = obj => { (S.timers || []).forEach(t => cancelNative(t.id)); S = normalize(obj); E.saveNow(); E.syncTimers(); };
+  E.reset = () => { (S.timers || []).forEach(t => cancelNative(t.id)); S = DEF(); E.saveNow(); };
   E.day = n => (S.log[n] = S.log[n] || {});
 
   /* ---------- dates ---------- */
@@ -444,10 +444,53 @@
     return fresh;
   };
 
-  /* ---------- timers (survive restarts) ---------- */
-  E.timers = () => (S.timers = (S.timers || []).filter(t => t.end > Date.now() - 60000));
-  E.addTimer = (label, secs, kind) => { const t = { id: 't' + Date.now() + Math.floor(Math.random() * 999), label, end: Date.now() + secs * 1000, dur: secs, kind: kind || 'k' }; E.timers().push(t); E.save(); return t; };
-  E.dropTimer = id => { S.timers = (S.timers || []).filter(t => t.id !== id); E.save(); };
+  /* ---------- timers (survive restarts + native Android alarms) ---------- */
+  const schedNative = t => {
+    const b = bridge();
+    if (b && b.scheduleTimer && t && t.id && !t.fired && t.end > Date.now()) {
+      try { b.scheduleTimer(String(t.id), String(t.label || 'Timer'), String(t.next || ''), Math.round(t.end), !!S.sound, !!S.haptics); } catch (e) { /* ignore */ }
+    }
+  };
+  const cancelNative = id => {
+    const b = bridge();
+    if (b && b.cancelTimer && id) {
+      try { b.cancelTimer(String(id)); } catch (e) { /* ignore */ }
+    }
+  };
+  E.scheduleNative = (id, label, sub, endMs) => schedNative({ id, label, next: sub || '', end: endMs });
+  E.cancelNative = cancelNative;
+  E.syncTimers = () => { (S.timers || []).forEach(t => { if (t && !t.fired && t.end > Date.now()) schedNative(t); }); };
+  // Keep unfired timers (up to 6 h overdue) until tick() alerts them; prune fired timers 60 s after firing.
+  E.timers = now => {
+    const cur = now === undefined ? Date.now() : now;
+    S.timers = (S.timers || []).filter(t => t && typeof t.end === 'number' && ((!t.fired && t.end > cur - 21600000) || (t.firedAt || t.end) > cur - 60000));
+    return S.timers;
+  };
+  E.addTimer = (label, secs, kind, next) => {
+    const now = Date.now();
+    const t = { id: 't' + now + Math.floor(Math.random() * 999), label, next: next || '', end: now + secs * 1000, dur: secs, kind: kind || 'k' };
+    E.timers(now).push(t); E.save(); schedNative(t); return t;
+  };
+  E.dropTimer = id => { S.timers = (S.timers || []).filter(t => t.id !== id); cancelNative(id); E.save(); };
+  E.getRestTimer = now => E.timers(now).find(t => t.id === 'rest') || null;
+  E.setRestTimer = (secs, next, now) => {
+    const cur = now === undefined ? Date.now() : now;
+    S.timers = (S.timers || []).filter(t => t.id !== 'rest');
+    const t = { id: 'rest', label: 'Rest', next: next || '', end: cur + secs * 1000, dur: secs, kind: 'rest' };
+    S.timers.push(t); E.save(); schedNative(t); return t;
+  };
+  E.adjustRestTimer = (deltaSecs, now) => {
+    const cur = now === undefined ? Date.now() : now;
+    const t = E.getRestTimer(cur);
+    if (!t) return null;
+    const base = deltaSecs > 0 ? Math.max(t.end, cur) : t.end;
+    t.end = base + deltaSecs * 1000;
+    t.dur = Math.max(5, Math.ceil(Math.max(t.dur + deltaSecs, (t.end - cur) / 1000)));
+    if (t.end > cur) { t.fired = false; delete t.firedAt; schedNative(t); }
+    else cancelNative('rest');
+    E.save(); return t;
+  };
+  E.clearRestTimer = () => { E.dropTimer('rest'); };
 
   G.ENG = E;
 })(window);

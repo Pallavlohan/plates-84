@@ -234,14 +234,19 @@
   let lastPill = '';
   U.tick = force => {
     const now = Date.now();
-    (E.timers() || []).forEach(t => {
-      if (!t.fired && t.end <= now) { t.fired = true; E.save(); U.sfx.alarm(); U.buzz('400,150,400,150,600'); U.toast(`${t.label}: time’s up`); }
+    (E.timers(now) || []).forEach(t => {
+      if (!t.fired && t.end <= now) {
+        t.fired = true; t.firedAt = now; E.save();
+        U.sfx.alarm(); U.buzz(t.kind === 'rest' ? '300,120,300,120,500' : '400,150,400,150,600');
+        if (!(t.kind === 'rest' && U.ov && U.ov.name === 'gym')) U.toast(`${t.label}: time’s up`);
+      }
     });
-    const act = (S().timers || []).filter(t => !t.fired || t.end > now - 20000).sort((a, b) => a.end - b.end);
+    const act = (S().timers || []).filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
     const pill = $('#tpill');
-    if (act.length && !(U.ov && U.ov.name === 'gym' && U.ov.st.rest)) {
-      const t = act[0], left = Math.max(0, Math.ceil((t.end - now) / 1000));
-      const html = `${U.I.timer.replace('<svg', '<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')}<span>${U.esc(t.label)}</span><span class="num">${left ? U.mmss(left) : 'Done'}</span>${act.length > 1 ? `<span class="mu">+${act.length - 1}</span>` : ''}`;
+    const showPill = act.filter(t => !(t.kind === 'rest' && U.ov && U.ov.name === 'gym'));
+    if (showPill.length) {
+      const t = showPill[0], left = Math.max(0, Math.ceil((t.end - now) / 1000));
+      const html = `${U.I.timer.replace('<svg', '<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')}<span>${U.esc(t.label)}</span><span class="num">${left ? U.mmss(left) : 'Done'}</span>${showPill.length > 1 ? `<span class="mu">+${showPill.length - 1}</span>` : ''}`;
       if (html !== lastPill || force) { pill.innerHTML = html; lastPill = html; }
       pill.classList.remove('hide'); pill.classList.toggle('ring', !left);
     } else pill.classList.add('hide');
@@ -297,6 +302,7 @@
 
   U.init = () => {
     E.load();
+    E.syncTimers();
     U.render();
     U.tick(true);
     setInterval(U.tick, 250);

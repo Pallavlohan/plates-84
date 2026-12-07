@@ -1,10 +1,15 @@
 package com.pallav.plates;
 
+import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlarmManager;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -36,11 +41,16 @@ public class MainActivity extends Activity {
     private static final String APP_URL = "file:///android_asset/index.html";
     private static final int REQ_EXPORT = 41;
     private static final int REQ_IMPORT = 42;
+    private static final int REQ_NOTIF = 43;
+    private static volatile boolean foreground;
 
     private WebView web;
     private volatile String pendingExport;
     private boolean paused;
     private boolean webPaused;
+    private volatile boolean askedNotif;
+
+    static boolean isForeground() { return foreground; }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -74,6 +84,7 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
+        TimerReceiver.ensureChannels(this);
         web.loadUrl(APP_URL);
     }
 
@@ -87,6 +98,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        foreground = false;
         paused = true;
         if (web != null) {
             web.evaluateJavascript("window.ENG && window.ENG.saveNow && window.ENG.saveNow()", v -> {
@@ -104,7 +116,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        foreground = true;
         paused = false;
+        NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm != null) nm.cancelAll();
         if (web != null && webPaused) {
             webPaused = false;
             web.onResume();
@@ -180,6 +195,26 @@ public class MainActivity extends Activity {
                 callJs("window.onImport && window.onImport('')");
             }
         }
+    }
+
+    private PendingIntent timerPendingIntent(String id, String label, String sub, boolean sound, boolean haptics, int flags) {
+        Intent i = new Intent(this, TimerReceiver.class);
+        i.setAction(TimerReceiver.ACTION_FIRED);
+        i.setData(Uri.parse("plates84://timer/" + Uri.encode(id)));
+        i.putExtra(TimerReceiver.EXTRA_ID, id);
+        if (label != null) i.putExtra(TimerReceiver.EXTRA_LABEL, label);
+        if (sub != null) i.putExtra(TimerReceiver.EXTRA_SUB, sub);
+        i.putExtra(TimerReceiver.EXTRA_SOUND, sound);
+        i.putExtra(TimerReceiver.EXTRA_HAPTICS, haptics);
+        int piFlags = flags | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0);
+        return PendingIntent.getBroadcast(this, TimerReceiver.notifId(id), i, piFlags);
+    }
+
+    private void maybeRequestNotifPermission() {
+        if (Build.VERSION.SDK_INT < 33 || askedNotif) return;
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return;
+        askedNotif = true;
+        runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF));
     }
 
     /** Methods the page can call as window.Android.*  */
@@ -279,6 +314,37 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void openUrl(final String url) {
             runOnUiThread(() -> openExternal(Uri.parse(url)));
+        }
+
+        @JavascriptInterface
+        public void scheduleTimer(String id, String label, String sub, long triggerAtMs, boolean sound, boolean haptics) {
+            if (id == null || id.isEmpty() || triggerAtMs <= System.currentTimeMillis()) return;
+            maybeRequestNotifPermission();
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                if (am == null) return;
+                PendingIntent pi = timerPendingIntent(id, label, sub, sound, haptics, PendingIntent.FLAG_UPDATE_CURRENT);
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAtMs, pi);
+            } catch (Exception ignored) {
+                // alarm scheduling is best-effort
+            }
+        }
+
+        @JavascriptInterface
+        public void cancelTimer(String id) {
+            if (id == null || id.isEmpty()) return;
+            try {
+                AlarmManager am = (AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                PendingIntent pi = timerPendingIntent(id, null, null, false, false, PendingIntent.FLAG_NO_CREATE);
+                if (am != null && pi != null) {
+                    am.cancel(pi);
+                    pi.cancel();
+                }
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) nm.cancel(TimerReceiver.notifId(id));
+            } catch (Exception ignored) {
+                // ignore
+            }
         }
     }
 }
