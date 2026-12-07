@@ -3581,18 +3581,24 @@ table.t tr.cur td{color:var(--yellow)}
     U.renderOv(true);
   };
 
+  const fmtPrev = h => {
+    if (!h || !h.sets || !h.sets.length) return '';
+    const u = h.u || S().unit, sameW = h.sets.every(s => s.w === h.sets[0].w);
+    const setsTxt = sameW ? `${fw(h.sets[0].w)} ${u} × ${h.sets.map(s => s.r).join(', ')}` : `${h.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${u}`;
+    return `Last (Day ${h.d}): ${setsTxt}`;
+  };
   function exPage(n, wo, it, st) {
     const idx = wo.items.indexOf(it), nxt = nextSet(it, n);
     const edEx = st.edit ? it.exs.find(e => e.id === st.edit.id) : null;
     const active = edEx || (nxt ? nxt.e : it.exs[0]);
     const exsHTML = it.exs.map(e => {
-      const ex = e.ex, first = e.sug.first;
+      const ex = e.ex, first = e.sug.first, prevRec = E.history(e.id, n).slice(-1)[0], prevTxt = fmtPrev(prevRec);
       const notes = e.notes.map(x => `<div class="banner ${/hold/i.test(x) ? 'r' : ''}" style="margin-top:8px"><span class="ic">${/hold/i.test(x) ? '!' : '›'}</span><div>${esc(x)}</div></div>`).join('');
       const cueOpen = st.cue === e.id;
       return `<div style="margin-top:${it.exs.indexOf(e) ? 22 : 14}px">
         <div class="row-flex"><div class="grow"><div class="ex-name">${esc(ex.name)}</div></div>${it.exs.length > 1 ? `<span class="tag">${e.key}</span>` : ''}</div>
         <div class="target"><span><b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
-        ${e.mode === 'skip' ? '' : `<div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">${first ? 'Start around' : 'Today'}</div><div class="w">${fw(e.sug.w)} ${e.sug.u}</div>${ex.perHand ? '<div class="xs mu">each hand</div>' : ''}</div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>`}
+        ${e.mode === 'skip' ? '' : `<div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">${first ? 'Start around' : 'Today'}</div><div class="w">${fw(e.sug.w)} ${e.sug.u}</div>${ex.perHand ? '<div class="xs mu">each hand</div>' : ''}</div><div class="grow sm tx2">${esc(e.sug.why)}${prevTxt ? `<div class="xs mu" style="margin-top:4px">${esc(prevTxt)}</div>` : ''}</div></div>`}
         ${notes}
         <button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide' : 'How to do it'}</button>
         ${cueOpen ? `<p class="tx2 sm">${esc(ex.cue)}</p><p class="sm mu" style="margin-top:6px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
@@ -3621,7 +3627,8 @@ table.t tr.cur td{color:var(--yellow)}
     if (done && !editing) return `<div class="set done"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="w">${fw(done.w)} ${(recOf(e.id, n) || {}).u || ''} × ${done.r}</span><span class="grow xs mu">${done.rir === undefined ? '' : `${done.rir} left`}${done.ank ? `, ankle ${done.ank}` : ''}</span><button class="btn xs ghost" data-a="undoSet" data-id="${e.id}" data-i="${i}" aria-label="Edit set ${i + 1}">Edit</button></div></div>`;
     if (!isNext && !editing) return `<div class="set" style="opacity:.55;padding:10px 12px"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="grow xs mu">${range(e)} reps</span></div></div>`;
     const d = draft(e, i, n), key = `${n}:${e.id}:${i}`;
-    return `<div class="set next"><div class="set-h"><span class="lab">Set ${i + 1} of ${e.sets}</span>${who}<span class="grow"></span><span class="xs mu">target ${range(e)} reps</span></div>
+    const prevRec = E.history(e.id, n).slice(-1)[0], prevSet = prevRec && prevRec.sets[i];
+    return `<div class="set next"><div class="set-h"><span class="lab">Set ${i + 1} of ${e.sets}</span>${who}<span class="grow"></span><span class="xs mu">${prevSet ? `last ${fw(prevSet.w)}×${prevSet.r} · ` : ''}target ${range(e)} reps</span></div>
       <div class="set-grid"><div><div class="lb"><span>Weight</span><button class="unit-btn" data-a="dUnit" data-k="${key}" aria-label="Switch weight unit, currently ${d.u}">${d.u}</button>${e.ex.perHand ? '<span>each hand</span>' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" min="0" step="0.5" value="${d.blank ? '' : fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
       <div><div class="lb"><span>Reps</span></div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Reps left in the tank (aim for ${e.rir})</div><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb ${d.rir === x ? 'on' : ''}" data-a="dSet" data-k="${key}" data-f="rir" data-v="${x}" aria-pressed="${d.rir === x}">${x === 4 ? '4+' : x}</button>`).join('')}</div></div>
