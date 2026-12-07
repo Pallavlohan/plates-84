@@ -787,22 +787,26 @@
   }
   const live = new Set();
   let raf = 0;
+  let activeRoot = null;
   const io = typeof IntersectionObserver !== 'undefined' ? new IntersectionObserver(es => {
     es.forEach(e => { const i = e.target._rig; if (i) i.vis = e.isIntersecting; });
     kick();
   }) : null;
+  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function mount(el, id, opt) {
     opt = opt || {};
     const ex = EX[id];
     if (!ex) { el.innerHTML = ''; return null; }
     if (el._rig) unmount(el);
-    el.innerHTML = svg(id, opt.t || 0, opt.col, opt.cls);
-    const inst = { el, ex, g: el.querySelector('.dy'), t0: -(opt.phase || 0) * ex.dur * 1000, vis: !io, playing: opt.play !== false,
-      step: 1000 / (opt.fps || 60), last: 0, speed: opt.speed || 1 };
+    const play = opt.play !== undefined ? opt.play !== false : !reduce;
+    const initT = opt.t !== undefined ? opt.t : (play ? 0 : 0.35);
+    el.innerHTML = svg(id, initT, opt.col, opt.cls);
+    const inst = { el, ex, g: el.querySelector('.dy'), t0: -(opt.phase || 0) * ex.dur * 1000, pausedAt: initT * ex.dur * 1000, vis: !io, playing: play,
+      step: 1000 / (opt.fps || 30), last: 0, speed: opt.speed || 1 };
     el._rig = inst;
     live.add(inst);
     if (io) io.observe(el);
-    kick();
+    if (play) kick();
     return inst;
   }
   function unmount(el) {
@@ -812,24 +816,31 @@
     if (io) io.unobserve(el);
     el._rig = null;
   }
+  function unmountAll(root) {
+    if (!root) return;
+    root.querySelectorAll('[data-rig]').forEach(unmount);
+  }
+  function setActiveRoot(root) {
+    activeRoot = root || null;
+    kick();
+  }
   function kick() { if (!raf) raf = requestAnimationFrame(loop); }
-  const reduce = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function loop(now) {
     raf = 0;
     let any = false;
     live.forEach(i => {
       if (!i.el.isConnected) { live.delete(i); if (io) io.unobserve(i.el); return; }
       if (!i.vis || !i.playing || document.hidden) return;
+      if (activeRoot && !activeRoot.contains(i.el)) return;
       any = true;
       if (now - i.last < i.step - 1) return;
       i.last = now;
-      const sp = reduce ? i.speed * 0.6 : i.speed;
-      const t = (((now - i.t0) / 1000) * sp / i.ex.dur) % 1;
+      const t = (((now - i.t0) / 1000) * i.speed / i.ex.dur) % 1;
       i.g.innerHTML = frame(i.ex, t);
     });
     if (any) kick();
   }
   document.addEventListener('visibilitychange', kick);
   function toggle(el) { const i = el && el._rig; if (!i) return; i.playing = !i.playing; if (i.playing) { i.t0 = performance.now() - (i.pausedAt || 0); kick(); } else i.pausedAt = performance.now() - i.t0; return i.playing; }
-  G.Rig = { EX, svg, mount, unmount, toggle, frame, COL };
+  G.Rig = { EX, svg, mount, unmount, unmountAll, setActiveRoot, toggle, frame, COL };
 })(window);
