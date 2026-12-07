@@ -558,7 +558,10 @@
   function fuelShop() {
     const t = E.clampN(Math.max(1, E.todayN())), w = E.week(t), got = (S().shop[w] = S().shop[w] || {});
     const n = D.SHOP_WEEK.filter(r => got[r[0]]).length;
+    const lowItems = D.SHOP_PANTRY.filter(r => S().low[r[0]]);
     return `<p class="lead" style="margin-top:14px">One fresh shop a week, on the hard-swim day after the swim. Pantry items only when they run low.</p>
+      ${lowItems.length ? `<div class="sec"><div class="row-flex"><h2 class="grow" style="margin:0">Restock from pantry</h2><span class="tag r">${lowItems.length} low</span></div>
+        <div class="list" style="margin-top:8px">${lowItems.map(r => `<div class="li" data-a="low" data-k="${r[0]}"><button class="chk" aria-label="Restocked ${esc(r[1])}" aria-pressed="false"></button><div class="grow"><div class="t">${esc(r[1])}</div><div class="s">${esc([r[2], r[3]].filter(Boolean).join('. '))}</div></div></div>`).join('')}</div></div>` : ''}
       <div class="sec"><div class="row-flex"><h2 class="grow" style="margin:0">Week ${w} list</h2><span class="num" style="font-size:20px">${n}/${D.SHOP_WEEK.length}</span></div>
         <div class="list" style="margin-top:8px">${D.SHOP_WEEK.map(r => `<div class="li" data-a="shop" data-w="${w}" data-k="${r[0]}"><button class="chk ${got[r[0]] ? 'on' : ''}" aria-label="Got ${esc(r[1])}" aria-pressed="${!!got[r[0]]}"></button><div class="grow"><div class="t" style="${got[r[0]] ? 'color:var(--mu);text-decoration:line-through' : ''}">${esc(r[1])}</div><div class="s">${esc(r[3])}</div></div><span class="num" style="font-size:17px">${esc(r[2])}</span></div>`).join('')}</div>
         ${n ? `<button class="btn xs ghost" style="margin-top:8px" data-a="shopClear" data-w="${w}">Clear ticks</button>` : ''}</div>
@@ -567,7 +570,7 @@
   }
   U.A.shop = el => { const w = el.dataset.w, k = el.dataset.k, s = (S().shop[w] = S().shop[w] || {}); s[k] = !s[k]; if (s[k]) U.sfx.clink(); E.save(); U.refresh(); };
   U.A.shopClear = el => { S().shop[el.dataset.w] = {}; E.save(); U.refresh(); };
-  U.A.low = el => { const k = el.dataset.k; S().low[k] = !S().low[k]; E.save(); U.refresh(); };
+  U.A.low = el => { const k = el.dataset.k; S().low[k] = !S().low[k]; if (!S().low[k]) U.sfx.clink(); E.save(); U.refresh(); };
   function fuelKitchen() {
     return `<div class="sec" style="margin-top:16px"><h2>Kit</h2><div class="list">${D.KIT.map(r => `<div class="li" style="align-items:flex-start"><div class="grow"><div class="t">${esc(r[0])}</div><div class="s">${esc(r[1])}</div>${r[2] ? `<div class="s" style="color:var(--tx2)">${esc(r[2])}</div>` : ''}</div></div>`).join('')}</div></div>
       <div class="sec"><h2>Ninja notes</h2><ul class="bul">${D.NINJA_NOTES.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>

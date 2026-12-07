@@ -26,6 +26,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 
 import org.json.JSONObject;
 
@@ -87,6 +88,10 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "Android");
         TimerReceiver.ensureChannels(this);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         web.loadUrl(APP_URL);
     }
 
@@ -150,13 +155,17 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    @SuppressWarnings("deprecation")
-    @Override
-    public void onBackPressed() {
-        if (web == null) { super.onBackPressed(); return; }
+    private void handleBack() {
+        if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("(window.appBack && window.appBack()) ? '1' : '0'", value -> {
             if (!"\"1\"".equals(value)) moveTaskToBack(true);
         });
+    }
+
+    @SuppressWarnings("deprecation")
+    @Override
+    public void onBackPressed() {
+        handleBack();
     }
 
     private void openExternal(Uri u) {

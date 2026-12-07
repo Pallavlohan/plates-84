@@ -240,10 +240,11 @@
     const t = E.todayN();
     if (t >= 1 && t <= 84) {
       const pct = E.score(t).pct;
-      if (U.lastPct !== undefined && pct > U.lastPct) {
+      if (U.lastPctDay === t && U.lastPct !== undefined && pct > U.lastPct) {
         if (U.lastPct < 1 && pct >= 1) { setTimeout(() => { U.confetti(); U.sfx.level(); U.toast(`Full plate: every box on Day ${t} ticked`); }, 200); }
         else if (U.lastPct < 0.8 && pct >= 0.8) { U.sfx.done(); U.toast(`Day ${t} locked in. Streak: ${sum.streak} day${sum.streak === 1 ? '' : 's'}`); }
       }
+      U.lastPctDay = t;
       U.lastPct = pct;
     }
     const fresh = E.newBadges(sum);
@@ -352,6 +353,8 @@
     if (!S().onboarded) U.openOv('onboard');
     const sum = E.summary();
     lastLevel = E.level(sum.xp).i;
+    const t0 = E.todayN();
+    if (t0 >= 1 && t0 <= 84) { U.lastPctDay = t0; U.lastPct = E.score(t0).pct; }
     E.newBadges(sum);
     const tp = document.getElementById('tpill');
     tp.addEventListener('click', () => U.openSheet('timers'));
