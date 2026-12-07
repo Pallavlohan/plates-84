@@ -2774,6 +2774,17 @@ table.t tr.cur td{color:var(--yellow)}
     return out.join('');
   }
 
+  const fmtSlotEx = e => {
+    if (e.mode === 'skip') return `<span class="mu" style="text-decoration:line-through">${esc(e.ex.short)}</span> <span class="mu">(shoulder hold)</span>`;
+    if (e.mode === 'hold') return `${esc(e.ex.short)} <span class="mu">3 × 30 s hold</span>`;
+    return `${esc(e.ex.short)} <span class="mu">${e.sets} × ${range(e)}</span>`;
+  };
+  const fmtSlotLine = it => {
+    const same = it.exs.length > 1 && it.exs.every(e => e.mode === 'lift' && e.sets === it.exs[0].sets && e.lo === it.exs[0].lo && e.hi === it.exs[0].hi);
+    if (same) return `${it.exs.map(e => esc(e.ex.short)).join(' + ')} <span class="mu">${it.exs[0].sets} × ${range(it.exs[0])}</span>`;
+    return it.exs.map(fmtSlotEx).join(' + ');
+  };
+
   function sessionCard(n) {
     const s = E.session(n), k = s.k, w = E.week(n), L = S().log[n] || {};
     if (s.test) {
@@ -2787,7 +2798,7 @@ table.t tr.cur td{color:var(--yellow)}
       const done = L.gym && L.gym.done;
       const logged = wo.items.reduce((a, it) => a + it.exs.filter(e => (S().hist[e.id] || []).some(h => h.d === n)).length, 0);
       const mins = n === 1 ? 'About 70 min' : wo.deload ? 'About 45 min' : (wo.power.length && w >= 5) || w >= 8 ? '65–70 min' : '55–60 min';
-      const list = wo.items.map(it => `<li><b>${it.n}</b><span>${it.exs.map(e => esc(e.ex.short)).join(' + ')} <span class="mu">${it.exs[0].sets} × ${range(it.exs[0])}</span></span></li>`).join('');
+      const list = wo.items.map(it => `<li><b>${it.n}</b><span>${fmtSlotLine(it)}</span></li>`).join('');
       const pw = wo.power.length ? `<li><b>P</b><span>${wo.power.map(p => `${esc(D.POWER_MOVES[p.id].name)} ${p.sets}`).join(', ')}${wo.power[0].locked ? ' <span class="mu">(jumps locked)</span>' : ''}</span></li>` : '';
       const label = done ? 'Review session' : logged ? `Continue ${s.name}` : `Start ${s.name}`;
       return `<div class="go"><div class="go-top"><div class="go-fig">${U.rig(first, wo.power.length ? 'power' : rcol(k), '', 30)}</div><div class="grow"><h3>${s.name}, ${wo.items.length} exercises</h3><div class="meta">${mins}. Leave at ${E.leaveTime(n)}.</div><div class="meta">Reps left in the tank: ${D.WEEKS[w].rir}</div>${done ? '<div class="meta" style="color:var(--ok)">Done</div>' : ''}</div></div>
@@ -2853,7 +2864,7 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="go-body"><ul><li><b>R</b><span>Rice ${E.rice(b2)} g dry, water ${E.riceWater(b2)} mL</span></li><li><b>2</b><span>Soya 100 g, onion 120 g, tomato 100 g, veg 300 g</span></li><li><b>4</b><span>Tofu 180 g, paneer 130 g, lentils 70 g, veg bag 300 g</span></li><li><b>1</b><span>2 shake packs</span></li></ul>
         <div style="margin-top:14px"><button class="btn pri wide" data-a="cookStarter">${U.I.play}${S0.log[0] && S0.log[0].cook && S0.log[0].cook.done ? 'Starter batch done' : 'Start the starter batch'}</button></div></div></div>
       <div class="go"><div class="go-top"><div class="go-fig">${U.rig('legpress', 'a', '', 30)}</div><div class="grow"><h3>Day 1: Gym A</h3><div class="meta">About 70 minutes while you find your weights. Leave at 11:00.</div></div></div>
-        <div class="go-body"><ul>${wo.items.map(it => `<li><b>${it.n}</b><span>${it.exs.map(e => esc(e.ex.short)).join(' + ')} <span class="mu">${it.exs[0].sets} × ${range(it.exs[0])}</span></span></li>`).join('')}</ul>
+        <div class="go-body"><ul>${wo.items.map(it => `<li><b>${it.n}</b><span>${fmtSlotLine(it)}</span></li>`).join('')}</ul>
         <div class="row-flex" style="margin-top:14px"><button class="btn grow" data-a="sheet" data-v="day1">Day 1, step by step</button><button class="btn grow" data-a="dayGo" data-v="1">Preview Day 1</button></div></div></div>
       <div class="sec"><h2>Starting numbers</h2><p class="lead">Optional. The finish line is your waist 5 cm under this, or a 7-day average of 86.0 kg.</p>
         <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Body weight, kg</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.weight || ''}" data-in="base" data-k="weight" aria-label="Starting body weight in kg"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Waist at the navel, cm</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.waist || ''}" data-in="base" data-k="waist" aria-label="Starting waist in cm"></div></div></div>
@@ -2975,7 +2986,7 @@ table.t tr.cur td{color:var(--yellow)}
     const n = +arg, s = E.session(n), k = s.k, w = E.week(n), sc = E.score(n), moved = S().swaps[n] !== undefined;
     let det = '';
     if (s.test) det = `<ul class="bul">${D.TEST_DAY.map(x => `<li>${esc(x.what)}</li>`).join('')}</ul>`;
-    else if (k === 'A' || k === 'B') { const wo = E.workout(n); det = `<ul class="bul">${wo.power.length ? `<li>Power: ${wo.power.map(p => `${esc(D.POWER_MOVES[p.id].name)} ${p.sets}`).join(', ')}</li>` : ''}${wo.items.map(it => `<li>${it.n}. ${it.exs.map(e => `${esc(e.ex.short)} ${e.sets} × ${range(e)}`).join(' + ')}</li>`).join('')}${wo.jog ? '<li>15-min easy treadmill jog after</li>' : ''}</ul>`; }
+    else if (k === 'A' || k === 'B') { const wo = E.workout(n); det = `<ul class="bul">${wo.power.length ? `<li>Power: ${wo.power.map(p => `${esc(D.POWER_MOVES[p.id].name)} ${p.sets}`).join(', ')}</li>` : ''}${wo.items.map(it => `<li>${it.n}. ${fmtSlotLine(it)}</li>`).join('')}${wo.jog ? '<li>15-min easy treadmill jog after</li>' : ''}</ul>`; }
     else if (k === 'SH' || k === 'SE') { const sp = E.swimPlan(n); det = `<ul class="bul">${(s.swimTest ? D.SWIM.test : sp.parts.map(p => `${p.what}${p.target ? ` at ${mmss(p.target)}/100 m` : ''}`)).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`; }
     else det = `<p class="tx2">Cook ${s.batch.label.toLowerCase()}, ${s.batch.days} days (${s.batch.feeds}). Walk to 8,500 steps. No gym, no extra workouts.</p>`;
     return { title: `Day ${n}: ${esc(s.name)}`, style: U.accStyle(s.col), body: `
