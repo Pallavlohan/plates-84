@@ -39,6 +39,8 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private volatile String pendingExport;
+    private boolean paused;
+    private boolean webPaused;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -75,19 +77,38 @@ public class MainActivity extends Activity {
         web.loadUrl(APP_URL);
     }
 
-    @Override
-    protected void onPause() {
-        super.onPause();
-        if (web != null) {
-            web.evaluateJavascript("window.ENG && window.ENG.saveNow && window.ENG.saveNow()", null);
+    private void pauseWeb() {
+        if (web != null && !webPaused) {
+            webPaused = true;
             web.onPause();
         }
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        paused = true;
+        if (web != null) {
+            web.evaluateJavascript("window.ENG && window.ENG.saveNow && window.ENG.saveNow()", v -> {
+                if (paused) pauseWeb();
+            });
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (paused) pauseWeb();
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        paused = false;
+        if (web != null && webPaused) {
+            webPaused = false;
+            web.onResume();
+        }
     }
 
     @Override

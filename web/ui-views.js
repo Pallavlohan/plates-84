@@ -66,7 +66,7 @@
     const out = [], s = E.session(n), w = E.week(n), L = S().log;
     if (n > t && t >= 1) out.push(banner('', '›', `A preview of Day ${n}. You can still log ahead if you need to.`));
     const hol = E.holiday(n);
-    if (hol && (E.isGym(n) || s.k === 'SH' || s.k === 'SE')) out.push(banner('r', '!', `<b>${hol}.</b> If the gym or pool is closed, move this session one day later and keep the A/B order.<div style="margin-top:8px"><button class="btn xs" data-a="moveDay" data-n="${n}">${U.I.swap}Move to Day ${n + 1}</button></div>`));
+    if (hol && (E.isGym(n) || s.k === 'SH' || s.k === 'SE')) out.push(banner('r', '!', `<b>${hol}.</b> If the gym or pool is closed, move this session ${n < 84 ? 'one day later' : 'to an open day'} and keep the A/B order.${n < 84 ? `<div style="margin-top:8px"><button class="btn xs" data-a="moveDay" data-n="${n}">${U.I.swap}Move to Day ${n + 1}</button></div>` : ''}`));
     if (n === t && E.backupDue(n, new Date())) out.push(banner('y', '↓', `<b>${S().lastBackup ? 'Time for a backup.' : 'No backup yet.'}</b> Your data lives only on this phone. <button class="linkbtn" data-a="export">Back up now</button>`));
     if (n === 1) out.push(banner('y', '1', `<b>Day 1 runs about 70 minutes</b> while you find your weights. <button class="linkbtn" data-a="sheet" data-v="day1">Day 1, step by step</button>`));
     if (n === 8) out.push(banner('', '+', 'Chia in the shake goes from 6 g to 12 g from today, about 2,630 kcal a day.'));
@@ -216,7 +216,9 @@
   };
   U.A.jog = el => { S().ankle.jog[el.dataset.d] = +el.dataset.v; E.save(); U.refresh(); };
   U.A.moveDay = el => {
-    const n = +el.dataset.n, warn = E.swapWarn(n, n + 1);
+    const n = +el.dataset.n;
+    if (n < 1 || n >= 84) return;
+    const warn = E.swapWarn(n, n + 1);
     const go = () => { E.swap(n, n + 1); U.toast(`Moved: Day ${n} is now ${E.session(n).name}, Day ${n + 1} is ${E.session(n + 1).name}`); U.refresh(); };
     if (warn) U.confirm('Back-to-back gym days', warn, 'Move anyway', 'Cancel', go); else go();
   };
@@ -261,8 +263,9 @@
     });
     const legend = ['A', 'B', 'SH', 'SE', 'R'].map(k => `<span><i class="dot" style="--c:${U.ACC[KCOL(k)]}"></i>${D.KINDS[k].name}</span>`).join('') + '<span><i class="dot" style="--c:transparent;box-shadow:0 0 0 2px var(--mu)"></i>Check-in</span>';
     const W = Math.min(12, Math.max(1, cw));
+    const d1 = E.dateOf(1), d84 = E.dateOf(84);
     return `<div class="page">
-      <div class="row-flex"><div class="grow"><h1 class="big-title">84 days</h1><div class="mu sm">Dec 4, 2026 to Feb 25, 2027. Each plate is one day; its colour is the session.</div></div>
+      <div class="row-flex"><div class="grow"><h1 class="big-title">84 days</h1><div class="mu sm">${E.fmtDate(1)}, ${d1.getFullYear()} to ${E.fmtDate(84)}, ${d84.getFullYear()}. Each plate is one day; its colour is the session.</div></div>
       ${t >= 1 && t <= 84 ? `<div style="text-align:right"><div class="num" style="font-size:30px;line-height:1">${t}</div><div class="xs mu">of 84</div></div>` : ''}</div>
       <div class="legend">${legend}</div>
       <div class="cal">${cal}</div>
@@ -597,7 +600,7 @@
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.0. Everything stays on your phone.</p></div>
+      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.1. Everything stays on your phone.</p></div>
     </div>`;
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };

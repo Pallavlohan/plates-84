@@ -374,7 +374,7 @@
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Before you press start</h2><ul class="bul">${D.PREP.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Where it all goes</h2>${U.boxMap()}</div>
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Into the fridge</h2><ul class="bul"><li>Everything into the fridge within 2 hours of cooking, rice within 1 hour. Portion it hot into the open boxes; lids on once the steam stops.</li><li>${esc(D.LABELS)}</li><li>Fridge at 4°C or colder.</li></ul></div></div>`,
-        foot: `<button class="btn pri grow" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="cookDone" data-n="${n}">${L.cook.done ? 'Close' : `Finish cook day, load ${D.XP.cook} kg`}</button>`,
+        foot: `<button class="btn pri grow" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="cookDone" data-n="${n}">${L.cook.done ? 'Close' : n ? `Finish cook day, load ${D.XP.cook} kg` : 'Finish starter batch'}</button>`,
       };
     },
     tick(o) { const L = E.day(o.arg.n); if (L.cook && L.cook.start) { const m = Math.floor((Date.now() - L.cook.start) / 60000); if (m !== o.st.min) U.renderOv(true); } },
