@@ -1,8 +1,16 @@
 plugins { id 'com.android.application' }
 
+// The signing config stays outside the repo. First file found wins:
+//   1. $PLATES84_KEYSTORE_PROPERTIES
+//   2. ~/.android/plates84-release/keystore.properties
+//   3. android/keystore.properties (git-ignored; older setups)
+// With none of them, Gradle builds an unsigned APK.
 def ksProps = new Properties()
-def ksFile = rootProject.file('keystore.properties')
-if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+def ksFile = [System.getenv('PLATES84_KEYSTORE_PROPERTIES'),
+              "${System.getProperty('user.home')}/.android/plates84-release/keystore.properties".toString(),
+              rootProject.file('keystore.properties').path]
+        .findAll { it }.collect { new File(it) }.find { it.isFile() }
+if (ksFile) ksFile.withInputStream { ksProps.load(it) }
 
 android {
     namespace 'com.pallav.plates'
@@ -17,8 +25,10 @@ android {
     }
     signingConfigs {
         release {
-            if (ksFile.exists()) {
-                storeFile rootProject.file(ksProps['storeFile'])
+            if (ksFile) {
+                // storeFile may be absolute, or relative to the properties file
+                def sf = new File(ksProps['storeFile'])
+                storeFile sf.isAbsolute() ? sf : new File(ksFile.parentFile, ksProps['storeFile'])
                 storePassword ksProps['storePassword']
                 keyAlias ksProps['keyAlias']
                 keyPassword ksProps['keyPassword']

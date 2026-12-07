@@ -55,7 +55,9 @@ cd android && ./gradlew assembleRelease     # writes app/build/outputs/apk/relea
 "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
 ```
 
-- Release signing needs `android/keystore.properties` and the keystore file. Both stay outside git (the owner keeps them).
+- Release signing uses a key config that lives outside this folder, found in this order: `$PLATES84_KEYSTORE_PROPERTIES`,
+  then `~/.android/plates84-release/keystore.properties` (its `storeFile` may be relative to that file), then a git-ignored
+  `android/keystore.properties`. With none of them Gradle builds an unsigned APK. Do not open, print, copy or move these files.
   Always sign with the same key as v1.0, or Android refuses to install the update over the old app and the user's data is lost.
   Compare the `apksigner` certificate SHA-256 with the previous APK before handing one over.
 - Raise `versionCode` in `android/app/build.gradle` on every release, or Android treats it as a downgrade.
@@ -64,5 +66,9 @@ cd android && ./gradlew assembleRelease     # writes app/build/outputs/apk/relea
 ## Conventions
 
 - Work on a branch, not on `main`. Small commits with plain messages.
+- Commits here use the GitHub no-reply identity, set in this repo's local git config. Leave it as it is: the repo is public and
+  the machine's default author would publish its hostname.
+- More than one agent may use this folder (Claude Code, Antigravity). Each takes its own branch, and two agents never edit the
+  same files at the same time. Agents do not share memory or chat, so write decisions into the repo (this file or `docs/`).
 - The 84-day plan lives only in `web/data.js`; rules that act on it live in `web/engine.js`.
   Change engine rules and add a test in `test/engine.test.js` in the same commit.
