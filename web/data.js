@@ -3,7 +3,7 @@
   'use strict';
   const D = {};
 
-  D.START = '2026-12-04';
+  D.START = '2026-12-07';
   D.DAYS = 84;
   D.PATTERN = ['gym', 'SH', 'R', 'gym', 'SE', 'gym', 'R'];
   D.CHECKINS = [14, 28, 42, 56, 70, 84];
@@ -480,7 +480,7 @@
   ];
   D.CHECK_HOW = 'Weigh every morning after the bathroom and use the 7-day average. Measure your waist at the navel once a week, average of 3 readings. Photos every second week. Ignore watch calories, sleep stages and smart-scale body fat.';
   D.FINISH = { kg: 86.0, waistDrop: 5 };
-  D.CHANGES = ['Day 1 starts on Dec 4 with Gym A, and days are numbered instead of named.', 'Gym B no. 2 is an incline machine press, for more upper-chest work.', 'Two easy jogs in week 6 before any sprinting, to test the ankle.',
+  D.CHANGES = ['Day 1 starts on Dec 7 with Gym A, and days are numbered instead of named.', 'Gym B no. 2 is an incline machine press, for more upper-chest work.', 'Two easy jogs in week 6 before any sprinting, to test the ankle.',
     'Check-in range tightened to 0.25–0.60 kg a week (was 0.15–0.75).', 'Finish line is your waist, since creatine keeps the scale about 1 kg higher.', 'One fixed menu at about 2,600 kcal (your app’s Rotation A) instead of Gemini’s 2,450 menu.', 'Leave 15 min earlier on power-block days; those sessions run 65–70 min.'];
 
   /* gamification */
