@@ -110,7 +110,7 @@
       if (left <= 0 && !r.fired) { r.fired = true; box.classList.add('over'); U.sfx.alarm(); U.buzz('300,120,300,120,500'); U.$('#restGo').textContent = 'Go'; }
       if (left <= -45) { o.st.rest = null; U.renderOv(true); }
     },
-    back(o) { if (o.st.rest) { o.st.rest = null; U.renderOv(true); return true; } if (o.st.i > 0) { o.st.i--; o.resetScroll = true; U.renderOv(true); return true; } return false; },
+    back(o) { if (o.st.rest) { o.st.rest = null; U.renderOv(true); return true; } if (o.st.edit) { o.st.edit = null; U.renderOv(true); return true; } if (o.st.i > 0) { o.st.i--; o.resetScroll = true; U.renderOv(true); return true; } return false; },
   };
   function restHTML(st) {
     const r = st.rest;
@@ -121,8 +121,8 @@
       <div class="nx">${esc(r.next || '')}</div>
       <div class="ctl"><button class="btn" data-a="restAdj" data-d="-15">−15 s</button><button class="btn" data-a="restAdj" data-d="15">+15 s</button><button class="btn pri" id="restGo" data-a="restSkip">${left > 0 ? 'Skip' : 'Go'}</button></div></div>`;
   }
-  U.A.gStep = el => { const st = U.ov.st; st.i = Math.max(0, Math.min(st.steps.length - 1, st.i + +el.dataset.d)); st.rest = null; U.ov.resetScroll = true; U.renderOv(true); };
-  U.A.gGo = el => { const st = U.ov.st; st.i = +el.dataset.i; st.rest = null; U.ov.resetScroll = true; U.renderOv(true); };
+  U.A.gStep = el => { const st = U.ov.st; st.i = Math.max(0, Math.min(st.steps.length - 1, st.i + +el.dataset.d)); st.rest = null; st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
+  U.A.gGo = el => { const st = U.ov.st; st.i = +el.dataset.i; st.rest = null; st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
   U.A.restAdj = el => { const r = U.ov.st.rest; if (!r) return; r.end += +el.dataset.d * 1000; r.dur = Math.max(5, r.dur + +el.dataset.d); r.fired = false; U.renderOv(true); };
   U.A.restSkip = () => { U.ov.st.rest = null; U.renderOv(true); };
   const startRest = (secs, next) => { U.ov.st.rest = { end: Date.now() + secs * 1000, dur: secs, next }; };
@@ -163,7 +163,8 @@
 
   function exPage(n, wo, it, st) {
     const idx = wo.items.indexOf(it), nxt = nextSet(it, n);
-    const active = nxt ? nxt.e : it.exs[0];
+    const edEx = st.edit ? it.exs.find(e => e.id === st.edit.id) : null;
+    const active = edEx || (nxt ? nxt.e : it.exs[0]);
     const exsHTML = it.exs.map(e => {
       const ex = e.ex, first = e.sug.first;
       const notes = e.notes.map(x => `<div class="banner ${/hold/i.test(x) ? 'r' : ''}" style="margin-top:8px"><span class="ic">${/hold/i.test(x) ? '!' : '›'}</span><div>${esc(x)}</div></div>`).join('');
@@ -179,7 +180,7 @@
       </div>`;
     }).join('');
     const ord = order(it);
-    const setCards = ord.map(x => setCard(n, it, x.e, x.i, nxt && nxt.e === x.e && nxt.i === x.i)).join('');
+    const setCards = ord.map(x => setCard(n, it, x.e, x.i, !st.edit && nxt && nxt.e === x.e && nxt.i === x.i)).join('');
     const allDone = !nxt;
     const anyFirst = it.exs.some(e => e.sug.first && e.mode === 'lift');
     return `<div class="stage" data-a="rigToggle">${U.rig(active.ex.rig, wo.k === 'A' ? 'a' : 'b')}<span class="tapnote">Tap to pause</span></div>
@@ -196,15 +197,17 @@
   U.A.cueTog = el => { const st = U.ov.st; st.cue = st.cue === el.dataset.id ? null : el.dataset.id; U.renderOv(true); };
   function setCard(n, it, e, i, isNext) {
     const done = setsOf(e.id, n)[i], who = it.exs.length > 1 ? `<span class="who">${esc(e.ex.short)}</span>` : '';
-    if (done) return `<div class="set done"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="w">${fw(done.w)} ${(recOf(e.id, n) || {}).u || ''} × ${done.r}</span><span class="grow xs mu">${done.rir === undefined ? '' : `${done.rir} left`}${done.ank ? `, ankle ${done.ank}` : ''}</span><button class="btn xs ghost" data-a="undoSet" data-id="${e.id}" data-i="${i}" aria-label="Edit set">Edit</button></div></div>`;
-    if (!isNext) return `<div class="set" style="opacity:.55;padding:10px 12px"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="grow xs mu">${range(e)} reps</span></div></div>`;
+    const editing = !!(U.ov.st.edit && U.ov.st.edit.id === e.id && U.ov.st.edit.i === i);
+    if (done && !editing) return `<div class="set done"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="w">${fw(done.w)} ${(recOf(e.id, n) || {}).u || ''} × ${done.r}</span><span class="grow xs mu">${done.rir === undefined ? '' : `${done.rir} left`}${done.ank ? `, ankle ${done.ank}` : ''}</span><button class="btn xs ghost" data-a="undoSet" data-id="${e.id}" data-i="${i}" aria-label="Edit set ${i + 1}">Edit</button></div></div>`;
+    if (!isNext && !editing) return `<div class="set" style="opacity:.55;padding:10px 12px"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="grow xs mu">${range(e)} reps</span></div></div>`;
     const d = draft(e, i, n), key = `${n}:${e.id}:${i}`;
     return `<div class="set next"><div class="set-h"><span class="lab">Set ${i + 1} of ${e.sets}</span>${who}<span class="grow"></span><span class="xs mu">target ${range(e)} reps</span></div>
       <div class="set-grid"><div><div class="lb">Weight <button class="tag" style="padding:1px 7px" data-a="dUnit" data-k="${key}">${d.u}</button>${e.ex.perHand ? ' each hand' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" step="0.5" value="${fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
       <div><div class="lb">Reps</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v" style="flex:1">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Reps left in the tank (aim for ${e.rir})</div><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb ${d.rir === x ? 'on' : ''}" data-a="dSet" data-k="${key}" data-f="rir" data-v="${x}">${x === 4 ? '4+' : x}</button>`).join('')}</div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Ankle pain</div><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb ${d.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" style="min-width:36px" data-a="dSet" data-k="${key}" data-f="ank" data-v="${x}">${x === 5 ? '5+' : x}</button>`).join('')}</div></div>
-      <button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Log set ${i + 1}</button></div>`;
+      ${editing ? `<button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Save set ${i + 1}</button><div class="row-flex" style="margin-top:8px"><button class="btn sm grow" data-a="cancelEdit">Cancel</button><button class="btn sm danger grow" data-a="delSet" data-id="${e.id}" data-i="${i}">Delete set</button></div>`
+        : `<button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Log set ${i + 1}</button>`}</div>`;
   }
   const findEx = (id, n) => { let r = null, it0 = null; E.workout(n).items.forEach(it => it.exs.forEach(e => { if (e.id === id) { r = e; it0 = it; } })); return [r, it0]; };
   U.A.dAdj = el => {
@@ -219,6 +222,7 @@
   U.A.logSet = el => {
     const n = U.ov.arg.n, id = el.dataset.id, i = +el.dataset.i;
     const [e, it] = findEx(id, n); if (!e) return;
+    const wasEdit = !!(U.ov.st.edit && U.ov.st.edit.id === id && U.ov.st.edit.i === i);
     const d = draft(e, i, n);
     const inp = U.$(`input[data-k="${n}:${id}:${i}"]`); if (inp) { const v = parseFloat(inp.value); if (!isNaN(v)) d.w = v; }
     let rec = recOf(id, n);
@@ -229,24 +233,37 @@
     rec.sets[i] = { w: d.w, r: d.r, rir: d.rir, ank: d.ank };
     rec.sets = rec.sets.filter(Boolean);
     E.saveExercise(n, id, rec);
+    if (U.ov.st.d) delete U.ov.st.d[`${n}:${id}:${i}`];
+    if (wasEdit) U.ov.st.edit = null;
     const isPR = prev > 0 && e1 > prev * 1.005 && !(U.ov.st.prs || []).some(p => p.id === id && p.e1 >= e1);
     U.sfx.clink(); U.buzz(25);
     if (isPR) { U.ov.st.prs = (U.ov.st.prs || []).concat([{ id, e1, w: d.w, r: d.r, u: d.u }]); setTimeout(() => { U.confetti(); U.sfx.level(); U.toast(`PR: ${e.ex.short}, ${fw(d.w)} ${d.u} × ${d.r}. Estimated max ${U.f1(e1)} kg`); }, 120); }
-    const nx = nextSet(it, n);
-    if (nx) startRest(it.pair ? it.rest : e.rest, `Next: ${nx.e.ex.short}, set ${nx.i + 1}`);
-    else if (U.ov.st.i < U.ov.st.steps.length - 2) startRest(e.rest, 'Then the next exercise');
+    if (!wasEdit) {
+      const nx = nextSet(it, n);
+      if (nx) startRest(it.pair ? it.rest : e.rest, `Next: ${nx.e.ex.short}, set ${nx.i + 1}`);
+      else if (U.ov.st.i < U.ov.st.steps.length - 2) startRest(e.rest, 'Then the next exercise');
+    }
     U.renderOv(true);
     if (d.ank >= 3 && !E.ankleHold(n)) setTimeout(() => U.confirm('Ankle 3/10 or more', 'Stop rule: stop jumps and split squats now. For 7 days do leg press with feet higher, leg curl and calf holds, then pass the ankle test again.', 'Start the 7-day hold', 'Not now', () => { S().ankle.holdFrom = n; E.save(); U.renderOv(true); }), 250);
   };
   U.A.undoSet = el => {
     const n = U.ov.arg.n, id = el.dataset.id, i = +el.dataset.i, rec = recOf(id, n);
-    if (!rec) return;
+    if (!rec || !rec.sets[i]) return;
     const s = rec.sets[i];
     U.ov.st.d = U.ov.st.d || {};
     U.ov.st.d[`${n}:${id}:${i}`] = { w: s.w, r: s.r, rir: s.rir, ank: s.ank || 0, u: rec.u };
-    rec.sets.splice(i);
-    E.saveExercise(n, id, rec);
-    U.ov.st.rest = null; U.renderOv(true);
+    U.ov.st.edit = { id, i };
+    U.renderOv(true);
+  };
+  U.A.cancelEdit = () => {
+    if (U.ov.st.edit && U.ov.st.d) delete U.ov.st.d[`${U.ov.arg.n}:${U.ov.st.edit.id}:${U.ov.st.edit.i}`];
+    U.ov.st.edit = null; U.renderOv(true);
+  };
+  U.A.delSet = el => {
+    const n = U.ov.arg.n, id = el.dataset.id, i = +el.dataset.i;
+    E.removeSet(n, id, i);
+    if (U.ov.st.d) Object.keys(U.ov.st.d).forEach(k => { if (k.startsWith(`${n}:${id}:`)) delete U.ov.st.d[k]; });
+    U.ov.st.edit = null; U.ov.st.rest = null; U.renderOv(true);
   };
   function jogPage(n) {
     return `<div class="stage">${U.rig('jog', 'power')}</div><div class="page"><div class="ex-name">Easy treadmill jog, 15 minutes</div>

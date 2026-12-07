@@ -230,6 +230,12 @@
     S.hist[id].sort((a, b) => a.d - b.d);
     E.save();
   };
+  E.removeSet = (n, id, i) => {
+    const rec = (S.hist[id] || []).find(h => h.d === n);
+    if (!rec || i < 0 || i >= rec.sets.length) return;
+    rec.sets.splice(i, 1);
+    E.saveExercise(n, id, rec);
+  };
   E.bestE1 = (id, before) => {
     let b = 0;
     E.history(id, before).forEach(h => h.sets.forEach(s => { b = Math.max(b, E.e1rm(E.toKg(s.w, h.u), s.r)); }));

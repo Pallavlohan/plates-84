@@ -106,4 +106,16 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(E.backupAge(new Date(2026, 11, 20, 9)) === 0, 'a backup dated in the future (clock moved) counts as today');
   E.reset();
 }
+// removeSet removes only the chosen set, preserving later sets
+{
+  E.reset();
+  E.saveExercise(1, 'legpress', { d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 10 }, { w: 60, r: 9 }, { w: 60, r: 8 }] });
+  E.removeSet(1, 'legpress', 0);
+  const h = E.history('legpress');
+  ok(h.length === 1 && h[0].sets.length === 2 && h[0].sets[0].r === 9 && h[0].sets[1].r === 8, 'removeSet drops only the target index');
+  E.removeSet(1, 'legpress', 0);
+  E.removeSet(1, 'legpress', 0);
+  ok(E.history('legpress').length === 0, 'removing the last set drops the empty day record');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');
