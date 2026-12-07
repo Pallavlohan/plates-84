@@ -665,7 +665,7 @@ table.t tr.cur td{color:var(--yellow)}
     { id: 'sprint20', what: '20 m sprint, 2–3 min rest, average of 2', unit: 's', rig: 'sprint' },
     { id: 'shuttle', what: '5-10-5 shuttle, 2–3 min rest, average of 2', unit: 's', rig: 'shuttle' },
   ];
-  D.TEST_DAY_NOTE = 'Rested, at least 48 hours after heavy leg work. Compare with your week 1 log. Estimated max = weight × (1 + reps ÷ 30). Swim test on Day 79.';
+  D.TEST_DAY_NOTE = 'Rested, at least 48 hours after heavy leg work. Compare with your week 1 log. Estimated max uses weight and reps, tapered above 10 reps. Swim test on Day 79.';
   D.STOP = [
     ['Ankle 1–2 out of 10', 'During sets, and 1/10 or less the next morning: that’s fine. Hold your leg weights and jumps steady that week.'],
     ['Ankle 3 out of 10 or more', 'During sets or the next morning: stop jumps and split squats now. For 7 days do leg press with feet higher, leg curl and calf holds, then pass the ankle test again.'],
@@ -1958,7 +1958,14 @@ table.t tr.cur td{color:var(--yellow)}
     });
     return { n, k, w, items, deload, taper, peak, busy, easy, power: E.powerList(n), jog: E.jogDay(n), first: !(S.hist[k === 'A' ? 'legpress' : 'rdl'] || []).some(h => h.d < n) };
   };
-  E.e1rm = (w, r) => w * (1 + r / 30);
+  // Exact at 1 rep, Epley slope through 10 reps, smooth asymptotic taper above 10 (max 1.42x) so high-rep sets cannot inflate 1RM/PRs.
+  const e1rmFactor = r => {
+    if (!r || r <= 0) return 0;
+    if (r <= 10) return 1 + (r - 1) / 30;
+    return 1.3 + 0.12 * (1 - Math.exp(-(r - 10) / 3.6));
+  };
+  E.e1rm = (w, r) => (w > 0 && r > 0 ? w * e1rmFactor(r) : 0);
+  E.weightFor = (e1, r) => { const f = e1rmFactor(r); return e1 > 0 && f > 0 ? e1 / f : 0; };
   E.toKg = (w, u) => (u === 'lb' ? w * 0.45359237 : w);
   E.fromKg = (w, u) => (u === 'lb' ? w / 0.45359237 : w);
   const floorTo = (x, s) => Math.floor(x / s + 1e-6) * s;
@@ -1974,7 +1981,7 @@ table.t tr.cur td{color:var(--yellow)}
     if (lo < (last.lo || lo) && !noAdd) {
       const best = last.sets.reduce((a, s) => (E.e1rm(s.w, s.r + (s.rir || 0)) > E.e1rm(a.w, a.r + (a.rir || 0)) ? s : a), last.sets[0]);
       const e = E.e1rm(best.w, best.r + (best.rir || 0));
-      const nw = floorTo(e / (1 + (lo + 1 + rir) / 30), step);
+      const nw = floorTo(E.weightFor(e, lo + 1 + rir), step);
       return { w: Math.max(lw, nw), u, why: `New range ${lo}–${hi}: heavier sets.`, up: nw > lw };
     }
     const work = last.sets.filter(s => s.w >= lw - 1e-9);
@@ -2004,7 +2011,7 @@ table.t tr.cur td{color:var(--yellow)}
     E.history(id, before).forEach(h => h.sets.forEach(s => { b = Math.max(b, E.e1rm(E.toKg(s.w, h.u), s.r)); }));
     return b;
   };
-  E.sessionE1 = h => Math.max.apply(null, h.sets.map(s => E.e1rm(E.toKg(s.w, h.u), s.r)));
+  E.sessionE1 = h => (!h || !h.sets || !h.sets.length ? 0 : Math.max.apply(null, h.sets.map(s => E.e1rm(E.toKg(s.w, h.u), s.r))));
   E.prs = () => {
     const out = [];
     Object.keys(S.hist).forEach(id => {
@@ -2025,7 +2032,7 @@ table.t tr.cur td{color:var(--yellow)}
       const recent = h.filter(x => x.d > n - 7 && x.d <= n), older = h.filter(x => x.d > n - 21 && x.d <= n - 7);
       if (!recent.length || !older.length) return;
       const r = E.sessionE1(recent[recent.length - 1]), o = Math.max.apply(null, older.map(E.sessionE1));
-      if (r <= o * 0.95) c++;
+      if (o > 0 && r <= o * 0.95) c++;
     });
     return c;
   };
@@ -3105,7 +3112,7 @@ table.t tr.cur td{color:var(--yellow)}
       <div class="sec"><h2>Body weight</h2>${ws.length ? U.lineChart(ws, { dots: true, avg: avg.length > 1 ? avg : null, goal: D.FINISH.kg, goalLab: 'Finish 86.0', x0: 1, x1: Math.max(14, ws[ws.length - 1][0]) }) : '<div class="chart"><div class="empty">Weigh in each morning on the Today tab. The yellow line is your 7-day average.</div></div>'}</div>
       <div class="sec"><h2>Waist</h2>${waists.length ? U.lineChart(waists, { goal: w0 !== null ? w0 - 5 : undefined, goalLab: 'Finish line', col: 'var(--blue)', x0: 1, x1: Math.max(14, waists[waists.length - 1][0]) }) : '<div class="chart"><div class="empty">Measured at the navel on the first rest day of each week.</div></div>'}</div>
       <div class="sec"><h2>Check-ins</h2>${D.CHECKINS.map(n => { const r = S().checkins[n], t = E.todayN(); return `<div class="ci-row" data-a="sheet" data-v="checkin" data-arg="${n}"><div class="pl white"><span class="num">${n}</span></div><div class="grow"><div class="b">Day ${n}${n === 84 ? ', finish' : ''}</div><div class="xs mu">${r ? `${E.VERDICT[r.verdict][0]}${r.rate !== null && r.rate !== undefined ? `, ${U.f1(r.rate)} kg a week` : ''}${r.applied ? ', applied' : ''}` : n <= t ? 'Due' : E.fmtDate(n, true)}</div></div>${r ? '<span class="tag" style="color:var(--ok)">Done</span>' : ''}${U.I.chev}</div>`; }).join('')}</div>
-      <div class="sec"><h2>Big lifts, estimated max</h2>${E.BIG_LIFTS.map(id => { const h = E.history(id); return `<div class="li" data-a="sheet" data-v="ex" data-arg="${id}|${E.clampN(E.todayN())}"><div class="grow"><div class="t">${esc(D.EX[id].short)}</div><div class="s">${h.length ? `${U.f1(E.sessionE1(h[0]))} kg on Day ${h[0].d}, now ${U.f1(E.sessionE1(h[h.length - 1]))} kg` : 'No sessions yet'}</div></div>${h.length > 1 ? `<span class="num" style="font-size:18px;color:${E.sessionE1(h[h.length - 1]) >= E.sessionE1(h[0]) ? 'var(--ok)' : 'var(--bad)'}">${E.sessionE1(h[h.length - 1]) >= E.sessionE1(h[0]) ? '+' : ''}${Math.round((E.sessionE1(h[h.length - 1]) / E.sessionE1(h[0]) - 1) * 100)}%</span>` : ''}${U.I.chev}</div>`; }).join('')}<p class="xs mu" style="margin-top:6px">Estimated max = weight × (1 + reps ÷ 30), in kg.</p></div>
+      <div class="sec"><h2>Big lifts, estimated max</h2>${E.BIG_LIFTS.map(id => { const h = E.history(id), e0 = h.length ? E.sessionE1(h[0]) : 0, e1 = h.length ? E.sessionE1(h[h.length - 1]) : 0; return `<div class="li" data-a="sheet" data-v="ex" data-arg="${id}|${E.clampN(E.todayN())}"><div class="grow"><div class="t">${esc(D.EX[id].short)}</div><div class="s">${h.length ? `${U.f1(e0)} kg on Day ${h[0].d}, now ${U.f1(e1)} kg` : 'No sessions yet'}</div></div>${h.length > 1 && e0 > 0 ? `<span class="num" style="font-size:18px;color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</span>` : ''}${U.I.chev}</div>`; }).join('')}<p class="xs mu" style="margin-top:6px">Estimated max in kg, tapered above 10 reps so high-rep sets don’t inflate it.</p></div>
       <div class="sec"><h2>Swim test pace</h2>${tests.length ? `<table class="t"><tbody>${tests.map(d => `<tr><td>Day ${d}</td><td>400 m ${mmss(S().swim[d].t400)}, 200 m ${mmss(S().swim[d].t200)}</td><td class="r num" style="font-size:17px">${mmss(S().swim[d].pace)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Day 2 sets your first test pace.</div>'}</div>
       <div class="sec"><h2>Badges</h2><div class="badges">${D.BADGES.map((b, i) => `<div class="bdg ${got[b.id] ? 'on' : 'off'}" data-a="sheet" data-v="badge" data-arg="${b.id}"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}"><span class="num" style="font-size:${b.mark.length > 3 ? 13 : b.mark.length > 2 ? 16 : 20}px">${esc(b.mark)}</span></div>${esc(b.name)}</div>`).join('')}</div></div>
       <div class="sec"><h2>Settings</h2><div class="list">
@@ -3667,7 +3674,7 @@ table.t tr.cur td{color:var(--yellow)}
           const e1 = v.w && v.r ? E.e1rm(E.toKg(v.w, u), v.r) : null, e0 = first ? E.sessionE1(first) : null;
           return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(D.EX[x.id].rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div>
             <div class="row-flex" style="margin-top:8px;gap:8px"><input class="inp sm" type="number" inputmode="decimal" placeholder="${u}" value="${v.w || ''}" data-in="tdIn" data-id="${x.id}" data-f="w"><span class="unit">${u} ×</span><input class="inp sm" style="width:64px" type="number" inputmode="numeric" placeholder="reps" value="${v.r || ''}" data-in="tdIn" data-id="${x.id}" data-f="r"></div>
-            <div class="xs mu" style="margin-top:6px">${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max = weight × (1 + reps ÷ 30)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}</div></div></div>`;
+            <div class="xs mu" style="margin-top:6px">${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}</div></div></div>`;
         }
         return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(x.rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div><div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:110px" type="number" inputmode="decimal" step="0.01" value="${v.v || ''}" data-in="tdIn" data-id="${x.id}" data-f="v"><span class="unit">${x.unit}</span></div></div></div>`;
       }).join('');

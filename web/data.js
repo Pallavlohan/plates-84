@@ -248,7 +248,7 @@
     { id: 'sprint20', what: '20 m sprint, 2–3 min rest, average of 2', unit: 's', rig: 'sprint' },
     { id: 'shuttle', what: '5-10-5 shuttle, 2–3 min rest, average of 2', unit: 's', rig: 'shuttle' },
   ];
-  D.TEST_DAY_NOTE = 'Rested, at least 48 hours after heavy leg work. Compare with your week 1 log. Estimated max = weight × (1 + reps ÷ 30). Swim test on Day 79.';
+  D.TEST_DAY_NOTE = 'Rested, at least 48 hours after heavy leg work. Compare with your week 1 log. Estimated max uses weight and reps, tapered above 10 reps. Swim test on Day 79.';
   D.STOP = [
     ['Ankle 1–2 out of 10', 'During sets, and 1/10 or less the next morning: that’s fine. Hold your leg weights and jumps steady that week.'],
     ['Ankle 3 out of 10 or more', 'During sets or the next morning: stop jumps and split squats now. For 7 days do leg press with feet higher, leg curl and calf holds, then pass the ankle test again.'],

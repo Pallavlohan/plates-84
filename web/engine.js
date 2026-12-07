@@ -195,7 +195,14 @@
     });
     return { n, k, w, items, deload, taper, peak, busy, easy, power: E.powerList(n), jog: E.jogDay(n), first: !(S.hist[k === 'A' ? 'legpress' : 'rdl'] || []).some(h => h.d < n) };
   };
-  E.e1rm = (w, r) => w * (1 + r / 30);
+  // Exact at 1 rep, Epley slope through 10 reps, smooth asymptotic taper above 10 (max 1.42x) so high-rep sets cannot inflate 1RM/PRs.
+  const e1rmFactor = r => {
+    if (!r || r <= 0) return 0;
+    if (r <= 10) return 1 + (r - 1) / 30;
+    return 1.3 + 0.12 * (1 - Math.exp(-(r - 10) / 3.6));
+  };
+  E.e1rm = (w, r) => (w > 0 && r > 0 ? w * e1rmFactor(r) : 0);
+  E.weightFor = (e1, r) => { const f = e1rmFactor(r); return e1 > 0 && f > 0 ? e1 / f : 0; };
   E.toKg = (w, u) => (u === 'lb' ? w * 0.45359237 : w);
   E.fromKg = (w, u) => (u === 'lb' ? w / 0.45359237 : w);
   const floorTo = (x, s) => Math.floor(x / s + 1e-6) * s;
@@ -211,7 +218,7 @@
     if (lo < (last.lo || lo) && !noAdd) {
       const best = last.sets.reduce((a, s) => (E.e1rm(s.w, s.r + (s.rir || 0)) > E.e1rm(a.w, a.r + (a.rir || 0)) ? s : a), last.sets[0]);
       const e = E.e1rm(best.w, best.r + (best.rir || 0));
-      const nw = floorTo(e / (1 + (lo + 1 + rir) / 30), step);
+      const nw = floorTo(E.weightFor(e, lo + 1 + rir), step);
       return { w: Math.max(lw, nw), u, why: `New range ${lo}–${hi}: heavier sets.`, up: nw > lw };
     }
     const work = last.sets.filter(s => s.w >= lw - 1e-9);
@@ -241,7 +248,7 @@
     E.history(id, before).forEach(h => h.sets.forEach(s => { b = Math.max(b, E.e1rm(E.toKg(s.w, h.u), s.r)); }));
     return b;
   };
-  E.sessionE1 = h => Math.max.apply(null, h.sets.map(s => E.e1rm(E.toKg(s.w, h.u), s.r)));
+  E.sessionE1 = h => (!h || !h.sets || !h.sets.length ? 0 : Math.max.apply(null, h.sets.map(s => E.e1rm(E.toKg(s.w, h.u), s.r))));
   E.prs = () => {
     const out = [];
     Object.keys(S.hist).forEach(id => {
@@ -262,7 +269,7 @@
       const recent = h.filter(x => x.d > n - 7 && x.d <= n), older = h.filter(x => x.d > n - 21 && x.d <= n - 7);
       if (!recent.length || !older.length) return;
       const r = E.sessionE1(recent[recent.length - 1]), o = Math.max.apply(null, older.map(E.sessionE1));
-      if (r <= o * 0.95) c++;
+      if (o > 0 && r <= o * 0.95) c++;
     });
     return c;
   };

@@ -118,4 +118,28 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(E.history('legpress').length === 0, 'removing the last set drops the empty day record');
   E.reset();
 }
+// e1rm: exact at 0 and 1, linear through 10, tapered above 10, paired inverse
+{
+  ok(E.e1rm(100, 0) === 0 && E.e1rm(0, 10) === 0 && E.e1rm(-50, 8) === 0, 'e1rm returns 0 for non-positive weight or reps');
+  ok(Math.abs(E.e1rm(100, 1) - 100) < 1e-9, 'e1rm at 1 rep equals the lifted weight');
+  ok(Math.abs(E.e1rm(100, 10) - 130) < 1e-9, 'e1rm at 10 reps is 1.30x');
+  ok(E.e1rm(60, 12) > E.e1rm(60, 10) && E.e1rm(60, 15) > E.e1rm(60, 12), 'e1rm stays strictly increasing across 10-15 reps');
+  ok(E.e1rm(60, 20) < E.e1rm(80, 6), 'high-rep light pump (60x20) cannot beat heavy work (80x6)');
+  ok(E.e1rm(100, 30) < 142.1, 'e1rm is asymptotically capped above 10 reps');
+  ok(Math.abs(E.weightFor(E.e1rm(60, 14), 14) - 60) < 1e-6, 'weightFor is the exact inverse of e1rm');
+  ok(E.sessionE1({ u: 'kg', sets: [] }) === 0, 'sessionE1 handles empty sets safely');
+  // High-rep spam 20 -> 30 reps at same light weight should not farm PRs
+  E.reset();
+  E.saveExercise(1, 'legcurl', { d: 1, u: 'kg', lo: 10, hi: 15, target: 3, sets: [{ w: 30, r: 20 }] });
+  E.saveExercise(6, 'legcurl', { d: 6, u: 'kg', lo: 10, hi: 15, target: 3, sets: [{ w: 30, r: 30 }] });
+  ok(E.prs().length === 0, 'spamming 20 to 30 light reps does not trigger a fake PR');
+  // Peak shift from 60x12 RIR 2 to 6-10 RIR 1 still suggests heavier weight
+  E.saveExercise(48, 'legpress', { d: 48, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 12, rir: 2 }] });
+  ok(E.suggest('legpress', 50, 6, 10, 1).w === 65, 'peak shift still bumps 60x12@2 to 65 kg');
+  // 0 kg baseline does not count as a lift down 5%+
+  E.saveExercise(10, 'rdl', { d: 10, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 0, r: 10 }] });
+  E.saveExercise(22, 'rdl', { d: 22, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 0, r: 10 }] });
+  ok(E.liftsDown(25) === 0, 'zero baseline weight is not flagged as a 5% drop');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');
