@@ -37,6 +37,12 @@ tools/check.sh          # builds dist/index.html and runs the engine tests; must
 UI tests (`tools/ui_test.py`) and screenshots (`tools/shot.py`) need Playwright and a Chrome.
 Set `CHROME_PATH` to a Chrome binary, or let Playwright use its own Chromium.
 
+After a web change, keep the bundled copies in step with the build:
+
+```bash
+cp dist/index.html docs/app/index.html && cp dist/index.html android/app/src/main/assets/index.html
+```
+
 ## Build the APK
 
 Needs JDK 17+ and the Android SDK (`platforms;android-35`, `build-tools;35.0.0`). See README.md.

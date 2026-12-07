@@ -57,4 +57,22 @@ S.swim[2] = { t400: 420, t200: 200, pace: 110 };
 console.log('swim d5', JSON.stringify(E.swimPlan(5).parts.map(p => [p.what, p.target]))); console.log('swim d44', JSON.stringify(E.swimPlan(44).parts.map(p => p.what)));
 console.log('sessions', [1,2,3,22,28,36,42,83,84].map(n => `${n}:${E.session(n).name}[${E.session(n).tags.join('/')}]`).join(' '));
 E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.swapWarn(22, 23));
+// backups: nudge from day 7, then every 14 days
+{
+  const at = (y, m, d) => new Date(y, m - 1, d, 9);
+  E.reset();
+  ok(E.backupAge(at(2026, 12, 10)) === null, 'no backup yet gives null age');
+  ok(!E.backupDue(6, at(2026, 12, 10)), 'no nudge before day 7');
+  ok(E.backupDue(7, at(2026, 12, 10)), 'nudge on day 7 when never backed up');
+  E.noteBackup(at(2026, 12, 10));
+  ok(E.backupAge(at(2026, 12, 10)) === 0 && E.backupAge(at(2026, 12, 11)) === 1, 'backup age in days');
+  ok(!E.backupDue(20, at(2026, 12, 23)), 'no nudge at 13 days');
+  ok(E.backupDue(21, at(2026, 12, 24)), 'nudge at 14 days');
+  ok(E.backupAge(at(2027, 1, 2)) === 23, 'age spans month boundary');
+  E.noteBackup(at(2026, 12, 24));
+  ok(!E.backupDue(21, at(2026, 12, 25)), 'nudge clears after a new backup');
+  E.replace({ log: {}, start: '2026-12-04' });
+  ok(E.backupAge(at(2026, 12, 25)) === null, 'old backups without the field load as never backed up');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');

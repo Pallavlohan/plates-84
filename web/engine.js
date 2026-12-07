@@ -9,7 +9,7 @@
 
   /* ---------- state ---------- */
   const DEF = () => ({ v: 1, start: D.START, unit: 'kg', sound: true, haptics: true, awake: true, riceLvl: 0, swaps: {}, log: {}, hist: {}, swim: {},
-    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {} });
+    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {}, lastBackup: null });
   let S = DEF();
   E.S = () => S;
   const bridge = () => (G.Android && typeof G.Android === 'object') ? G.Android : null;
@@ -41,6 +41,11 @@
   const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
   E.dateOf = n => { const d = parse(S.start); d.setDate(d.getDate() + n - 1); return d; };
   E.iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  /* ---------- backups ---------- */
+  E.backupAge = now => S.lastBackup ? Math.round((parse(E.iso(now)) - parse(S.lastBackup)) / 864e5) : null;
+  E.noteBackup = now => { S.lastBackup = E.iso(now); E.save(); };
+  // Data only lives on the phone, so nudge for a backup from day 7, then every 14 days.
+  E.backupDue = (n, now) => { if (n < 7) return false; const a = E.backupAge(now); return a === null || a >= 14; };
   E.todayN = () => {
     const now = new Date(); const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
     return Math.round((t - parse(S.start)) / 86400000) + 1;

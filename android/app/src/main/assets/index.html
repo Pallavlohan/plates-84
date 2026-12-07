@@ -1772,7 +1772,7 @@ table.t tr.cur td{color:var(--yellow)}
 
   /* ---------- state ---------- */
   const DEF = () => ({ v: 1, start: D.START, unit: 'kg', sound: true, haptics: true, awake: true, riceLvl: 0, swaps: {}, log: {}, hist: {}, swim: {},
-    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {} });
+    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {}, lastBackup: null });
   let S = DEF();
   E.S = () => S;
   const bridge = () => (G.Android && typeof G.Android === 'object') ? G.Android : null;
@@ -1804,6 +1804,11 @@ table.t tr.cur td{color:var(--yellow)}
   const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
   E.dateOf = n => { const d = parse(S.start); d.setDate(d.getDate() + n - 1); return d; };
   E.iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  /* ---------- backups ---------- */
+  E.backupAge = now => S.lastBackup ? Math.round((parse(E.iso(now)) - parse(S.lastBackup)) / 864e5) : null;
+  E.noteBackup = now => { S.lastBackup = E.iso(now); E.save(); };
+  // Data only lives on the phone, so nudge for a backup from day 7, then every 14 days.
+  E.backupDue = (n, now) => { if (n < 7) return false; const a = E.backupAge(now); return a === null || a >= 14; };
   E.todayN = () => {
     const now = new Date(); const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
     return Math.round((t - parse(S.start)) / 86400000) + 1;
@@ -2557,6 +2562,7 @@ table.t tr.cur td{color:var(--yellow)}
     if (n > t && t >= 1) out.push(banner('', '›', `A preview of Day ${n}. You can still log ahead if you need to.`));
     const hol = E.holiday(n);
     if (hol && (E.isGym(n) || s.k === 'SH' || s.k === 'SE')) out.push(banner('r', '!', `<b>${hol}.</b> If the gym or pool is closed, move this session one day later and keep the A/B order.<div style="margin-top:8px"><button class="btn xs" data-a="moveDay" data-n="${n}">${U.I.swap}Move to Day ${n + 1}</button></div>`));
+    if (n === t && E.backupDue(n, new Date())) out.push(banner('y', '↓', `<b>${S().lastBackup ? 'Time for a backup.' : 'No backup yet.'}</b> Your data lives only on this phone. <button class="linkbtn" data-a="export">Back up now</button>`));
     if (n === 1) out.push(banner('y', '1', `<b>Day 1 runs about 70 minutes</b> while you find your weights. <button class="linkbtn" data-a="sheet" data-v="day1">Day 1, step by step</button>`));
     if (n === 8) out.push(banner('', '+', 'Chia in the shake goes from 6 g to 12 g from today, about 2,630 kcal a day.'));
     if (w === 6 && E.isGym(n)) out.push(banner('g', '6', '<b>Easy week.</b> Same weights, 2 sets of exercises 1–4, 1 set of the rest, stop 4 reps short.'));
@@ -3082,7 +3088,7 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp" style="width:160px;font-size:15px" type="date" value="${S().start}" data-in="setStart"></div>
         <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg" style="width:120px">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}">${u}</button>`).join('')}</div></div>
         ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" aria-label="${l}"></button></div>`).join('')}
-        <div class="li" data-a="export"><div class="grow"><div class="t">Back up your data</div><div class="s">Saves a JSON file you can restore later</div></div>${U.I.chev}</div>
+        <div class="li" data-a="export"><div class="grow"><div class="t">Back up your data</div><div class="s">${E.backupAge(new Date()) === null ? 'Never backed up. Saves a JSON file you can restore later' : 'Last backup ' + ({ 0: 'today', 1: 'yesterday' }[E.backupAge(new Date())] || E.backupAge(new Date()) + ' days ago')}</div></div>${U.I.chev}</div>
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
@@ -3097,13 +3103,13 @@ table.t tr.cur td{color:var(--yellow)}
     const json = JSON.stringify(Object.assign({ exported: new Date().toISOString(), app: 'Plates 84' }, S()));
     const name = `plates84-backup-${E.iso(new Date())}.json`;
     if (G.Android && G.Android.exportBackup) { G.Android.exportBackup(json, name); return; }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); G.onExported(true);
   };
   G.onImport = text => {
-    try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !o.log) throw new Error('bad'); delete o.exported; delete o.app; E.replace(o); U.toast('Backup restored'); U.dayN = null; U.refresh(); }
+    try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !o.log) throw new Error('bad'); delete o.exported; delete o.app; E.replace(o); E.noteBackup(new Date()); U.toast('Backup restored'); U.dayN = null; U.refresh(); }
     catch (e) { U.toast('That file isn’t a Plates 84 backup'); }
   };
-  G.onExported = ok => U.toast(ok ? 'Backup saved' : 'Backup not saved');
+  G.onExported = ok => { if (ok) { E.noteBackup(new Date()); U.refresh(); } U.toast(ok ? 'Backup saved' : 'Backup not saved'); };
   U.A.import = () => {
     if (G.Android && G.Android.importBackup) { G.Android.importBackup(); return; }
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'application/json,.json';
