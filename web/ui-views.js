@@ -128,7 +128,7 @@
       s: avg !== null ? `7-day average ${U.f1(avg)} kg` : 'After the bathroom, before food',
       right: `<input class="inp n" style="width:92px" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="kg" value="${typeof L.w === 'number' ? L.w : ''}" data-in="weigh" data-n="${n}" aria-label="Weight in kg">` }));
     rows.push(tlRow({ time: '', stack: true, t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
-      extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
+      extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}" aria-pressed="${am === x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
     const meal = (i, time, extraS) => { const m = D.MEALS[i - 1]; const kc = i === 1 && n >= 8 ? m.from8.kcal : m.kcal; const p = i === 1 && n >= 8 ? m.from8.p : m.p;
       rows.push(tlRow({ time, t: `Meal ${i}: ${m.name}`, s: `${kc} kcal, ${p} g protein. ${m.src}.${extraS || ''}`, on: E.done(n, 'm' + i), a: 'sheet', attrs: `data-v="meal" data-arg="${i}"`, right: chkBtn(n, 'm' + i, E.done(n, 'm' + i), U.MC['m' + i]) })); };
     meal(1, '07:15', n >= 8 ? '' : ' Chia 6 g this week.');
@@ -169,7 +169,7 @@
         <div class="go-body"><ul>${wo.items.map(it => `<li><b>${it.n}</b><span>${it.exs.map(e => esc(e.ex.short)).join(' + ')} <span class="mu">${it.exs[0].sets} × ${range(it.exs[0])}</span></span></li>`).join('')}</ul>
         <div class="row-flex" style="margin-top:14px"><button class="btn grow" data-a="sheet" data-v="day1">Day 1, step by step</button><button class="btn grow" data-a="dayGo" data-v="1">Preview Day 1</button></div></div></div>
       <div class="sec"><h2>Starting numbers</h2><p class="lead">Optional. The finish line is your waist 5 cm under this, or a 7-day average of 86.0 kg.</p>
-        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Body weight, kg</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.weight || ''}" data-in="base" data-k="weight"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Waist at the navel, cm</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.waist || ''}" data-in="base" data-k="waist"></div></div></div>
+        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Body weight, kg</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.weight || ''}" data-in="base" data-k="weight" aria-label="Starting body weight in kg"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Waist at the navel, cm</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.waist || ''}" data-in="base" data-k="waist" aria-label="Starting waist in cm"></div></div></div>
       <div class="sec"><h2>Shop for week 1</h2><p class="lead">One fresh shop a week. The list is on the Fuel tab.</p><button class="btn" style="margin-top:10px" data-a="goFuel" data-v="shop">Open the shopping list</button></div>
     </div>`;
   }
@@ -304,7 +304,7 @@
 
   /* ================= TRAIN ================= */
   const nextOf = kind => { const t = E.clampN(E.todayN()); for (let n = t; n <= 84; n++) if (E.kind(n) === kind && !E.isTestDay(n)) return n; for (let n = 1; n <= 84; n++) if (E.kind(n) === kind) return n; return 1; };
-  const seg = (t, opts) => `<div class="seg" role="tablist">${opts.map(([v, l]) => `<button class="${U.sub[t] === v ? 'on' : ''}" data-a="sub" data-t="${t}" data-v="${v}" role="tab">${l}</button>`).join('')}</div>`;
+  const seg = (t, opts) => `<div class="seg" role="tablist">${opts.map(([v, l]) => `<button class="${U.sub[t] === v ? 'on' : ''}" data-a="sub" data-t="${t}" data-v="${v}" role="tab" aria-selected="${U.sub[t] === v}">${l}</button>`).join('')}</div>`;
   U.V.train = () => {
     const sub = U.sub.train;
     let body = '';
@@ -369,7 +369,7 @@
         <p class="sm tx2" style="margin-top:10px">Steps: ${esc(D.STEPS_TXT)} The app does this for you and shows today’s weight on every exercise.</p></div>
       <div class="sec"><h2>Rest, timed</h2><table class="t"><tbody>${D.REST_TABLE.map(r => `<tr><td>${r[0]}</td><td class="r num" style="font-size:16px">${r[1]}</td></tr>`).join('')}</tbody></table></div>
       <div class="sec"><h2>When a week goes sideways</h2>${D.SIDEWAYS.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}
-        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="b">Busy week mode, week ${w}</div><div class="xs mu">Drops the last set of each small lift this week.</div></div><button class="toggle ${S().busy[w] ? 'on' : ''}" data-a="flag" data-f="busy" data-n="${t}" aria-label="Busy week mode"></button></div>
+        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="b">Busy week mode, week ${w}</div><div class="xs mu">Drops the last set of each small lift this week.</div></div><button class="toggle ${S().busy[w] ? 'on' : ''}" data-a="flag" data-f="busy" data-n="${t}" role="switch" aria-checked="${!!S().busy[w]}" aria-label="Busy week mode"></button></div>
         <p class="sm tx2" style="margin-top:12px">${esc(D.LOG_RULE)}</p></div>
       <div class="sec"><h2>Day 1, step by step</h2><ol class="steps">${D.DAY1.map(r => `<li><b>${esc(r[0])}.</b> ${esc(r[1])}</li>`).join('')}</ol></div>`;
   }
@@ -382,7 +382,7 @@
       <div class="sec"><h2>Stop rules</h2><p class="lead">They protect the ankle and shoulders, and override everything else in the plan.</p>
         ${D.STOP.map((r, i) => `<div class="note ${i < 3 ? 'r' : ''}" style="margin-top:8px"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}
         <div class="list" style="margin-top:14px">
-          ${[['ankle', 'Ankle hold, 7 days', E.ankleHold(t), S().ankle.holdFrom], ['shoulder', 'Shoulder hold, 7 days', E.shoulderHold(t), S().flags.shoulderFrom], ['easy', '5 easy days (run down)', E.easyActive(t), S().flags.easyFrom]].map(([f, l, on, from]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${on ? `On since Day ${from}` : 'Off'}</div></div><button class="toggle ${on ? 'on' : ''}" data-a="flag" data-f="${f}" data-n="${on ? from : t}" aria-label="${l}"></button></div>`).join('')}
+          ${[['ankle', 'Ankle hold, 7 days', E.ankleHold(t), S().ankle.holdFrom], ['shoulder', 'Shoulder hold, 7 days', E.shoulderHold(t), S().flags.shoulderFrom], ['easy', '5 easy days (run down)', E.easyActive(t), S().flags.easyFrom]].map(([f, l, on, from]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${on ? `On since Day ${from}` : 'Off'}</div></div><button class="toggle ${on ? 'on' : ''}" data-a="flag" data-f="${f}" data-n="${on ? from : t}" role="switch" aria-checked="${!!on}" aria-label="${l}"></button></div>`).join('')}
         </div></div>`;
   }
 
@@ -530,7 +530,7 @@
   }
   U.gantt = nowMin => {
     const lanes = [['You', 'you'], ['Ninja', 'ninja'], ['Stove', 'stove'], ['Air fryer', 'fryer']];
-    const dark = c => c === 'm1' || c === 'm4' || c === 'm3' || c === 'prep';
+    const dark = c => c === 'prep';
     return `<div class="gantt-wrap"><div class="gantt">${lanes.map(([l, k]) => `<div class="g-lane"><div class="ln">${l}</div><div class="g-track">${D.GANTT[k].map(b => `<div class="g-blk ${dark(b[3]) ? 'dark' : ''}" style="left:${(b[0] / 75 * 100).toFixed(2)}%;width:calc(${((b[1] - b[0]) / 75 * 100).toFixed(2)}% - 2px);--c:${U.MC[b[3]]}" title="${esc(b[2])}">${esc(b[2])}</div>`).join('')}${nowMin !== null && nowMin !== undefined ? `<div class="g-now" style="left:${Math.min(100, nowMin / 75 * 100).toFixed(2)}%"></div>` : ''}</div></div>`).join('')}
       <div class="g-axis"><div></div><div><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75 min</span></div></div></div></div>
       <p class="xs mu" style="margin-top:4px">Swipe sideways to see the whole 75 minutes.</p>
@@ -545,7 +545,7 @@
     const n = D.SHOP_WEEK.filter(r => got[r[0]]).length;
     return `<p class="lead" style="margin-top:14px">One fresh shop a week, on the hard-swim day after the swim. Pantry items only when they run low.</p>
       <div class="sec"><div class="row-flex"><h2 class="grow" style="margin:0">Week ${w} list</h2><span class="num" style="font-size:20px">${n}/${D.SHOP_WEEK.length}</span></div>
-        <div class="list" style="margin-top:8px">${D.SHOP_WEEK.map(r => `<div class="li" data-a="shop" data-w="${w}" data-k="${r[0]}"><button class="chk ${got[r[0]] ? 'on' : ''}" style="width:34px;height:34px" aria-label="Got it"></button><div class="grow"><div class="t" style="${got[r[0]] ? 'color:var(--mu);text-decoration:line-through' : ''}">${esc(r[1])}</div><div class="s">${esc(r[3])}</div></div><span class="num" style="font-size:17px">${esc(r[2])}</span></div>`).join('')}</div>
+        <div class="list" style="margin-top:8px">${D.SHOP_WEEK.map(r => `<div class="li" data-a="shop" data-w="${w}" data-k="${r[0]}"><button class="chk ${got[r[0]] ? 'on' : ''}" aria-label="Got ${esc(r[1])}" aria-pressed="${!!got[r[0]]}"></button><div class="grow"><div class="t" style="${got[r[0]] ? 'color:var(--mu);text-decoration:line-through' : ''}">${esc(r[1])}</div><div class="s">${esc(r[3])}</div></div><span class="num" style="font-size:17px">${esc(r[2])}</span></div>`).join('')}</div>
         ${n ? `<button class="btn xs ghost" style="margin-top:8px" data-a="shopClear" data-w="${w}">Clear ticks</button>` : ''}</div>
       <div class="sec"><h2>Pantry</h2><p class="lead">Tap anything that’s running low; it stays flagged until you tap it again.</p><div class="list" style="margin-top:8px">${D.SHOP_PANTRY.map(r => `<div class="li" data-a="low" data-k="${r[0]}"><span class="dot" style="--c:${S().low[r[0]] ? 'var(--bad)' : 'var(--s3)'};width:12px;height:12px"></span><div class="grow"><div class="t">${esc(r[1])}${S().low[r[0]] ? ' <span class="tag r" style="margin-left:4px">Low</span>' : ''}</div><div class="s">${esc([r[2], r[3]].filter(Boolean).join('. '))}</div></div></div>`).join('')}</div></div>
       <div class="sec"><h2>Already bought for Rotation B?</h2>${D.ROTATION_B.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}</div>`;
@@ -605,9 +605,9 @@
       <div class="sec"><h2>Swim test pace</h2>${tests.length ? `<table class="t"><tbody>${tests.map(d => `<tr><td>Day ${d}</td><td>400 m ${mmss(S().swim[d].t400)}, 200 m ${mmss(S().swim[d].t200)}</td><td class="r num" style="font-size:17px">${mmss(S().swim[d].pace)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Day 2 sets your first test pace.</div>'}</div>
       <div class="sec"><h2>Badges</h2><div class="badges">${D.BADGES.map((b, i) => `<div class="bdg ${got[b.id] ? 'on' : 'off'}" data-a="sheet" data-v="badge" data-arg="${b.id}"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}"><span class="num" style="font-size:${b.mark.length > 3 ? 13 : b.mark.length > 2 ? 16 : 20}px">${esc(b.mark)}</span></div>${esc(b.name)}</div>`).join('')}</div></div>
       <div class="sec"><h2>Settings</h2><div class="list">
-        <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp" style="width:160px;font-size:15px" type="date" value="${S().start}" data-in="setStart"></div>
-        <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg" style="width:120px">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}">${u}</button>`).join('')}</div></div>
-        ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" aria-label="${l}"></button></div>`).join('')}
+        <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp" style="width:160px;font-size:15px" type="date" value="${S().start}" data-in="setStart" aria-label="Day 1 start date"></div>
+        <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg" style="width:120px" role="tablist">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}" role="tab" aria-selected="${S().unit === u}">${u}</button>`).join('')}</div></div>
+        ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" role="switch" aria-checked="${!!S()[k]}" aria-label="${l}"></button></div>`).join('')}
         <div class="li" data-a="export"><div class="grow"><div class="t">Back up your data</div><div class="s">${E.backupAge(new Date()) === null ? 'Never backed up. Saves a JSON file you can restore later' : 'Last backup ' + ({ 0: 'today', 1: 'yesterday' }[E.backupAge(new Date())] || E.backupAge(new Date()) + ' days ago')}</div></div>${U.I.chev}</div>
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
@@ -673,8 +673,8 @@
     U.draft['ank' + n] = dr;
     const all = dr.items.every(Boolean);
     return { title: `Ankle test, Day ${n}`, body: `<p class="tx2">Pass all five to unlock jumps. Be honest: these protect the ankle you hurt.</p>
-      <div class="list" style="margin-top:10px">${D.ANKLE_TEST.map((x, i) => `<div class="li" data-a="ankItem" data-n="${n}" data-i="${i}"><button class="chk ${dr.items[i] ? 'on' : ''}" style="width:34px;height:34px" aria-label="Passed"></button><div class="grow sm tx2">${esc(x)}</div></div>`).join('')}</div>
-      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Knee-to-wall, left, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kL || ''}" data-in="ankK" data-n="${n}" data-s="kL"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Right, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kR || ''}" data-in="ankK" data-n="${n}" data-s="kR"></div></div>
+      <div class="list" style="margin-top:10px">${D.ANKLE_TEST.map((x, i) => `<div class="li" data-a="ankItem" data-n="${n}" data-i="${i}"><button class="chk ${dr.items[i] ? 'on' : ''}" aria-label="Ankle check ${i + 1} passed" aria-pressed="${!!dr.items[i]}"></button><div class="grow sm tx2">${esc(x)}</div></div>`).join('')}</div>
+      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Knee-to-wall, left, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kL || ''}" data-in="ankK" data-n="${n}" data-s="kL" aria-label="Knee-to-wall left cm"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Right, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kR || ''}" data-in="ankK" data-n="${n}" data-s="kR" aria-label="Knee-to-wall right cm"></div></div>
       <div class="note ${all ? 'g' : ''}" style="margin-top:12px">${all ? '<b>Pass.</b> Jumps unlock from tomorrow. Keep landings soft and stop at the first pinch.' : `<b>Not all five yet.</b> ${esc(D.ANKLE_FAIL)}`}</div>
       <button class="btn pri wide" style="margin-top:12px;--acc:var(--yellow);--acc-tx:#0B111B" data-a="ankSave" data-n="${n}">Save the result</button>` };
   };
@@ -693,7 +693,7 @@
     U.draft['sw' + n] = d;
     const a = E.parseTime(d.a), b = E.parseTime(d.b), p = a && b && a > b ? (a - b) / 2 : null;
     return { title: `Swim test, Day ${n}`, body: `<ol class="steps">${D.SWIM.test.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(d.a)}" data-live="swT" data-n="${n}" data-s="a"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(d.b)}" data-live="swT" data-n="${n}" data-s="b"></div></div>
+      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(d.a)}" data-live="swT" data-n="${n}" data-s="a" aria-label="400 m time"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(d.b)}" data-live="swT" data-n="${n}" data-s="b" aria-label="200 m time"></div></div>
       <div class="row-flex" style="margin-top:14px;gap:20px"><div><div class="xs mu">Test pace per 100 m</div><div class="pace" style="font-size:38px" id="swP">${p ? mmss(p) : '–:––'}</div></div><div><div class="xs mu">Easy-swim pace</div><div class="pace" style="font-size:38px" id="swE">${p ? mmss(p + 8) : '–:––'}</div></div></div>
       <p class="xs mu" style="margin-top:6px">(400 time − 200 time) ÷ 2. Pace off the deck clock.</p>
       <div class="row-flex" style="margin-top:12px">${D.SWIM_TESTS.map(x => `<button class="chipb ${x === n ? 'on' : ''}" data-a="sheetSwap" data-v="swimtest" data-arg="${x}">Day ${x}</button>`).join('')}</div>

@@ -11,7 +11,7 @@
   U.f1 = x => (x === null || x === undefined || isNaN(x)) ? '–' : (Math.round(x * 10) / 10).toFixed(1);
   U.fmtK = x => Math.round(x).toLocaleString('en-CA');
   U.mmss = s => E.fmtSec(s);
-  U.ACC = { red: '#E5412D', blue: '#3F7FEA', yellow: '#F2C200', green: '#1FA463', white: '#EEF1F5' };
+  U.ACC = { red: '#D63724', blue: '#2E6FD9', yellow: '#F2C200', green: '#14854C', white: '#EEF1F5' };
   U.ACT = { red: '#fff', blue: '#fff', yellow: '#0B111B', green: '#fff', white: '#0B111B' };
   U.MC = { m1: 'var(--m1)', m2: 'var(--m2)', m3: 'var(--m3)', m4: 'var(--m4)', rice: 'var(--rice)', prep: 'var(--prep)' };
   U.accStyle = col => `--acc:${U.ACC[col]};--acc-tx:${U.ACT[col]}`;
@@ -116,7 +116,7 @@
     const col = E.todayN() < 1 ? 'white' : (E.session(n) || { col: 'red' }).col;
     const tabs = [['today', 'Today'], ['plan', 'Plan'], ['train', 'Train'], ['fuel', 'Fuel'], ['me', 'Me']];
     $('#nav').style.setProperty('--acc', U.ACC[col] || U.ACC.red);
-    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}">${U.I[k]}<span>${l}</span></button>`).join('');
+    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}"${U.tab === k ? ' aria-current="page"' : ''}>${U.I[k]}<span>${l}</span></button>`).join('');
   };
 
   /* sheets */
@@ -309,6 +309,8 @@
     if (!S().onboarded) U.openOv('onboard');
     lastLevel = E.level(E.xp()).i;
     E.newBadges();
-    document.getElementById('tpill').addEventListener('click', () => U.openSheet('timers'));
+    const tp = document.getElementById('tpill');
+    tp.addEventListener('click', () => U.openSheet('timers'));
+    tp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.openSheet('timers'); } });
   };
 })(window);

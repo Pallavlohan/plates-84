@@ -10,6 +10,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -70,7 +71,7 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setTextZoom(100);
+        syncFontScale(getResources().getConfiguration());
         s.setSupportZoom(false);
 
         web.setWebViewClient(new WebViewClient() {
@@ -86,6 +87,18 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         TimerReceiver.ensureChannels(this);
         web.loadUrl(APP_URL);
+    }
+
+    private void syncFontScale(Configuration cfg) {
+        if (web == null || cfg == null) return;
+        int zoom = Math.max(85, Math.min(200, Math.round(cfg.fontScale * 100f)));
+        web.getSettings().setTextZoom(zoom);
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        syncFontScale(newConfig);
     }
 
     private void pauseWeb() {

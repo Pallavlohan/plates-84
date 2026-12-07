@@ -38,8 +38,8 @@
 
 :root{
   --bg:#0E1420;--s1:#151D2B;--s2:#1B2536;--s3:#243045;--line:#222D3F;--line2:#2E3B52;
-  --tx:#EEF2F7;--tx2:#C3CCD9;--mu:#8B97AB;--mu2:#647086;
-  --red:#E5412D;--blue:#3F7FEA;--yellow:#F2C200;--green:#1FA463;--white:#EEF1F5;
+  --tx:#EEF2F7;--tx2:#C3CCD9;--mu:#99A6BB;--mu2:#8593AA;
+  --red:#D63724;--blue:#2E6FD9;--yellow:#F2C200;--green:#14854C;--white:#EEF1F5;
   --m1:#6A90CC;--m2:#E29A2C;--m3:#B4865C;--m4:#E05A43;--rice:#9AA4B3;--prep:#5E6B80;
   --ok:#2FBF71;--warn:#F2C200;--bad:#F0503C;
   --fd:'Anton',Impact,'Arial Narrow',sans-serif;--fb:'Fira Sans',system-ui,-apple-system,sans-serif;
@@ -75,7 +75,7 @@ p{margin:0}
 
 /* nav */
 #nav{flex:none;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:#0B111B;border-top:1px solid var(--line)}
-#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu2);font-size:11.5px;font-weight:500;position:relative}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--mu2);font-size:12px;font-weight:500;position:relative}
 #nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #nav button.on{color:var(--tx)}
 #nav button.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--acc,var(--red))}
@@ -102,7 +102,7 @@ p{margin:0}
 .tag.y{background:rgba(242,194,0,.14);color:#F7D54A;border-color:rgba(242,194,0,.32)}
 .tag.r{background:rgba(229,65,45,.14);color:#FF8A78;border-color:rgba(229,65,45,.32)}
 .daynav{display:flex;align-items:center;justify-content:space-between;margin:2px -6px 10px}
-.daynav button{padding:8px 10px;border-radius:10px;color:var(--mu);font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
+.daynav button{min-height:44px;padding:8px 10px;border-radius:10px;color:var(--mu);font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
 .daynav button:active{background:var(--s2)}
 .daynav .today-pill{color:var(--yellow)}
 
@@ -118,15 +118,15 @@ p{margin:0}
 .btn:active{transform:scale(.98);filter:brightness(1.1)}
 .btn.pri{background:var(--acc,var(--red));border-color:transparent;color:var(--acc-tx,#fff)}
 .btn.wide{width:100%}
-.btn.sm{min-height:38px;padding:0 14px;border-radius:11px;font-size:14px}
-.btn.xs{min-height:32px;padding:0 11px;border-radius:9px;font-size:13px}
+.btn.sm{min-height:44px;padding:0 15px;border-radius:12px;font-size:14.5px}
+.btn.xs{min-height:44px;padding:0 13px;border-radius:10px;font-size:13.5px}
 .btn.ghost{background:transparent}
 .btn.ok{background:var(--ok);color:#06130B;border-color:transparent}
 .btn.warn{background:rgba(242,194,0,.16);color:#F7D54A;border-color:rgba(242,194,0,.35)}
 .btn.danger{background:rgba(240,80,60,.14);color:#FF8A78;border-color:rgba(240,80,60,.35)}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.linkbtn{color:var(--yellow);font-weight:600;font-size:14px;padding:6px 0}
+.linkbtn{display:inline-flex;align-items:center;min-height:44px;color:var(--yellow);font-weight:600;font-size:14px;padding:6px 2px}
 
 /* session card */
 .go{margin-top:18px;border-radius:20px;background:var(--s1);border:1px solid var(--line);overflow:hidden}
@@ -149,7 +149,7 @@ p{margin:0}
 .tl-s{font-size:13px;color:var(--mu);margin-top:2px;line-height:1.35}
 .tl-row.done .tl-t{color:var(--tx2)}
 .tl-row[data-a]{cursor:pointer}
-.chk{width:40px;height:40px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;position:relative;transition:background .2s,border-color .2s,transform .15s;flex:none}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;position:relative;transition:background .2s,border-color .2s,transform .15s;flex:none}
 .chk::after{content:"";width:12px;height:7px;border-left:2.5px solid transparent;border-bottom:2.5px solid transparent;transform:translateY(-2px) rotate(-45deg)}
 .chk.on{background:var(--c,var(--ok));border-color:var(--c,var(--ok))}
 .chk.on::after{border-color:#0B111B}
@@ -171,17 +171,18 @@ p{margin:0}
 .step .v{flex:1;min-width:0;text-align:center;font:400 24px var(--fd);letter-spacing:.02em}
 .step .v small{font:500 11px var(--fb);color:var(--mu);display:block;margin-top:-2px;letter-spacing:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chipb{min-width:40px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font:600 14px var(--fb);color:var(--tx2);padding:0 10px}
+.chipb{min-width:44px;height:44px;border-radius:11px;background:var(--s2);border:1px solid var(--line2);font:600 14px var(--fb);color:var(--tx2);padding:0 11px}
 .chipb.on{background:var(--tx);color:#0B111B;border-color:var(--tx)}
 .chipb.on.y{background:var(--yellow);border-color:var(--yellow)}
 .chipb.on.r{background:var(--bad);border-color:var(--bad);color:#fff}
 .seg{display:flex;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
 .seg::-webkit-scrollbar{display:none}
-.seg button{flex:1;min-width:max-content;padding:9px 9px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--mu);white-space:nowrap}
+.seg button{flex:1;min-width:max-content;min-height:44px;padding:9px 11px;border-radius:11px;font-size:13.5px;font-weight:600;color:var(--mu);white-space:nowrap}
 .seg button.on{background:var(--s3);color:var(--tx)}
-.toggle{width:50px;height:30px;border-radius:99px;background:var(--s3);position:relative;transition:background .2s;flex:none}
-.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
-.toggle.on{background:var(--ok)}.toggle.on::after{transform:translateX(20px)}
+.toggle{width:52px;height:44px;position:relative;flex:none;display:inline-flex;align-items:center}
+.toggle::before{content:"";width:52px;height:30px;border-radius:99px;background:var(--s3);transition:background .2s}
+.toggle::after{content:"";position:absolute;top:10px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.toggle.on::before{background:var(--ok)}.toggle.on::after{transform:translateX(22px)}
 
 /* lists */
 .list{border-top:1px solid var(--line)}
@@ -212,24 +213,29 @@ table.t tr.cur td{color:var(--yellow)}
 .bul li::before{content:"";position:absolute;left:2px;top:13px;width:6px;height:6px;border-radius:50%;background:var(--c,var(--mu2))}
 
 /* calendar */
-.cal{margin-top:12px}
-.cal-wk{display:grid;grid-template-columns:34px repeat(7,1fr);gap:6px;align-items:center;margin-bottom:7px}
+.cal{margin:12px -10px 0}
+.cal-wk{display:grid;grid-template-columns:26px repeat(7,1fr);gap:4px;align-items:center;margin-bottom:6px}
 .cal-wk .wl{font:400 14px var(--fd);color:var(--mu2);text-align:left}
 .cal-wk.cur .wl{color:var(--tx)}
-.cp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;font:400 15px var(--fd);color:#fff;background:var(--c);opacity:.42;transition:opacity .2s,transform .15s}
-.cp::after{content:"";position:absolute;inset:16%;border-radius:50%;border:1px solid rgba(0,0,0,.22)}
-.cp.red{--c:var(--red)}.cp.blue{--c:var(--blue)}.cp.yellow{--c:var(--yellow)}.cp.green{--c:var(--green)}.cp.white{--c:var(--white)}
-.cp.yellow,.cp.white{color:#111}
-.cp.past{opacity:.6}
-.cp.done{opacity:1}
+.cp{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;position:relative;font:400 15px var(--fd);color:var(--tx);background:var(--cd);border:2px solid var(--cb);transition:transform .15s}
+.cp::after{content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid rgba(255,255,255,.09)}
+.cp.red{--c:var(--red);--cd:#391B20;--cb:#9B362C}
+.cp.blue{--c:var(--blue);--cd:#1A2945;--cb:#3A67B0}
+.cp.yellow{--c:var(--yellow);--cd:#342E16;--cb:#A68A1C}
+.cp.green{--c:var(--green);--cd:#142E28;--cb:#237D50}
+.cp.white{--c:var(--white);--cd:#273142;--cb:#8E9BB0}
+.cp.past{border-color:var(--c)}
+.cp.done,.cp.today{background:var(--c);border-color:transparent;color:#fff}
+.cp.done::after,.cp.today::after{border-color:rgba(0,0,0,.22)}
+.cp.done.yellow,.cp.done.white,.cp.today.yellow,.cp.today.white{color:#0B111B}
 .cp.done::before{content:"";position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:2px solid var(--bg)}
-.cp.today{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
+.cp.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
 .cp.ci{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--mu)}
 .cp.today.ci{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
 .cp.moved{outline:2px dashed var(--yellow);outline-offset:2px}
 .cp:active{transform:scale(.92)}
 .cp span{position:relative;z-index:1}
-.phase-lab{font:600 12.5px var(--fb);color:var(--mu);margin:14px 0 6px 40px}
+.phase-lab{font:600 12.5px var(--fb);color:var(--mu);margin:14px 0 6px 30px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--tx2);margin-top:10px}
 .legend span{display:flex;align-items:center;gap:6px}
 
@@ -243,7 +249,7 @@ table.t tr.cur td{color:var(--yellow)}
 .sheet .sh-head{display:flex;align-items:center;gap:10px;padding:8px 18px 10px;flex:none}
 .sheet .sh-head h2{font:600 18px/1.2 var(--fb);flex:1}
 .sheet .sh-body{overflow-y:auto;padding:4px 18px 28px;-webkit-overflow-scrolling:touch}
-.x{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--s2);flex:none}
+.x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--s2);flex:none}
 .x svg{width:18px;height:18px;stroke:var(--tx2);stroke-width:2.2;fill:none;stroke-linecap:round}
 .ov{position:absolute;inset:0;background:var(--bg);pointer-events:auto;display:flex;flex-direction:column;transform:translateY(16px);opacity:0;transition:transform .3s var(--ease),opacity .25s}
 .ov.in{transform:none;opacity:1}
@@ -259,7 +265,7 @@ table.t tr.cur td{color:var(--yellow)}
 .pdots i{flex:1;height:4px;border-radius:3px;background:var(--s3)}
 .pdots i.on{background:var(--acc)}.pdots i.cur{background:var(--tx)}
 .stage{background:var(--s1);border-radius:18px;margin:12px 14px 0;padding:6px;position:relative}
-.stage .tapnote{position:absolute;right:12px;bottom:10px;font-size:11.5px;color:var(--mu2)}
+.stage .tapnote{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--mu2)}
 .ex-name{font:400 30px/1.05 var(--fd);letter-spacing:.01em;margin-top:2px}
 .target{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px;color:var(--tx2)}
 .target b{font-family:var(--fd);font-weight:400;font-size:18px;color:var(--tx);margin-right:3px}
@@ -275,7 +281,8 @@ table.t tr.cur td{color:var(--yellow)}
 .set-h .who{font-size:12.5px;color:var(--mu)}
 .set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .set-grid>div{min-width:0}
-.set-grid .lb{font-size:12px;color:var(--mu);margin-bottom:5px}
+.set-grid .lb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:44px;font-size:12.5px;color:var(--mu);margin-bottom:4px}
+.unit-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 11px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font-size:13px;font-weight:600;color:var(--tx)}
 .set-sum{display:flex;align-items:center;gap:10px}
 .set-sum .w{font:400 22px var(--fd)}
 .rir-row{margin-top:10px}
@@ -313,12 +320,12 @@ table.t tr.cur td{color:var(--yellow)}
 .meal{display:grid;grid-template-columns:6px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .meal .bar{width:6px;align-self:stretch;border-radius:4px;background:var(--c)}
 .meal .k{font:400 22px var(--fd);text-align:right;line-height:1}
-.meal .k small{display:block;font:500 11.5px var(--fb);color:var(--mu);margin-top:3px}
+.meal .k small{display:block;font:500 12px var(--fb);color:var(--mu);margin-top:3px}
 .mbar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:12px;gap:2px}
 .mbar i{background:var(--c)}
 .box-map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
 @media (max-width:440px){.box-map{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}}
-.bx{border-radius:10px;padding:8px 6px;font-size:11.5px;line-height:1.25;color:var(--tx2);background:var(--s1);border:1px solid var(--line2);min-height:74px}
+.bx{border-radius:10px;padding:8px 6px;font-size:12px;line-height:1.25;color:var(--tx2);background:var(--s1);border:1px solid var(--line2);min-height:74px}
 .bx b{display:block;font-size:12.5px;color:var(--tx);margin-bottom:3px}
 .bx.big{min-height:96px;border-top:3px solid var(--m2)}
 .bx.big.rice{border-top-color:var(--rice)}
@@ -333,10 +340,10 @@ table.t tr.cur td{color:var(--yellow)}
 .g-lane .ln{position:sticky;left:0;background:var(--bg);z-index:3;padding:10px 0}
 .g-lane .ln{color:var(--mu);font-weight:600;font-size:12px}
 .g-track{position:relative;height:40px;background:var(--s1);border-radius:8px;border:1px solid var(--line)}
-.g-blk{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--c);color:#0B111B;font-weight:600;font-size:11px;line-height:1.15;padding:4px 5px;overflow:hidden;text-overflow:ellipsis}
+.g-blk{position:absolute;top:3px;bottom:3px;border-radius:6px;background:var(--c);color:#0B111B;font-weight:600;font-size:12px;line-height:1.15;padding:4px 5px;overflow:hidden;text-overflow:ellipsis}
 .g-blk.dark{color:#fff}
 .g-now{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--tx);border-radius:2px;z-index:2}
-.g-axis{display:grid;grid-template-columns:62px 1fr;gap:8px;color:var(--mu2);font-size:10.5px}
+.g-axis{display:grid;grid-template-columns:62px 1fr;gap:8px;color:var(--mu2);font-size:11.5px}
 .g-axis div:last-child{display:flex;justify-content:space-between}
 .cstep{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}
 .cstep .at{font:400 17px var(--fd);color:var(--mu)}
@@ -359,19 +366,19 @@ table.t tr.cur td{color:var(--yellow)}
 .stat .num{font-size:26px;line-height:1}
 .stat .lb{font-size:12px;color:var(--mu);margin-top:4px}
 .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:10px}
-.bdg{text-align:center;font-size:11.5px;color:var(--mu);line-height:1.2;cursor:pointer}
+.bdg{text-align:center;font-size:12px;color:var(--mu);line-height:1.2;cursor:pointer}
 .bdg .pl{width:58px;height:58px;margin:0 auto 6px;font:400 18px var(--fd)}
-.bdg.off .pl{--c:var(--s3);color:var(--mu2)}
+.bdg.off .pl{--c:var(--s3);color:var(--mu)}
 .bdg.off .pl::after{border-color:rgba(255,255,255,.06)}
 .bdg.on{color:var(--tx2)}
 .chart{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 12px 8px}
 .chart svg{width:100%;height:auto;display:block;overflow:visible}
 .chart .ax{stroke:var(--line);stroke-width:1}
-.chart .lbl{fill:var(--mu2);font:500 10px var(--fb)}
+.chart .lbl{fill:var(--mu2);font:500 11px var(--fb)}
 .chart .pt{fill:var(--mu)}
 .chart .avg{fill:none;stroke:var(--yellow);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .chart .goal{stroke:var(--ok);stroke-width:1.4;stroke-dasharray:4 4}
-.chart .goaltx{fill:var(--ok);font:600 10px var(--fb)}
+.chart .goaltx{fill:var(--ok);font:600 11px var(--fb)}
 .chart .ln2{fill:none;stroke:var(--c,var(--blue));stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .chart .pt2{fill:var(--c,var(--blue))}
 .empty{padding:22px 10px;text-align:center;color:var(--mu);font-size:14px}
@@ -414,7 +421,7 @@ table.t tr.cur td{color:var(--yellow)}
 <div id="app"><main id="main"></main><nav id="nav" aria-label="Main"></nav></div>
 <div id="sheet-root"></div>
 <div id="overlay-root"></div>
-<div id="tpill" class="hide" role="button" aria-label="Timers"></div>
+<div id="tpill" class="hide" role="button" tabindex="0" aria-label="Timers"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <canvas id="fx"></canvas>
 <script>
@@ -2274,7 +2281,7 @@ table.t tr.cur td{color:var(--yellow)}
   U.f1 = x => (x === null || x === undefined || isNaN(x)) ? '–' : (Math.round(x * 10) / 10).toFixed(1);
   U.fmtK = x => Math.round(x).toLocaleString('en-CA');
   U.mmss = s => E.fmtSec(s);
-  U.ACC = { red: '#E5412D', blue: '#3F7FEA', yellow: '#F2C200', green: '#1FA463', white: '#EEF1F5' };
+  U.ACC = { red: '#D63724', blue: '#2E6FD9', yellow: '#F2C200', green: '#14854C', white: '#EEF1F5' };
   U.ACT = { red: '#fff', blue: '#fff', yellow: '#0B111B', green: '#fff', white: '#0B111B' };
   U.MC = { m1: 'var(--m1)', m2: 'var(--m2)', m3: 'var(--m3)', m4: 'var(--m4)', rice: 'var(--rice)', prep: 'var(--prep)' };
   U.accStyle = col => `--acc:${U.ACC[col]};--acc-tx:${U.ACT[col]}`;
@@ -2379,7 +2386,7 @@ table.t tr.cur td{color:var(--yellow)}
     const col = E.todayN() < 1 ? 'white' : (E.session(n) || { col: 'red' }).col;
     const tabs = [['today', 'Today'], ['plan', 'Plan'], ['train', 'Train'], ['fuel', 'Fuel'], ['me', 'Me']];
     $('#nav').style.setProperty('--acc', U.ACC[col] || U.ACC.red);
-    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}">${U.I[k]}<span>${l}</span></button>`).join('');
+    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}"${U.tab === k ? ' aria-current="page"' : ''}>${U.I[k]}<span>${l}</span></button>`).join('');
   };
 
   /* sheets */
@@ -2572,7 +2579,9 @@ table.t tr.cur td{color:var(--yellow)}
     if (!S().onboarded) U.openOv('onboard');
     lastLevel = E.level(E.xp()).i;
     E.newBadges();
-    document.getElementById('tpill').addEventListener('click', () => U.openSheet('timers'));
+    const tp = document.getElementById('tpill');
+    tp.addEventListener('click', () => U.openSheet('timers'));
+    tp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.openSheet('timers'); } });
   };
 })(window);
 
@@ -2706,7 +2715,7 @@ table.t tr.cur td{color:var(--yellow)}
       s: avg !== null ? `7-day average ${U.f1(avg)} kg` : 'After the bathroom, before food',
       right: `<input class="inp n" style="width:92px" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="kg" value="${typeof L.w === 'number' ? L.w : ''}" data-in="weigh" data-n="${n}" aria-label="Weight in kg">` }));
     rows.push(tlRow({ time: '', stack: true, t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
-      extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
+      extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}" aria-pressed="${am === x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
     const meal = (i, time, extraS) => { const m = D.MEALS[i - 1]; const kc = i === 1 && n >= 8 ? m.from8.kcal : m.kcal; const p = i === 1 && n >= 8 ? m.from8.p : m.p;
       rows.push(tlRow({ time, t: `Meal ${i}: ${m.name}`, s: `${kc} kcal, ${p} g protein. ${m.src}.${extraS || ''}`, on: E.done(n, 'm' + i), a: 'sheet', attrs: `data-v="meal" data-arg="${i}"`, right: chkBtn(n, 'm' + i, E.done(n, 'm' + i), U.MC['m' + i]) })); };
     meal(1, '07:15', n >= 8 ? '' : ' Chia 6 g this week.');
@@ -2747,7 +2756,7 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="go-body"><ul>${wo.items.map(it => `<li><b>${it.n}</b><span>${it.exs.map(e => esc(e.ex.short)).join(' + ')} <span class="mu">${it.exs[0].sets} × ${range(it.exs[0])}</span></span></li>`).join('')}</ul>
         <div class="row-flex" style="margin-top:14px"><button class="btn grow" data-a="sheet" data-v="day1">Day 1, step by step</button><button class="btn grow" data-a="dayGo" data-v="1">Preview Day 1</button></div></div></div>
       <div class="sec"><h2>Starting numbers</h2><p class="lead">Optional. The finish line is your waist 5 cm under this, or a 7-day average of 86.0 kg.</p>
-        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Body weight, kg</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.weight || ''}" data-in="base" data-k="weight"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Waist at the navel, cm</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.waist || ''}" data-in="base" data-k="waist"></div></div></div>
+        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Body weight, kg</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.weight || ''}" data-in="base" data-k="weight" aria-label="Starting body weight in kg"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Waist at the navel, cm</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.waist || ''}" data-in="base" data-k="waist" aria-label="Starting waist in cm"></div></div></div>
       <div class="sec"><h2>Shop for week 1</h2><p class="lead">One fresh shop a week. The list is on the Fuel tab.</p><button class="btn" style="margin-top:10px" data-a="goFuel" data-v="shop">Open the shopping list</button></div>
     </div>`;
   }
@@ -2882,7 +2891,7 @@ table.t tr.cur td{color:var(--yellow)}
 
   /* ================= TRAIN ================= */
   const nextOf = kind => { const t = E.clampN(E.todayN()); for (let n = t; n <= 84; n++) if (E.kind(n) === kind && !E.isTestDay(n)) return n; for (let n = 1; n <= 84; n++) if (E.kind(n) === kind) return n; return 1; };
-  const seg = (t, opts) => `<div class="seg" role="tablist">${opts.map(([v, l]) => `<button class="${U.sub[t] === v ? 'on' : ''}" data-a="sub" data-t="${t}" data-v="${v}" role="tab">${l}</button>`).join('')}</div>`;
+  const seg = (t, opts) => `<div class="seg" role="tablist">${opts.map(([v, l]) => `<button class="${U.sub[t] === v ? 'on' : ''}" data-a="sub" data-t="${t}" data-v="${v}" role="tab" aria-selected="${U.sub[t] === v}">${l}</button>`).join('')}</div>`;
   U.V.train = () => {
     const sub = U.sub.train;
     let body = '';
@@ -2947,7 +2956,7 @@ table.t tr.cur td{color:var(--yellow)}
         <p class="sm tx2" style="margin-top:10px">Steps: ${esc(D.STEPS_TXT)} The app does this for you and shows today’s weight on every exercise.</p></div>
       <div class="sec"><h2>Rest, timed</h2><table class="t"><tbody>${D.REST_TABLE.map(r => `<tr><td>${r[0]}</td><td class="r num" style="font-size:16px">${r[1]}</td></tr>`).join('')}</tbody></table></div>
       <div class="sec"><h2>When a week goes sideways</h2>${D.SIDEWAYS.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}
-        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="b">Busy week mode, week ${w}</div><div class="xs mu">Drops the last set of each small lift this week.</div></div><button class="toggle ${S().busy[w] ? 'on' : ''}" data-a="flag" data-f="busy" data-n="${t}" aria-label="Busy week mode"></button></div>
+        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="b">Busy week mode, week ${w}</div><div class="xs mu">Drops the last set of each small lift this week.</div></div><button class="toggle ${S().busy[w] ? 'on' : ''}" data-a="flag" data-f="busy" data-n="${t}" role="switch" aria-checked="${!!S().busy[w]}" aria-label="Busy week mode"></button></div>
         <p class="sm tx2" style="margin-top:12px">${esc(D.LOG_RULE)}</p></div>
       <div class="sec"><h2>Day 1, step by step</h2><ol class="steps">${D.DAY1.map(r => `<li><b>${esc(r[0])}.</b> ${esc(r[1])}</li>`).join('')}</ol></div>`;
   }
@@ -2960,7 +2969,7 @@ table.t tr.cur td{color:var(--yellow)}
       <div class="sec"><h2>Stop rules</h2><p class="lead">They protect the ankle and shoulders, and override everything else in the plan.</p>
         ${D.STOP.map((r, i) => `<div class="note ${i < 3 ? 'r' : ''}" style="margin-top:8px"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}
         <div class="list" style="margin-top:14px">
-          ${[['ankle', 'Ankle hold, 7 days', E.ankleHold(t), S().ankle.holdFrom], ['shoulder', 'Shoulder hold, 7 days', E.shoulderHold(t), S().flags.shoulderFrom], ['easy', '5 easy days (run down)', E.easyActive(t), S().flags.easyFrom]].map(([f, l, on, from]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${on ? `On since Day ${from}` : 'Off'}</div></div><button class="toggle ${on ? 'on' : ''}" data-a="flag" data-f="${f}" data-n="${on ? from : t}" aria-label="${l}"></button></div>`).join('')}
+          ${[['ankle', 'Ankle hold, 7 days', E.ankleHold(t), S().ankle.holdFrom], ['shoulder', 'Shoulder hold, 7 days', E.shoulderHold(t), S().flags.shoulderFrom], ['easy', '5 easy days (run down)', E.easyActive(t), S().flags.easyFrom]].map(([f, l, on, from]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${on ? `On since Day ${from}` : 'Off'}</div></div><button class="toggle ${on ? 'on' : ''}" data-a="flag" data-f="${f}" data-n="${on ? from : t}" role="switch" aria-checked="${!!on}" aria-label="${l}"></button></div>`).join('')}
         </div></div>`;
   }
 
@@ -3108,7 +3117,7 @@ table.t tr.cur td{color:var(--yellow)}
   }
   U.gantt = nowMin => {
     const lanes = [['You', 'you'], ['Ninja', 'ninja'], ['Stove', 'stove'], ['Air fryer', 'fryer']];
-    const dark = c => c === 'm1' || c === 'm4' || c === 'm3' || c === 'prep';
+    const dark = c => c === 'prep';
     return `<div class="gantt-wrap"><div class="gantt">${lanes.map(([l, k]) => `<div class="g-lane"><div class="ln">${l}</div><div class="g-track">${D.GANTT[k].map(b => `<div class="g-blk ${dark(b[3]) ? 'dark' : ''}" style="left:${(b[0] / 75 * 100).toFixed(2)}%;width:calc(${((b[1] - b[0]) / 75 * 100).toFixed(2)}% - 2px);--c:${U.MC[b[3]]}" title="${esc(b[2])}">${esc(b[2])}</div>`).join('')}${nowMin !== null && nowMin !== undefined ? `<div class="g-now" style="left:${Math.min(100, nowMin / 75 * 100).toFixed(2)}%"></div>` : ''}</div></div>`).join('')}
       <div class="g-axis"><div></div><div><span>0</span><span>15</span><span>30</span><span>45</span><span>60</span><span>75 min</span></div></div></div></div>
       <p class="xs mu" style="margin-top:4px">Swipe sideways to see the whole 75 minutes.</p>
@@ -3123,7 +3132,7 @@ table.t tr.cur td{color:var(--yellow)}
     const n = D.SHOP_WEEK.filter(r => got[r[0]]).length;
     return `<p class="lead" style="margin-top:14px">One fresh shop a week, on the hard-swim day after the swim. Pantry items only when they run low.</p>
       <div class="sec"><div class="row-flex"><h2 class="grow" style="margin:0">Week ${w} list</h2><span class="num" style="font-size:20px">${n}/${D.SHOP_WEEK.length}</span></div>
-        <div class="list" style="margin-top:8px">${D.SHOP_WEEK.map(r => `<div class="li" data-a="shop" data-w="${w}" data-k="${r[0]}"><button class="chk ${got[r[0]] ? 'on' : ''}" style="width:34px;height:34px" aria-label="Got it"></button><div class="grow"><div class="t" style="${got[r[0]] ? 'color:var(--mu);text-decoration:line-through' : ''}">${esc(r[1])}</div><div class="s">${esc(r[3])}</div></div><span class="num" style="font-size:17px">${esc(r[2])}</span></div>`).join('')}</div>
+        <div class="list" style="margin-top:8px">${D.SHOP_WEEK.map(r => `<div class="li" data-a="shop" data-w="${w}" data-k="${r[0]}"><button class="chk ${got[r[0]] ? 'on' : ''}" aria-label="Got ${esc(r[1])}" aria-pressed="${!!got[r[0]]}"></button><div class="grow"><div class="t" style="${got[r[0]] ? 'color:var(--mu);text-decoration:line-through' : ''}">${esc(r[1])}</div><div class="s">${esc(r[3])}</div></div><span class="num" style="font-size:17px">${esc(r[2])}</span></div>`).join('')}</div>
         ${n ? `<button class="btn xs ghost" style="margin-top:8px" data-a="shopClear" data-w="${w}">Clear ticks</button>` : ''}</div>
       <div class="sec"><h2>Pantry</h2><p class="lead">Tap anything that’s running low; it stays flagged until you tap it again.</p><div class="list" style="margin-top:8px">${D.SHOP_PANTRY.map(r => `<div class="li" data-a="low" data-k="${r[0]}"><span class="dot" style="--c:${S().low[r[0]] ? 'var(--bad)' : 'var(--s3)'};width:12px;height:12px"></span><div class="grow"><div class="t">${esc(r[1])}${S().low[r[0]] ? ' <span class="tag r" style="margin-left:4px">Low</span>' : ''}</div><div class="s">${esc([r[2], r[3]].filter(Boolean).join('. '))}</div></div></div>`).join('')}</div></div>
       <div class="sec"><h2>Already bought for Rotation B?</h2>${D.ROTATION_B.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}</div>`;
@@ -3183,9 +3192,9 @@ table.t tr.cur td{color:var(--yellow)}
       <div class="sec"><h2>Swim test pace</h2>${tests.length ? `<table class="t"><tbody>${tests.map(d => `<tr><td>Day ${d}</td><td>400 m ${mmss(S().swim[d].t400)}, 200 m ${mmss(S().swim[d].t200)}</td><td class="r num" style="font-size:17px">${mmss(S().swim[d].pace)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Day 2 sets your first test pace.</div>'}</div>
       <div class="sec"><h2>Badges</h2><div class="badges">${D.BADGES.map((b, i) => `<div class="bdg ${got[b.id] ? 'on' : 'off'}" data-a="sheet" data-v="badge" data-arg="${b.id}"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}"><span class="num" style="font-size:${b.mark.length > 3 ? 13 : b.mark.length > 2 ? 16 : 20}px">${esc(b.mark)}</span></div>${esc(b.name)}</div>`).join('')}</div></div>
       <div class="sec"><h2>Settings</h2><div class="list">
-        <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp" style="width:160px;font-size:15px" type="date" value="${S().start}" data-in="setStart"></div>
-        <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg" style="width:120px">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}">${u}</button>`).join('')}</div></div>
-        ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" aria-label="${l}"></button></div>`).join('')}
+        <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp" style="width:160px;font-size:15px" type="date" value="${S().start}" data-in="setStart" aria-label="Day 1 start date"></div>
+        <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg" style="width:120px" role="tablist">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}" role="tab" aria-selected="${S().unit === u}">${u}</button>`).join('')}</div></div>
+        ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" role="switch" aria-checked="${!!S()[k]}" aria-label="${l}"></button></div>`).join('')}
         <div class="li" data-a="export"><div class="grow"><div class="t">Back up your data</div><div class="s">${E.backupAge(new Date()) === null ? 'Never backed up. Saves a JSON file you can restore later' : 'Last backup ' + ({ 0: 'today', 1: 'yesterday' }[E.backupAge(new Date())] || E.backupAge(new Date()) + ' days ago')}</div></div>${U.I.chev}</div>
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
@@ -3251,8 +3260,8 @@ table.t tr.cur td{color:var(--yellow)}
     U.draft['ank' + n] = dr;
     const all = dr.items.every(Boolean);
     return { title: `Ankle test, Day ${n}`, body: `<p class="tx2">Pass all five to unlock jumps. Be honest: these protect the ankle you hurt.</p>
-      <div class="list" style="margin-top:10px">${D.ANKLE_TEST.map((x, i) => `<div class="li" data-a="ankItem" data-n="${n}" data-i="${i}"><button class="chk ${dr.items[i] ? 'on' : ''}" style="width:34px;height:34px" aria-label="Passed"></button><div class="grow sm tx2">${esc(x)}</div></div>`).join('')}</div>
-      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Knee-to-wall, left, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kL || ''}" data-in="ankK" data-n="${n}" data-s="kL"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Right, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kR || ''}" data-in="ankK" data-n="${n}" data-s="kR"></div></div>
+      <div class="list" style="margin-top:10px">${D.ANKLE_TEST.map((x, i) => `<div class="li" data-a="ankItem" data-n="${n}" data-i="${i}"><button class="chk ${dr.items[i] ? 'on' : ''}" aria-label="Ankle check ${i + 1} passed" aria-pressed="${!!dr.items[i]}"></button><div class="grow sm tx2">${esc(x)}</div></div>`).join('')}</div>
+      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Knee-to-wall, left, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kL || ''}" data-in="ankK" data-n="${n}" data-s="kL" aria-label="Knee-to-wall left cm"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Right, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kR || ''}" data-in="ankK" data-n="${n}" data-s="kR" aria-label="Knee-to-wall right cm"></div></div>
       <div class="note ${all ? 'g' : ''}" style="margin-top:12px">${all ? '<b>Pass.</b> Jumps unlock from tomorrow. Keep landings soft and stop at the first pinch.' : `<b>Not all five yet.</b> ${esc(D.ANKLE_FAIL)}`}</div>
       <button class="btn pri wide" style="margin-top:12px;--acc:var(--yellow);--acc-tx:#0B111B" data-a="ankSave" data-n="${n}">Save the result</button>` };
   };
@@ -3271,7 +3280,7 @@ table.t tr.cur td{color:var(--yellow)}
     U.draft['sw' + n] = d;
     const a = E.parseTime(d.a), b = E.parseTime(d.b), p = a && b && a > b ? (a - b) / 2 : null;
     return { title: `Swim test, Day ${n}`, body: `<ol class="steps">${D.SWIM.test.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(d.a)}" data-live="swT" data-n="${n}" data-s="a"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(d.b)}" data-live="swT" data-n="${n}" data-s="b"></div></div>
+      <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(d.a)}" data-live="swT" data-n="${n}" data-s="a" aria-label="400 m time"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(d.b)}" data-live="swT" data-n="${n}" data-s="b" aria-label="200 m time"></div></div>
       <div class="row-flex" style="margin-top:14px;gap:20px"><div><div class="xs mu">Test pace per 100 m</div><div class="pace" style="font-size:38px" id="swP">${p ? mmss(p) : '–:––'}</div></div><div><div class="xs mu">Easy-swim pace</div><div class="pace" style="font-size:38px" id="swE">${p ? mmss(p + 8) : '–:––'}</div></div></div>
       <p class="xs mu" style="margin-top:6px">(400 time − 200 time) ÷ 2. Pace off the deck clock.</p>
       <div class="row-flex" style="margin-top:12px">${D.SWIM_TESTS.map(x => `<button class="chipb ${x === n ? 'on' : ''}" data-a="sheetSwap" data-v="swimtest" data-arg="${x}">Day ${x}</button>`).join('')}</div>
@@ -3324,11 +3333,11 @@ table.t tr.cur td{color:var(--yellow)}
         body: `<div class="onb"><div class="plates-row">${cols.map((c, i) => `<div class="pl ${c}"><span class="num" style="font-size:18px">${['A', 'B', 'H', 'E', 'R'][i]}</span></div>`).join('')}</div>
           <h1>84 days, one plate at a time</h1>
           <p class="lead">Your training plan and Kitchen Playbook in one place: today’s session with animated how-tos, every set logged with the right weight, swim paces, cook mode with timers, check-ins, and a bar that loads up as you go.</p>
-          <label>Day 1 of the plan</label><input class="inp" type="date" value="${st.start}" data-live="obStart">
-          <label>Your gym’s weights are in</label><div class="seg">${['kg', 'lb'].map(u => `<button class="${st.unit === u ? 'on' : ''}" data-a="obUnit" data-v="${u}">${u === 'kg' ? 'Kilograms' : 'Pounds'}</button>`).join('')}</div>
+          <label for="ob-start">Day 1 of the plan</label><input id="ob-start" class="inp" type="date" value="${st.start}" data-live="obStart">
+          <label>Your gym’s weights are in</label><div class="seg" role="tablist">${['kg', 'lb'].map(u => `<button class="${st.unit === u ? 'on' : ''}" data-a="obUnit" data-v="${u}" role="tab" aria-selected="${st.unit === u}">${u === 'kg' ? 'Kilograms' : 'Pounds'}</button>`).join('')}</div>
           <p class="xs mu" style="margin-top:6px">Most GTA gyms use pounds. You can change this per exercise while logging.</p>
-          <div class="row-flex" style="gap:12px"><div class="grow"><label>Body weight, kg (optional)</label><input class="inp" type="number" inputmode="decimal" step="0.1" value="${st.w || ''}" data-live="obW"></div>
-          <div class="grow"><label>Waist at the navel, cm</label><input class="inp" type="number" inputmode="decimal" step="0.1" value="${st.waist || ''}" data-live="obWaist"></div></div>
+          <div class="row-flex" style="gap:12px"><div class="grow"><label for="ob-w">Body weight, kg (optional)</label><input id="ob-w" class="inp" type="number" inputmode="decimal" step="0.1" value="${st.w || ''}" data-live="obW"></div>
+          <div class="grow"><label for="ob-waist">Waist at the navel, cm</label><input id="ob-waist" class="inp" type="number" inputmode="decimal" step="0.1" value="${st.waist || ''}" data-live="obWaist"></div></div>
           <p class="xs mu" style="margin-top:8px">Finish line: waist 5 cm under this, or a 7-day average at 86.0 kg, whichever comes first.</p></div>`,
         foot: `<button class="btn pri wide" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="obGo">Start the plan</button>`,
       };
@@ -3432,10 +3441,10 @@ table.t tr.cur td{color:var(--yellow)}
       const on = !!st.warm[i];
       const timer = x.secs ? `<button class="btn xs" style="margin-top:8px" data-a="timer" data-l="${esc(x.id === 'walk' ? 'Warm-up walk' : 'Balance')}" data-s="${x.id === 'balance' ? 30 : x.secs}">${U.I.timer}${x.id === 'balance' ? '0:30 a side' : mmss(x.secs)}</button>` : '';
       const ramp = x.ramp ? `<div class="sm tx2" style="margin-top:4px">${esc(e1.ex.short)}: <b>${fw(half)} ${e1.sug.u} × 6</b>, then <b>${fw(tq)} ${e1.sug.u} × 3</b>${e1.sug.first ? ' (from the suggested start)' : ''}</div>` : '';
-      return `<div class="li" style="align-items:flex-start"><div class="fig">${x.rig ? U.rig(x.rig, 'warm', '', 30) : `<div style="height:60px;display:grid;place-items:center"><span class="num mu" style="font-size:20px">½ ¾</span></div>`}</div><div class="grow"><div class="t">${esc(x.name)}</div>${ramp}${timer}</div><button class="chk ${on ? 'on' : ''}" data-a="warmChk" data-i="${i}" aria-label="Done"></button></div>`;
+      return `<div class="li" style="align-items:flex-start"><div class="fig">${x.rig ? U.rig(x.rig, 'warm', '', 30) : `<div style="height:60px;display:grid;place-items:center"><span class="num mu" style="font-size:20px">½ ¾</span></div>`}</div><div class="grow"><div class="t">${esc(x.name)}</div>${ramp}${timer}</div><button class="chk ${on ? 'on' : ''}" data-a="warmChk" data-i="${i}" aria-label="Mark ${esc(x.name)} done" aria-pressed="${on}"></button></div>`;
     }).join('');
     const ankle = n === 1 ? `<div class="note" style="margin-top:12px"><b>Day 1 ankle check, 2 min.</b> Big toe 9 cm from a wall, knee to the wall with the heel down. Log left and right cm and pain 0–10. Pain 3/10+? Feet higher on the leg press, calf holds instead of deep raises.
-      <div class="row-flex" style="margin-top:10px">${['kL', 'kR'].map((k, i) => `<div class="grow"><div class="xs mu" style="margin-bottom:4px">${i ? 'Right' : 'Left'}, cm</div><input class="inp sm" style="width:100%" type="number" inputmode="decimal" step="0.5" value="${(E.day(1).ankleCheck || {})[k] || ''}" data-live="ankChk" data-k="${k}"></div>`).join('')}<div class="grow"><div class="xs mu" style="margin-bottom:4px">Pain 0–10</div><input class="inp sm" style="width:100%" type="number" inputmode="numeric" min="0" max="10" value="${(E.day(1).ankleCheck || {}).p !== undefined ? E.day(1).ankleCheck.p : ''}" data-live="ankChk" data-k="p"></div></div></div>` : '';
+      <div class="row-flex" style="margin-top:10px">${['kL', 'kR'].map((k, i) => `<div class="grow"><div class="xs mu" style="margin-bottom:4px">${i ? 'Right' : 'Left'}, cm</div><input class="inp sm" style="width:100%" type="number" inputmode="decimal" step="0.5" value="${(E.day(1).ankleCheck || {})[k] || ''}" data-live="ankChk" data-k="${k}" aria-label="Knee-to-wall ${i ? 'right' : 'left'} cm"></div>`).join('')}<div class="grow"><div class="xs mu" style="margin-bottom:4px">Pain 0–10</div><input class="inp sm" style="width:100%" type="number" inputmode="numeric" min="0" max="10" value="${(E.day(1).ankleCheck || {}).p !== undefined ? E.day(1).ankleCheck.p : ''}" data-live="ankChk" data-k="p" aria-label="Ankle pain 0 to 10"></div></div></div>` : '';
     return `<div class="page"><div class="ex-name">Warm-up, 7 minutes</div><p class="tx2 sm" style="margin-top:4px">Then ${wo.power.length ? 'the power block' : 'straight into exercise 1'}.</p>${ankle}<div class="list" style="margin-top:12px">${rows}</div></div>`;
   }
   U.A.warmChk = el => { const st = U.ov.st; st.warm[el.dataset.i] = !st.warm[el.dataset.i]; if (st.warm[el.dataset.i]) U.sfx.clink(); U.renderOv(true); };
@@ -3499,10 +3508,10 @@ table.t tr.cur td{color:var(--yellow)}
     if (!isNext && !editing) return `<div class="set" style="opacity:.55;padding:10px 12px"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="grow xs mu">${range(e)} reps</span></div></div>`;
     const d = draft(e, i, n), key = `${n}:${e.id}:${i}`;
     return `<div class="set next"><div class="set-h"><span class="lab">Set ${i + 1} of ${e.sets}</span>${who}<span class="grow"></span><span class="xs mu">target ${range(e)} reps</span></div>
-      <div class="set-grid"><div><div class="lb">Weight <button class="tag" style="padding:1px 7px" data-a="dUnit" data-k="${key}">${d.u}</button>${e.ex.perHand ? ' each hand' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" min="0" step="0.5" value="${d.blank ? '' : fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
-      <div><div class="lb">Reps</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
-      <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Reps left in the tank (aim for ${e.rir})</div><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb ${d.rir === x ? 'on' : ''}" data-a="dSet" data-k="${key}" data-f="rir" data-v="${x}">${x === 4 ? '4+' : x}</button>`).join('')}</div></div>
-      <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Ankle pain</div><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb ${d.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" style="min-width:36px" data-a="dSet" data-k="${key}" data-f="ank" data-v="${x}">${x === 5 ? '5+' : x}</button>`).join('')}</div></div>
+      <div class="set-grid"><div><div class="lb"><span>Weight</span><button class="unit-btn" data-a="dUnit" data-k="${key}" aria-label="Switch weight unit, currently ${d.u}">${d.u}</button>${e.ex.perHand ? '<span>each hand</span>' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" min="0" step="0.5" value="${d.blank ? '' : fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
+      <div><div class="lb"><span>Reps</span></div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
+      <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Reps left in the tank (aim for ${e.rir})</div><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb ${d.rir === x ? 'on' : ''}" data-a="dSet" data-k="${key}" data-f="rir" data-v="${x}" aria-pressed="${d.rir === x}">${x === 4 ? '4+' : x}</button>`).join('')}</div></div>
+      <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Ankle pain</div><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb ${d.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="dSet" data-k="${key}" data-f="ank" data-v="${x}" aria-pressed="${d.ank === x}">${x === 5 ? '5+' : x}</button>`).join('')}</div></div>
       ${editing ? `<button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Save set ${i + 1}</button><div class="row-flex" style="margin-top:8px"><button class="btn sm grow" data-a="cancelEdit">Cancel</button><button class="btn sm danger grow" data-a="delSet" data-id="${e.id}" data-i="${i}">Delete set</button></div>`
         : `<button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Log set ${i + 1}</button>`}</div>`;
   }
@@ -3609,10 +3618,10 @@ table.t tr.cur td{color:var(--yellow)}
       const test = s.swimTest, st = S().swim[n] || {}, dr = o.st.t || (o.st.t = { a: st.t400 ? mmss(st.t400) : '', b: st.t200 ? mmss(st.t200) : '' });
       const a = E.parseTime(dr.a), b = E.parseTime(dr.b), p = a && b && a > b ? (a - b) / 2 : null;
       const parts = test ? `<ol class="steps" style="margin-top:6px">${D.SWIM.test.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
-        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(dr.a)}" data-live="swOvT" data-s="a"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(dr.b)}" data-live="swOvT" data-s="b"></div></div>
+        <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(dr.a)}" data-live="swOvT" data-s="a" aria-label="400 m time"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(dr.b)}" data-live="swOvT" data-s="b" aria-label="200 m time"></div></div>
         <div class="row-flex" style="margin-top:12px;gap:22px"><div><div class="xs mu">Test pace / 100 m</div><div class="pace" style="font-size:36px" id="swoP">${p ? mmss(p) : '–:––'}</div></div><div><div class="xs mu">Easy pace</div><div class="pace" style="font-size:36px" id="swoE">${p ? mmss(p + 8) : '–:––'}</div></div></div>
         <p class="xs mu" style="margin-top:4px">(400 time − 200 time) ÷ 2. Example: 7:00 and 3:20 gives 1:50.</p>` :
-        sp.parts.map((x, i) => `<div class="swpart" data-a="swPart" data-i="${i}" style="cursor:pointer"><span class="m">${x.m}</span><div><div class="b">${esc(x.what)}</div><div class="xs mu">${esc(x.note)}</div>${x.target ? `<div class="sm" style="color:var(--acc)">Target ${mmss(x.target)} per 100 m</div>` : x.main ? '<div class="xs mu">No test pace yet: swim it at the session effort.</div>' : ''}</div><button class="chk ${L.swim.parts[i] ? 'on' : ''}" style="width:36px;height:36px" aria-label="Done"></button></div>`).join('');
+        sp.parts.map((x, i) => `<div class="swpart" data-a="swPart" data-i="${i}" style="cursor:pointer"><span class="m">${x.m}</span><div><div class="b">${esc(x.what)}</div><div class="xs mu">${esc(x.note)}</div>${x.target ? `<div class="sm" style="color:var(--acc)">Target ${mmss(x.target)} per 100 m</div>` : x.main ? '<div class="xs mu">No test pace yet: swim it at the session effort.</div>' : ''}</div><button class="chk ${L.swim.parts[i] ? 'on' : ''}" aria-label="Mark ${esc(x.what)} done" aria-pressed="${!!L.swim.parts[i]}"></button></div>`).join('');
       return {
         style: U.accStyle(s.col),
         head: U.ovHead(test ? 'Swim test' : sp.name, `Day ${n}, effort ${sp.effort}/10${L.swim.done ? ', saved' : ''}`),
@@ -3707,7 +3716,7 @@ table.t tr.cur td{color:var(--yellow)}
   };
   function divCalc(what, days) {
     const k = 'div-' + what, v = U.draft[k];
-    return `<div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:130px" type="number" inputmode="numeric" placeholder="Total ${what}, g" value="${v || ''}" data-live="divLive" data-in="divSet" data-k="${k}"><span class="sm tx2" id="${k}">${v ? `÷ ${days} = <b class="num" style="font-size:18px">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`}</span></div>`;
+    return `<div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:130px" type="number" inputmode="numeric" min="0" placeholder="Total ${what}, g" value="${v || ''}" data-live="divLive" data-in="divSet" data-k="${k}" aria-label="Total ${what} in grams"><span class="sm tx2" id="${k}">${v ? `÷ ${days} = <b class="num" style="font-size:18px">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`}</span></div>`;
   }
   U.L.divLive = el => { const k = el.dataset.k, v = parseFloat(el.value) || null; U.draft[k] = v; const days = (U.ov && U.ov.st.days) || 4; const out = U.$('#' + k); if (out) out.innerHTML = v ? `÷ ${days} = <b class="num" style="font-size:18px">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`; };
   U.A.divSet = () => {};
