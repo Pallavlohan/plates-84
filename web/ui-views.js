@@ -21,7 +21,7 @@
       <text x="86" y="94" class="hp-num" fill="${tc}">${num}</text></svg></div>`;
   };
   const chkBtn = (n, k, on, c) => `<button class="chk ${on ? 'on' : ''}" style="--c:${c || 'var(--ok)'}" data-a="chk" data-k="${k}" data-n="${n}" aria-label="Mark done" aria-pressed="${on}"></button>`;
-  const tlRow = o => `<div class="tl-row ${o.on ? 'done' : ''}"><div class="tl-time">${o.time}</div><div ${o.a ? `data-a="${o.a}" ${o.attrs || ''}` : ''}><div class="tl-t">${o.t}</div>${o.s ? `<div class="tl-s">${o.s}</div>` : ''}${o.extra || ''}</div>${o.right !== undefined ? o.right : '<span></span>'}</div>`;
+  const tlRow = o => `<div class="tl-row ${o.on ? 'done' : ''}${o.stack ? ' stack' : ''}"><div class="tl-time">${o.time}</div><div ${o.a ? `data-a="${o.a}" ${o.attrs || ''}` : ''}><div class="tl-t">${o.t}</div>${o.s ? `<div class="tl-s">${o.s}</div>` : ''}${o.extra || ''}</div>${o.stack ? '' : (o.right !== undefined ? o.right : '<span></span>')}</div>`;
   const banner = (cls, ic, html) => `<div class="banner ${cls}"><span class="ic">${ic}</span><div class="grow">${html}</div></div>`;
 
   /* ================= TODAY ================= */
@@ -127,8 +127,8 @@
     rows.push(tlRow({ time: '04:00', t: 'Weigh-in', on: E.done(n, 'weigh'),
       s: avg !== null ? `7-day average ${U.f1(avg)} kg` : 'After the bathroom, before food',
       right: `<input class="inp n" style="width:92px" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="kg" value="${typeof L.w === 'number' ? L.w : ''}" data-in="weigh" data-n="${n}" aria-label="Weight in kg">` }));
-    rows.push(tlRow({ time: '', t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
-      right: `<div class="chips" style="flex-wrap:nowrap;gap:4px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" style="height:34px;min-width:34px;padding:0 8px" data-a="ankleAM" data-n="${n}" data-v="${x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
+    rows.push(tlRow({ time: '', stack: true, t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
+      extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
     const meal = (i, time, extraS) => { const m = D.MEALS[i - 1]; const kc = i === 1 && n >= 8 ? m.from8.kcal : m.kcal; const p = i === 1 && n >= 8 ? m.from8.p : m.p;
       rows.push(tlRow({ time, t: `Meal ${i}: ${m.name}`, s: `${kc} kcal, ${p} g protein. ${m.src}.${extraS || ''}`, on: E.done(n, 'm' + i), a: 'sheet', attrs: `data-v="meal" data-arg="${i}"`, right: chkBtn(n, 'm' + i, E.done(n, 'm' + i), U.MC['m' + i]) })); };
     meal(1, '07:15', n >= 8 ? '' : ' Chia 6 g this week.');
@@ -478,18 +478,30 @@
       <ol class="steps" style="--c:var(--m4);margin-top:6px">${D.DAL_STEPS.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="row-flex" style="margin-top:8px"><button class="btn xs" data-a="timer" data-l="Dal natural release" data-s="600">${U.I.timer}Natural release 10:00</button></div></div>
     <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">The parts system</h2><p class="tx2">${esc(D.PARTS_TXT)}</p>${partsCalc('ninja', 4)}</div>
     <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">If something goes wrong</h2>${D.NINJA_WRONG.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}</div>` });
+  const partsOutHTML = (tot, dv) => {
+    const part = tot > 0 ? tot / (dv * 3) : null;
+    return part ? `<div class="row-flex" style="margin-top:10px;gap:16px"><div><div class="num" style="font-size:26px">${Math.round(part)} g</div><div class="xs mu">1 part (÷ ${dv * 3})</div></div><div><div class="num" style="font-size:26px">${Math.round(part * 2)} g</div><div class="xs mu">each lunch box</div></div><div><div class="num" style="font-size:26px">${Math.round(part * dv)} g</div><div class="xs mu">dinner rice box</div></div></div>`
+      : '<div class="xs mu" style="margin-top:8px">Example: 1,860 g ÷ 12 = 155 g. Lunch 310 g, dinner 155 g.</div>';
+  };
   const partsCalc = (key, days) => {
     const d = U.draft['parts-' + key] || {}, tot = d.tot, dv = d.days || days;
-    const part = tot ? tot / (dv * 3) : null;
-    return `<div class="note b" style="margin-top:10px"><div class="row-flex wrap"><span class="b grow">Parts calculator</span>${[4, 3, 2].map(x => `<button class="chipb ${dv === x ? 'on' : ''}" data-a="partsDays" data-key="${key}" data-v="${x}">${x} days</button>`).join('')}</div>
-      <div class="row-flex" style="margin-top:10px"><input class="inp" type="number" inputmode="numeric" placeholder="Total cooked rice, g" value="${tot || ''}" data-in="partsTot" data-key="${key}" data-live="partsLive"><span class="unit">g</span></div>
-      ${part ? `<div class="row-flex" style="margin-top:10px;gap:16px"><div><div class="num" style="font-size:26px">${Math.round(part)} g</div><div class="xs mu">1 part (÷ ${dv * 3})</div></div><div><div class="num" style="font-size:26px">${Math.round(part * 2)} g</div><div class="xs mu">each lunch box</div></div><div><div class="num" style="font-size:26px">${Math.round(part * dv)} g</div><div class="xs mu">dinner rice box</div></div></div>` : '<div class="xs mu" style="margin-top:8px">Example: 1,860 g ÷ 12 = 155 g. Lunch 310 g, dinner 155 g.</div>'}</div>`;
+    return `<div class="note b" style="margin-top:10px" data-parts="${key}" data-defdays="${days}"><div class="row-flex wrap"><span class="b grow">Parts calculator</span>${[4, 3, 2].map(x => `<button class="chipb ${dv === x ? 'on' : ''}" data-a="partsDays" data-key="${key}" data-v="${x}">${x} days</button>`).join('')}</div>
+      <div class="row-flex" style="margin-top:10px"><input class="inp" type="number" inputmode="numeric" min="0" placeholder="Total cooked rice, g" value="${tot || ''}" data-key="${key}" data-live="partsLive" aria-label="Total cooked rice in grams"><span class="unit">g</span></div>
+      <div id="parts-out-${key}">${partsOutHTML(tot, dv)}</div></div>`;
   };
   U.partsCalc = partsCalc;
   U.A.partsDays = el => { const k = 'parts-' + el.dataset.key; U.draft[k] = Object.assign({}, U.draft[k], { days: +el.dataset.v }); U.refresh(); };
   U.L = U.L || {};
-  U.L.partsLive = el => { const k = 'parts-' + el.dataset.key; U.draft[k] = Object.assign({}, U.draft[k], { tot: parseFloat(el.value) || null }); };
-  U.A.partsTot = el => { const k = 'parts-' + el.dataset.key; U.draft[k] = Object.assign({}, U.draft[k], { tot: parseFloat(el.value) || null }); U.refresh(); };
+  U.L.partsLive = el => {
+    const key = el.dataset.key, k = 'parts-' + key, box = el.closest('[data-parts]');
+    const v = parseFloat(el.value), tot = (!isNaN(v) && v > 0) ? v : null;
+    const defDays = box ? +box.dataset.defdays : 4;
+    U.draft[k] = Object.assign({}, U.draft[k], { tot });
+    const dv = U.draft[k].days || defDays;
+    const out = U.$('#parts-out-' + key);
+    if (out) out.innerHTML = partsOutHTML(tot, dv);
+  };
+  U.A.partsTot = () => {};
   U.batchTable = idx => `<table class="t">${D.BATCH.map(g => `<tbody><tr><td colspan="2" class="b" style="padding-top:12px;color:var(--tx)">${esc(g.g)}</td></tr>${g.rows.map(r => {
     let v = r[1];
     if (v === 'rice') v = `${E.rice(idx)} g`; else if (v === 'water') v = `${E.riceWater(idx).toLocaleString('en-CA')} mL`; else if (Array.isArray(v)) v = typeof v[idx] === 'number' ? `${v[idx].toLocaleString('en-CA')}${r[2] ? ' ' + r[2] : ''}` : v[idx];

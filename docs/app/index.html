@@ -142,6 +142,7 @@ p{margin:0}
 /* timeline */
 .tl{margin-top:4px}
 .tl-row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);min-height:62px}
+.tl-row.stack{grid-template-columns:52px 1fr;align-items:start}
 .tl-row:last-child{border-bottom:0}
 .tl-time{font:400 17px var(--fd);color:var(--mu);letter-spacing:.02em}
 .tl-t{font-weight:600;font-size:15.5px;line-height:1.25}
@@ -165,9 +166,9 @@ p{margin:0}
 .inp.sm{height:38px;font-size:15px;width:84px}
 .unit{color:var(--mu);font-size:13px}
 .step{display:flex;align-items:center;background:var(--s2);border:1px solid var(--line2);border-radius:14px;height:50px;overflow:hidden}
-.step button{width:44px;height:100%;font:500 22px var(--fb);color:var(--tx2)}
+.step button{flex:none;width:44px;height:100%;font:500 22px var(--fb);color:var(--tx2)}
 .step button:active{background:var(--s3)}
-.step .v{min-width:58px;text-align:center;font:400 24px var(--fd);letter-spacing:.02em}
+.step .v{flex:1;min-width:0;text-align:center;font:400 24px var(--fd);letter-spacing:.02em}
 .step .v small{font:500 11px var(--fb);color:var(--mu);display:block;margin-top:-2px;letter-spacing:0}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chipb{min-width:40px;height:36px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font:600 14px var(--fb);color:var(--tx2);padding:0 10px}
@@ -272,7 +273,8 @@ table.t tr.cur td{color:var(--yellow)}
 .set-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .set-h .lab{font-weight:700;font-size:14px}
 .set-h .who{font-size:12.5px;color:var(--mu)}
-.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.set-grid>div{min-width:0}
 .set-grid .lb{font-size:12px;color:var(--mu);margin-bottom:5px}
 .set-sum{display:flex;align-items:center;gap:10px}
 .set-sum .w{font:400 22px var(--fd)}
@@ -315,6 +317,7 @@ table.t tr.cur td{color:var(--yellow)}
 .mbar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:12px;gap:2px}
 .mbar i{background:var(--c)}
 .box-map{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+@media (max-width:440px){.box-map{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}}
 .bx{border-radius:10px;padding:8px 6px;font-size:11.5px;line-height:1.25;color:var(--tx2);background:var(--s1);border:1px solid var(--line2);min-height:74px}
 .bx b{display:block;font-size:12.5px;color:var(--tx);margin-bottom:3px}
 .bx.big{min-height:96px;border-top:3px solid var(--m2)}
@@ -2596,7 +2599,7 @@ table.t tr.cur td{color:var(--yellow)}
       <text x="86" y="94" class="hp-num" fill="${tc}">${num}</text></svg></div>`;
   };
   const chkBtn = (n, k, on, c) => `<button class="chk ${on ? 'on' : ''}" style="--c:${c || 'var(--ok)'}" data-a="chk" data-k="${k}" data-n="${n}" aria-label="Mark done" aria-pressed="${on}"></button>`;
-  const tlRow = o => `<div class="tl-row ${o.on ? 'done' : ''}"><div class="tl-time">${o.time}</div><div ${o.a ? `data-a="${o.a}" ${o.attrs || ''}` : ''}><div class="tl-t">${o.t}</div>${o.s ? `<div class="tl-s">${o.s}</div>` : ''}${o.extra || ''}</div>${o.right !== undefined ? o.right : '<span></span>'}</div>`;
+  const tlRow = o => `<div class="tl-row ${o.on ? 'done' : ''}${o.stack ? ' stack' : ''}"><div class="tl-time">${o.time}</div><div ${o.a ? `data-a="${o.a}" ${o.attrs || ''}` : ''}><div class="tl-t">${o.t}</div>${o.s ? `<div class="tl-s">${o.s}</div>` : ''}${o.extra || ''}</div>${o.stack ? '' : (o.right !== undefined ? o.right : '<span></span>')}</div>`;
   const banner = (cls, ic, html) => `<div class="banner ${cls}"><span class="ic">${ic}</span><div class="grow">${html}</div></div>`;
 
   /* ================= TODAY ================= */
@@ -2702,8 +2705,8 @@ table.t tr.cur td{color:var(--yellow)}
     rows.push(tlRow({ time: '04:00', t: 'Weigh-in', on: E.done(n, 'weigh'),
       s: avg !== null ? `7-day average ${U.f1(avg)} kg` : 'After the bathroom, before food',
       right: `<input class="inp n" style="width:92px" type="number" inputmode="decimal" step="0.1" min="40" max="200" placeholder="kg" value="${typeof L.w === 'number' ? L.w : ''}" data-in="weigh" data-n="${n}" aria-label="Weight in kg">` }));
-    rows.push(tlRow({ time: '', t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
-      right: `<div class="chips" style="flex-wrap:nowrap;gap:4px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" style="height:34px;min-width:34px;padding:0 8px" data-a="ankleAM" data-n="${n}" data-v="${x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
+    rows.push(tlRow({ time: '', stack: true, t: 'Ankle this morning', s: '0 to 10. At 3 or more the stop rule kicks in.',
+      extra: `<div class="chips" style="margin-top:8px">${[0, 1, 2, 3].map(x => `<button class="chipb ${am === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>` }));
     const meal = (i, time, extraS) => { const m = D.MEALS[i - 1]; const kc = i === 1 && n >= 8 ? m.from8.kcal : m.kcal; const p = i === 1 && n >= 8 ? m.from8.p : m.p;
       rows.push(tlRow({ time, t: `Meal ${i}: ${m.name}`, s: `${kc} kcal, ${p} g protein. ${m.src}.${extraS || ''}`, on: E.done(n, 'm' + i), a: 'sheet', attrs: `data-v="meal" data-arg="${i}"`, right: chkBtn(n, 'm' + i, E.done(n, 'm' + i), U.MC['m' + i]) })); };
     meal(1, '07:15', n >= 8 ? '' : ' Chia 6 g this week.');
@@ -3053,18 +3056,30 @@ table.t tr.cur td{color:var(--yellow)}
       <ol class="steps" style="--c:var(--m4);margin-top:6px">${D.DAL_STEPS.map(x => `<li>${esc(x)}</li>`).join('')}</ol><div class="row-flex" style="margin-top:8px"><button class="btn xs" data-a="timer" data-l="Dal natural release" data-s="600">${U.I.timer}Natural release 10:00</button></div></div>
     <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">The parts system</h2><p class="tx2">${esc(D.PARTS_TXT)}</p>${partsCalc('ninja', 4)}</div>
     <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">If something goes wrong</h2>${D.NINJA_WRONG.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}</div>` });
+  const partsOutHTML = (tot, dv) => {
+    const part = tot > 0 ? tot / (dv * 3) : null;
+    return part ? `<div class="row-flex" style="margin-top:10px;gap:16px"><div><div class="num" style="font-size:26px">${Math.round(part)} g</div><div class="xs mu">1 part (÷ ${dv * 3})</div></div><div><div class="num" style="font-size:26px">${Math.round(part * 2)} g</div><div class="xs mu">each lunch box</div></div><div><div class="num" style="font-size:26px">${Math.round(part * dv)} g</div><div class="xs mu">dinner rice box</div></div></div>`
+      : '<div class="xs mu" style="margin-top:8px">Example: 1,860 g ÷ 12 = 155 g. Lunch 310 g, dinner 155 g.</div>';
+  };
   const partsCalc = (key, days) => {
     const d = U.draft['parts-' + key] || {}, tot = d.tot, dv = d.days || days;
-    const part = tot ? tot / (dv * 3) : null;
-    return `<div class="note b" style="margin-top:10px"><div class="row-flex wrap"><span class="b grow">Parts calculator</span>${[4, 3, 2].map(x => `<button class="chipb ${dv === x ? 'on' : ''}" data-a="partsDays" data-key="${key}" data-v="${x}">${x} days</button>`).join('')}</div>
-      <div class="row-flex" style="margin-top:10px"><input class="inp" type="number" inputmode="numeric" placeholder="Total cooked rice, g" value="${tot || ''}" data-in="partsTot" data-key="${key}" data-live="partsLive"><span class="unit">g</span></div>
-      ${part ? `<div class="row-flex" style="margin-top:10px;gap:16px"><div><div class="num" style="font-size:26px">${Math.round(part)} g</div><div class="xs mu">1 part (÷ ${dv * 3})</div></div><div><div class="num" style="font-size:26px">${Math.round(part * 2)} g</div><div class="xs mu">each lunch box</div></div><div><div class="num" style="font-size:26px">${Math.round(part * dv)} g</div><div class="xs mu">dinner rice box</div></div></div>` : '<div class="xs mu" style="margin-top:8px">Example: 1,860 g ÷ 12 = 155 g. Lunch 310 g, dinner 155 g.</div>'}</div>`;
+    return `<div class="note b" style="margin-top:10px" data-parts="${key}" data-defdays="${days}"><div class="row-flex wrap"><span class="b grow">Parts calculator</span>${[4, 3, 2].map(x => `<button class="chipb ${dv === x ? 'on' : ''}" data-a="partsDays" data-key="${key}" data-v="${x}">${x} days</button>`).join('')}</div>
+      <div class="row-flex" style="margin-top:10px"><input class="inp" type="number" inputmode="numeric" min="0" placeholder="Total cooked rice, g" value="${tot || ''}" data-key="${key}" data-live="partsLive" aria-label="Total cooked rice in grams"><span class="unit">g</span></div>
+      <div id="parts-out-${key}">${partsOutHTML(tot, dv)}</div></div>`;
   };
   U.partsCalc = partsCalc;
   U.A.partsDays = el => { const k = 'parts-' + el.dataset.key; U.draft[k] = Object.assign({}, U.draft[k], { days: +el.dataset.v }); U.refresh(); };
   U.L = U.L || {};
-  U.L.partsLive = el => { const k = 'parts-' + el.dataset.key; U.draft[k] = Object.assign({}, U.draft[k], { tot: parseFloat(el.value) || null }); };
-  U.A.partsTot = el => { const k = 'parts-' + el.dataset.key; U.draft[k] = Object.assign({}, U.draft[k], { tot: parseFloat(el.value) || null }); U.refresh(); };
+  U.L.partsLive = el => {
+    const key = el.dataset.key, k = 'parts-' + key, box = el.closest('[data-parts]');
+    const v = parseFloat(el.value), tot = (!isNaN(v) && v > 0) ? v : null;
+    const defDays = box ? +box.dataset.defdays : 4;
+    U.draft[k] = Object.assign({}, U.draft[k], { tot });
+    const dv = U.draft[k].days || defDays;
+    const out = U.$('#parts-out-' + key);
+    if (out) out.innerHTML = partsOutHTML(tot, dv);
+  };
+  U.A.partsTot = () => {};
   U.batchTable = idx => `<table class="t">${D.BATCH.map(g => `<tbody><tr><td colspan="2" class="b" style="padding-top:12px;color:var(--tx)">${esc(g.g)}</td></tr>${g.rows.map(r => {
     let v = r[1];
     if (v === 'rice') v = `${E.rice(idx)} g`; else if (v === 'water') v = `${E.riceWater(idx).toLocaleString('en-CA')} mL`; else if (Array.isArray(v)) v = typeof v[idx] === 'number' ? `${v[idx].toLocaleString('en-CA')}${r[2] ? ' ' + r[2] : ''}` : v[idx];
@@ -3484,8 +3499,8 @@ table.t tr.cur td{color:var(--yellow)}
     if (!isNext && !editing) return `<div class="set" style="opacity:.55;padding:10px 12px"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="grow xs mu">${range(e)} reps</span></div></div>`;
     const d = draft(e, i, n), key = `${n}:${e.id}:${i}`;
     return `<div class="set next"><div class="set-h"><span class="lab">Set ${i + 1} of ${e.sets}</span>${who}<span class="grow"></span><span class="xs mu">target ${range(e)} reps</span></div>
-      <div class="set-grid"><div><div class="lb">Weight <button class="tag" style="padding:1px 7px" data-a="dUnit" data-k="${key}">${d.u}</button>${e.ex.perHand ? ' each hand' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" step="0.5" value="${fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
-      <div><div class="lb">Reps</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v" style="flex:1">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
+      <div class="set-grid"><div><div class="lb">Weight <button class="tag" style="padding:1px 7px" data-a="dUnit" data-k="${key}">${d.u}</button>${e.ex.perHand ? ' each hand' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" min="0" step="0.5" value="${d.blank ? '' : fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
+      <div><div class="lb">Reps</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Reps left in the tank (aim for ${e.rir})</div><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb ${d.rir === x ? 'on' : ''}" data-a="dSet" data-k="${key}" data-f="rir" data-v="${x}">${x === 4 ? '4+' : x}</button>`).join('')}</div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Ankle pain</div><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb ${d.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" style="min-width:36px" data-a="dSet" data-k="${key}" data-f="ank" data-v="${x}">${x === 5 ? '5+' : x}</button>`).join('')}</div></div>
       ${editing ? `<button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Save set ${i + 1}</button><div class="row-flex" style="margin-top:8px"><button class="btn sm grow" data-a="cancelEdit">Cancel</button><button class="btn sm danger grow" data-a="delSet" data-id="${e.id}" data-i="${i}">Delete set</button></div>`
@@ -3495,10 +3510,15 @@ table.t tr.cur td{color:var(--yellow)}
   U.A.dAdj = el => {
     const d = U.ov.st.d[el.dataset.k], f = el.dataset.f, dd = +el.dataset.d;
     if (f === 'r') d.r = Math.max(0, d.r + dd);
-    else { const id = el.dataset.k.split(':')[1], ex = D.EX[id]; const st = E.stepFor(ex.step, d.u); d.w = Math.max(0, Math.round((d.w + dd * (ex.step === 'leg' ? st / 2 : st)) * 100) / 100); }
+    else { const id = el.dataset.k.split(':')[1], ex = D.EX[id]; const st = E.stepFor(ex.step, d.u); d.w = Math.max(0, Math.round(((d.blank ? 0 : d.w) + dd * (ex.step === 'leg' ? st / 2 : st)) * 100) / 100); d.blank = false; }
     U.buzz(8); U.renderOv(true);
   };
-  U.L.dW = el => { const d = U.ov.st.d[el.dataset.k]; const v = parseFloat(el.value); if (!isNaN(v)) d.w = v; };
+  U.L.dW = el => {
+    const d = U.ov.st.d[el.dataset.k];
+    if (el.value.trim() === '') { d.blank = true; return; }
+    const v = parseFloat(el.value);
+    if (!isNaN(v)) { d.w = Math.max(0, v); d.blank = false; if (v < 0) el.value = '0'; }
+  };
   U.A.dSet = el => { const d = U.ov.st.d[el.dataset.k]; d[el.dataset.f] = +el.dataset.v; if (el.dataset.f === 'ank') U.ov.st.ank = +el.dataset.v; U.renderOv(true); };
   U.A.dUnit = el => { const d = U.ov.st.d[el.dataset.k]; d.u = d.u === 'kg' ? 'lb' : 'kg'; U.renderOv(true); };
   U.A.logSet = el => {
@@ -3506,7 +3526,13 @@ table.t tr.cur td{color:var(--yellow)}
     const [e, it] = findEx(id, n); if (!e) return;
     const wasEdit = !!(U.ov.st.edit && U.ov.st.edit.id === id && U.ov.st.edit.i === i);
     const d = draft(e, i, n);
-    const inp = U.$(`input[data-k="${n}:${id}:${i}"]`); if (inp) { const v = parseFloat(inp.value); if (!isNaN(v)) d.w = v; }
+    const inp = U.$(`input[data-k="${n}:${id}:${i}"]`);
+    if (inp) {
+      if (inp.value.trim() === '') { U.toast('Enter a weight (0 for body weight)'); inp.focus(); return; }
+      const v = parseFloat(inp.value);
+      if (isNaN(v)) { U.toast('Enter a valid weight'); inp.focus(); return; }
+      d.w = Math.max(0, v); d.blank = false;
+    }
     let rec = recOf(id, n);
     if (!rec) rec = { d: n, u: d.u, lo: e.lo, hi: e.hi, target: e.sets, rir: e.rir, sets: [] };
     if (rec.sets.length && rec.u !== d.u) rec.sets = rec.sets.map(s => Object.assign({}, s, { w: Math.round(E.fromKg(E.toKg(s.w, rec.u), d.u) * 100) / 100 }));
@@ -3639,7 +3665,7 @@ table.t tr.cur td{color:var(--yellow)}
         const tx = tpl(s.txt, v);
         const timer = s.timer ? `<button class="btn xs" style="margin-top:8px" data-a="timer" data-l="${esc(s.timer.label)}" data-s="${s.timer.secs}">${U.I.timer}${esc(s.timer.label)} ${mmss(s.timer.secs)}</button>` : '';
         const extra = s.parts ? U.partsCalc('cook', v.days) : s.divide ? divCalc(s.divide, v.days) : '';
-        return `<div class="cstep ${i === cur ? 'now' : i < cur ? 'past' : ''}" ${i === cur ? 'id="cnow"' : ''}><div class="at">${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')}</div><div class="tx"><span class="bar" style="--c:${U.MC[s.col]}"></span>${esc(tx)}${timer ? `<div>${timer}</div>` : ''}${extra}</div></div>`;
+        return `<div class="cstep ${i === cur ? 'now' : i < cur ? 'past' : ''}" data-at="${s.at}" ${i === cur ? 'id="cnow"' : ''}><div class="at">${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')}</div><div class="tx"><span class="bar" style="--c:${U.MC[s.col]}"></span>${esc(tx)}${timer ? `<div>${timer}</div>` : ''}${extra}</div></div>`;
       }).join('');
       const timers = E.timers().filter(t => t.kind !== 'rest' && (!t.fired || (t.firedAt || t.end) > Date.now() - 20000));
       return {
@@ -3659,7 +3685,25 @@ table.t tr.cur td{color:var(--yellow)}
         foot: `<button class="btn pri grow" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="cookDone" data-n="${n}">${L.cook.done ? 'Close' : n ? `Finish cook day, load ${D.XP.cook} kg` : 'Finish starter batch'}</button>`,
       };
     },
-    tick(o) { const L = E.day(o.arg.n); if (L.cook && L.cook.start) { const m = Math.floor((Date.now() - L.cook.start) / 60000); if (m !== o.st.min) U.renderOv(true); } },
+    tick(o, now) {
+      const L = E.day(o.arg.n);
+      if (!L.cook || !L.cook.start) return;
+      const el = ((now || Date.now()) - L.cook.start) / 60000;
+      const m = Math.floor(el);
+      if (m === o.st.min) return;
+      o.st.min = m;
+      // Update progress line and active cook step in place so typing in calculators never loses focus.
+      const pct = Math.min(100, el / 75 * 100).toFixed(2) + '%';
+      U.$$('#overlay-root .g-now').forEach(g => { g.style.left = pct; });
+      const rows = U.$$('#overlay-root .cstep[data-at]');
+      let cur = -1;
+      rows.forEach((r, i) => { if (+r.dataset.at <= el) cur = i; });
+      rows.forEach((r, i) => {
+        r.classList.toggle('now', i === cur);
+        r.classList.toggle('past', i < cur);
+        if (i === cur) r.id = 'cnow'; else if (r.id === 'cnow') r.removeAttribute('id');
+      });
+    },
   };
   function divCalc(what, days) {
     const k = 'div-' + what, v = U.draft[k];
@@ -3720,6 +3764,12 @@ table.t tr.cur td{color:var(--yellow)}
   U.A.mobDone = () => { const n = U.ov.arg.n; if (n >= 1 && n <= 84 && !E.done(n, 'mob')) E.toggle(n, 'mob', true); U.sfx.done(); U.closeOv(); };
 
   /* ================= TEST DAY ================= */
+  const tdSummary = (id, v, u) => {
+    const first = E.history(id)[0];
+    const e1 = v && v.w > 0 && v.r > 0 ? E.e1rm(E.toKg(v.w, u), v.r) : null;
+    const e0 = first ? E.sessionE1(first) : null;
+    return `${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}`;
+  };
   U.OV.test = {
     render(o) {
       const n = o.arg.n, L = E.day(n); L.test = L.test || {}; L.gym = L.gym || {};
@@ -3728,12 +3778,11 @@ table.t tr.cur td{color:var(--yellow)}
         if (D.EX[x.id]) {
           const h = E.history(x.id), first = h[0];
           const u = v.u || (first && first.u) || S().unit;
-          const e1 = v.w && v.r ? E.e1rm(E.toKg(v.w, u), v.r) : null, e0 = first ? E.sessionE1(first) : null;
           return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(D.EX[x.id].rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div>
-            <div class="row-flex" style="margin-top:8px;gap:8px"><input class="inp sm" type="number" inputmode="decimal" placeholder="${u}" value="${v.w || ''}" data-in="tdIn" data-id="${x.id}" data-f="w"><span class="unit">${u} ×</span><input class="inp sm" style="width:64px" type="number" inputmode="numeric" placeholder="reps" value="${v.r || ''}" data-in="tdIn" data-id="${x.id}" data-f="r"></div>
-            <div class="xs mu" style="margin-top:6px">${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}</div></div></div>`;
+            <div class="row-flex" style="margin-top:8px;gap:8px"><input class="inp sm" type="number" inputmode="decimal" min="0" placeholder="${u}" value="${v.w || ''}" data-live="tdLive" data-id="${x.id}" data-f="w" data-u="${u}" aria-label="${esc(x.what)} weight in ${u}"><span class="unit">${u} ×</span><input class="inp sm" style="width:64px" type="number" inputmode="numeric" min="0" placeholder="reps" value="${v.r || ''}" data-live="tdLive" data-id="${x.id}" data-f="r" data-u="${u}" aria-label="${esc(x.what)} reps"></div>
+            <div class="xs mu" style="margin-top:6px" id="td-e1-${x.id}">${tdSummary(x.id, v, u)}</div></div></div>`;
         }
-        return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(x.rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div><div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:110px" type="number" inputmode="decimal" step="0.01" value="${v.v || ''}" data-in="tdIn" data-id="${x.id}" data-f="v"><span class="unit">${x.unit}</span></div></div></div>`;
+        return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(x.rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div><div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:110px" type="number" inputmode="decimal" min="0" step="0.01" value="${v.v || ''}" data-live="tdLive" data-id="${x.id}" data-f="v" aria-label="${esc(x.what)} in ${x.unit}"><span class="unit">${x.unit}</span></div></div></div>`;
       }).join('');
       return {
         style: U.accStyle('blue'),
@@ -3743,7 +3792,16 @@ table.t tr.cur td{color:var(--yellow)}
       };
     },
   };
-  U.A.tdIn = el => { const L = E.day(U.ov.arg.n), id = el.dataset.id; L.test[id] = L.test[id] || {}; const v = parseFloat(el.value); if (isNaN(v)) delete L.test[id][el.dataset.f]; else L.test[id][el.dataset.f] = v; E.save(); U.renderOv(true); };
+  U.L.tdLive = el => {
+    const L = E.day(U.ov.arg.n), id = el.dataset.id, f = el.dataset.f;
+    L.test = L.test || {}; L.test[id] = L.test[id] || {};
+    const v = parseFloat(el.value);
+    if (isNaN(v) || v < 0) delete L.test[id][f]; else L.test[id][f] = v;
+    E.save();
+    const out = U.$(`#td-e1-${id}`);
+    if (out) out.innerHTML = tdSummary(id, L.test[id], el.dataset.u || S().unit);
+  };
+  U.A.tdIn = U.L.tdLive;
   U.A.tdDone = el => { const L = E.day(+el.dataset.n); if (!L.gym.done) { L.gym.done = true; E.save(); U.sfx.done(); U.confetti(); } U.closeOv(); };
 })(window);
 

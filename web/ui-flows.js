@@ -202,8 +202,8 @@
     if (!isNext && !editing) return `<div class="set" style="opacity:.55;padding:10px 12px"><div class="set-sum"><span class="b sm">Set ${i + 1}</span>${who}<span class="grow xs mu">${range(e)} reps</span></div></div>`;
     const d = draft(e, i, n), key = `${n}:${e.id}:${i}`;
     return `<div class="set next"><div class="set-h"><span class="lab">Set ${i + 1} of ${e.sets}</span>${who}<span class="grow"></span><span class="xs mu">target ${range(e)} reps</span></div>
-      <div class="set-grid"><div><div class="lb">Weight <button class="tag" style="padding:1px 7px" data-a="dUnit" data-k="${key}">${d.u}</button>${e.ex.perHand ? ' each hand' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" step="0.5" value="${fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
-      <div><div class="lb">Reps</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v" style="flex:1">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
+      <div class="set-grid"><div><div class="lb">Weight <button class="tag" style="padding:1px 7px" data-a="dUnit" data-k="${key}">${d.u}</button>${e.ex.perHand ? ' each hand' : ''}</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="-1" aria-label="Less weight">−</button><input class="v" style="width:100%;background:none;border:0;color:inherit;font:400 24px var(--fd);text-align:center;outline:none;min-width:0" type="number" inputmode="decimal" min="0" step="0.5" value="${d.blank ? '' : fw(d.w)}" data-live="dW" data-k="${key}" aria-label="Weight"><button data-a="dAdj" data-k="${key}" data-f="w" data-d="1" aria-label="More weight">+</button></div></div>
+      <div><div class="lb">Reps</div><div class="step"><button data-a="dAdj" data-k="${key}" data-f="r" data-d="-1" aria-label="Fewer reps">−</button><div class="v">${d.r}</div><button data-a="dAdj" data-k="${key}" data-f="r" data-d="1" aria-label="More reps">+</button></div></div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Reps left in the tank (aim for ${e.rir})</div><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb ${d.rir === x ? 'on' : ''}" data-a="dSet" data-k="${key}" data-f="rir" data-v="${x}">${x === 4 ? '4+' : x}</button>`).join('')}</div></div>
       <div class="rir-row"><div class="lb xs mu" style="margin-bottom:5px">Ankle pain</div><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb ${d.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" style="min-width:36px" data-a="dSet" data-k="${key}" data-f="ank" data-v="${x}">${x === 5 ? '5+' : x}</button>`).join('')}</div></div>
       ${editing ? `<button class="btn pri wide logbtn" data-a="logSet" data-id="${e.id}" data-i="${i}">${U.I.check}Save set ${i + 1}</button><div class="row-flex" style="margin-top:8px"><button class="btn sm grow" data-a="cancelEdit">Cancel</button><button class="btn sm danger grow" data-a="delSet" data-id="${e.id}" data-i="${i}">Delete set</button></div>`
@@ -213,10 +213,15 @@
   U.A.dAdj = el => {
     const d = U.ov.st.d[el.dataset.k], f = el.dataset.f, dd = +el.dataset.d;
     if (f === 'r') d.r = Math.max(0, d.r + dd);
-    else { const id = el.dataset.k.split(':')[1], ex = D.EX[id]; const st = E.stepFor(ex.step, d.u); d.w = Math.max(0, Math.round((d.w + dd * (ex.step === 'leg' ? st / 2 : st)) * 100) / 100); }
+    else { const id = el.dataset.k.split(':')[1], ex = D.EX[id]; const st = E.stepFor(ex.step, d.u); d.w = Math.max(0, Math.round(((d.blank ? 0 : d.w) + dd * (ex.step === 'leg' ? st / 2 : st)) * 100) / 100); d.blank = false; }
     U.buzz(8); U.renderOv(true);
   };
-  U.L.dW = el => { const d = U.ov.st.d[el.dataset.k]; const v = parseFloat(el.value); if (!isNaN(v)) d.w = v; };
+  U.L.dW = el => {
+    const d = U.ov.st.d[el.dataset.k];
+    if (el.value.trim() === '') { d.blank = true; return; }
+    const v = parseFloat(el.value);
+    if (!isNaN(v)) { d.w = Math.max(0, v); d.blank = false; if (v < 0) el.value = '0'; }
+  };
   U.A.dSet = el => { const d = U.ov.st.d[el.dataset.k]; d[el.dataset.f] = +el.dataset.v; if (el.dataset.f === 'ank') U.ov.st.ank = +el.dataset.v; U.renderOv(true); };
   U.A.dUnit = el => { const d = U.ov.st.d[el.dataset.k]; d.u = d.u === 'kg' ? 'lb' : 'kg'; U.renderOv(true); };
   U.A.logSet = el => {
@@ -224,7 +229,13 @@
     const [e, it] = findEx(id, n); if (!e) return;
     const wasEdit = !!(U.ov.st.edit && U.ov.st.edit.id === id && U.ov.st.edit.i === i);
     const d = draft(e, i, n);
-    const inp = U.$(`input[data-k="${n}:${id}:${i}"]`); if (inp) { const v = parseFloat(inp.value); if (!isNaN(v)) d.w = v; }
+    const inp = U.$(`input[data-k="${n}:${id}:${i}"]`);
+    if (inp) {
+      if (inp.value.trim() === '') { U.toast('Enter a weight (0 for body weight)'); inp.focus(); return; }
+      const v = parseFloat(inp.value);
+      if (isNaN(v)) { U.toast('Enter a valid weight'); inp.focus(); return; }
+      d.w = Math.max(0, v); d.blank = false;
+    }
     let rec = recOf(id, n);
     if (!rec) rec = { d: n, u: d.u, lo: e.lo, hi: e.hi, target: e.sets, rir: e.rir, sets: [] };
     if (rec.sets.length && rec.u !== d.u) rec.sets = rec.sets.map(s => Object.assign({}, s, { w: Math.round(E.fromKg(E.toKg(s.w, rec.u), d.u) * 100) / 100 }));
@@ -357,7 +368,7 @@
         const tx = tpl(s.txt, v);
         const timer = s.timer ? `<button class="btn xs" style="margin-top:8px" data-a="timer" data-l="${esc(s.timer.label)}" data-s="${s.timer.secs}">${U.I.timer}${esc(s.timer.label)} ${mmss(s.timer.secs)}</button>` : '';
         const extra = s.parts ? U.partsCalc('cook', v.days) : s.divide ? divCalc(s.divide, v.days) : '';
-        return `<div class="cstep ${i === cur ? 'now' : i < cur ? 'past' : ''}" ${i === cur ? 'id="cnow"' : ''}><div class="at">${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')}</div><div class="tx"><span class="bar" style="--c:${U.MC[s.col]}"></span>${esc(tx)}${timer ? `<div>${timer}</div>` : ''}${extra}</div></div>`;
+        return `<div class="cstep ${i === cur ? 'now' : i < cur ? 'past' : ''}" data-at="${s.at}" ${i === cur ? 'id="cnow"' : ''}><div class="at">${Math.floor(s.at / 60)}:${String(s.at % 60).padStart(2, '0')}</div><div class="tx"><span class="bar" style="--c:${U.MC[s.col]}"></span>${esc(tx)}${timer ? `<div>${timer}</div>` : ''}${extra}</div></div>`;
       }).join('');
       const timers = E.timers().filter(t => t.kind !== 'rest' && (!t.fired || (t.firedAt || t.end) > Date.now() - 20000));
       return {
@@ -377,7 +388,25 @@
         foot: `<button class="btn pri grow" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="cookDone" data-n="${n}">${L.cook.done ? 'Close' : n ? `Finish cook day, load ${D.XP.cook} kg` : 'Finish starter batch'}</button>`,
       };
     },
-    tick(o) { const L = E.day(o.arg.n); if (L.cook && L.cook.start) { const m = Math.floor((Date.now() - L.cook.start) / 60000); if (m !== o.st.min) U.renderOv(true); } },
+    tick(o, now) {
+      const L = E.day(o.arg.n);
+      if (!L.cook || !L.cook.start) return;
+      const el = ((now || Date.now()) - L.cook.start) / 60000;
+      const m = Math.floor(el);
+      if (m === o.st.min) return;
+      o.st.min = m;
+      // Update progress line and active cook step in place so typing in calculators never loses focus.
+      const pct = Math.min(100, el / 75 * 100).toFixed(2) + '%';
+      U.$$('#overlay-root .g-now').forEach(g => { g.style.left = pct; });
+      const rows = U.$$('#overlay-root .cstep[data-at]');
+      let cur = -1;
+      rows.forEach((r, i) => { if (+r.dataset.at <= el) cur = i; });
+      rows.forEach((r, i) => {
+        r.classList.toggle('now', i === cur);
+        r.classList.toggle('past', i < cur);
+        if (i === cur) r.id = 'cnow'; else if (r.id === 'cnow') r.removeAttribute('id');
+      });
+    },
   };
   function divCalc(what, days) {
     const k = 'div-' + what, v = U.draft[k];
@@ -438,6 +467,12 @@
   U.A.mobDone = () => { const n = U.ov.arg.n; if (n >= 1 && n <= 84 && !E.done(n, 'mob')) E.toggle(n, 'mob', true); U.sfx.done(); U.closeOv(); };
 
   /* ================= TEST DAY ================= */
+  const tdSummary = (id, v, u) => {
+    const first = E.history(id)[0];
+    const e1 = v && v.w > 0 && v.r > 0 ? E.e1rm(E.toKg(v.w, u), v.r) : null;
+    const e0 = first ? E.sessionE1(first) : null;
+    return `${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}`;
+  };
   U.OV.test = {
     render(o) {
       const n = o.arg.n, L = E.day(n); L.test = L.test || {}; L.gym = L.gym || {};
@@ -446,12 +481,11 @@
         if (D.EX[x.id]) {
           const h = E.history(x.id), first = h[0];
           const u = v.u || (first && first.u) || S().unit;
-          const e1 = v.w && v.r ? E.e1rm(E.toKg(v.w, u), v.r) : null, e0 = first ? E.sessionE1(first) : null;
           return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(D.EX[x.id].rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div>
-            <div class="row-flex" style="margin-top:8px;gap:8px"><input class="inp sm" type="number" inputmode="decimal" placeholder="${u}" value="${v.w || ''}" data-in="tdIn" data-id="${x.id}" data-f="w"><span class="unit">${u} ×</span><input class="inp sm" style="width:64px" type="number" inputmode="numeric" placeholder="reps" value="${v.r || ''}" data-in="tdIn" data-id="${x.id}" data-f="r"></div>
-            <div class="xs mu" style="margin-top:6px">${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}</div></div></div>`;
+            <div class="row-flex" style="margin-top:8px;gap:8px"><input class="inp sm" type="number" inputmode="decimal" min="0" placeholder="${u}" value="${v.w || ''}" data-live="tdLive" data-id="${x.id}" data-f="w" data-u="${u}" aria-label="${esc(x.what)} weight in ${u}"><span class="unit">${u} ×</span><input class="inp sm" style="width:64px" type="number" inputmode="numeric" min="0" placeholder="reps" value="${v.r || ''}" data-live="tdLive" data-id="${x.id}" data-f="r" data-u="${u}" aria-label="${esc(x.what)} reps"></div>
+            <div class="xs mu" style="margin-top:6px" id="td-e1-${x.id}">${tdSummary(x.id, v, u)}</div></div></div>`;
         }
-        return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(x.rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div><div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:110px" type="number" inputmode="decimal" step="0.01" value="${v.v || ''}" data-in="tdIn" data-id="${x.id}" data-f="v"><span class="unit">${x.unit}</span></div></div></div>`;
+        return `<div class="li" style="align-items:flex-start"><div class="fig">${U.rig(x.rig, 'power', '', 30)}</div><div class="grow"><div class="t">${esc(x.what)}</div><div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:110px" type="number" inputmode="decimal" min="0" step="0.01" value="${v.v || ''}" data-live="tdLive" data-id="${x.id}" data-f="v" aria-label="${esc(x.what)} in ${x.unit}"><span class="unit">${x.unit}</span></div></div></div>`;
       }).join('');
       return {
         style: U.accStyle('blue'),
@@ -461,6 +495,15 @@
       };
     },
   };
-  U.A.tdIn = el => { const L = E.day(U.ov.arg.n), id = el.dataset.id; L.test[id] = L.test[id] || {}; const v = parseFloat(el.value); if (isNaN(v)) delete L.test[id][el.dataset.f]; else L.test[id][el.dataset.f] = v; E.save(); U.renderOv(true); };
+  U.L.tdLive = el => {
+    const L = E.day(U.ov.arg.n), id = el.dataset.id, f = el.dataset.f;
+    L.test = L.test || {}; L.test[id] = L.test[id] || {};
+    const v = parseFloat(el.value);
+    if (isNaN(v) || v < 0) delete L.test[id][f]; else L.test[id][f] = v;
+    E.save();
+    const out = U.$(`#td-e1-${id}`);
+    if (out) out.innerHTML = tdSummary(id, L.test[id], el.dataset.u || S().unit);
+  };
+  U.A.tdIn = U.L.tdLive;
   U.A.tdDone = el => { const L = E.day(+el.dataset.n); if (!L.gym.done) { L.gym.done = true; E.save(); U.sfx.done(); U.confetti(); } U.closeOv(); };
 })(window);
