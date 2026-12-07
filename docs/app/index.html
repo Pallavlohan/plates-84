@@ -1772,30 +1772,48 @@ table.t tr.cur td{color:var(--yellow)}
 
   /* ---------- state ---------- */
   const DEF = () => ({ v: 1, start: D.START, unit: 'kg', sound: true, haptics: true, awake: true, riceLvl: 0, swaps: {}, log: {}, hist: {}, swim: {},
-    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {}, lastBackup: null });
+    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {}, lastBackup: null, savedAt: 0 });
   let S = DEF();
   E.S = () => S;
   const bridge = () => (G.Android && typeof G.Android === 'object') ? G.Android : null;
+  const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  // One shape for every state, whether it came from web storage, the native file or a restored backup.
+  const normalize = raw => {
+    const s = Object.assign(DEF(), isObj(raw) ? raw : {}), base = DEF();
+    Object.keys(base).forEach(k => {
+      if ((isObj(base[k]) && !isObj(s[k])) || (Array.isArray(base[k]) && !Array.isArray(s[k]))) s[k] = base[k];
+    });
+    ['tests', 'jog'].forEach(k => { if (!isObj(s.ankle[k])) s.ankle[k] = {}; });
+    if (!ISO.test(s.start)) s.start = D.START;
+    if (s.unit !== 'kg' && s.unit !== 'lb') s.unit = 'kg';
+    if (s.lastBackup !== null && !ISO.test(s.lastBackup)) s.lastBackup = null;
+    return s;
+  };
+  const parseState = raw => { try { const o = JSON.parse(raw); return isObj(o) ? o : null; } catch (e) { return null; } };
   E.load = () => {
-    let raw = null;
-    try { raw = localStorage.getItem(KEY); } catch (e) { /* storage off */ }
-    const b = bridge();
-    if (!raw && b && b.loadState) { try { raw = b.loadState() || null; } catch (e) { /* none */ } }
-    try { S = Object.assign(DEF(), raw ? JSON.parse(raw) : {}); } catch (e) { S = DEF(); }
-    if (!S.ankle.tests) S.ankle.tests = {};
-    if (!S.ankle.jog) S.ankle.jog = {};
+    let raw = null, a = null, b = null;
+    try { raw = localStorage.getItem(KEY); a = raw ? parseState(raw) : null; } catch (e) { /* storage off */ }
+    // Keep a copy of anything unreadable instead of silently writing over it.
+    if (raw && !a) { try { localStorage.setItem(KEY + '.corrupt', raw); } catch (e) { /* full */ } }
+    const br = bridge();
+    if (br && br.loadState) { try { const f = br.loadState(); b = f ? parseState(f) : null; } catch (e) { /* none */ } }
+    // Every save writes both copies. After an abrupt kill web storage can be seconds behind the file, so take the newer one.
+    // Ties and older saves without a timestamp keep the web-storage copy, as before.
+    S = normalize(a && b ? ((b.savedAt || 0) > (a.savedAt || 0) ? b : a) : (a || b));
     return S;
   };
   let saveT = 0;
   E.saveNow = () => {
     clearTimeout(saveT); saveT = 0;
+    S.savedAt = Date.now();
     const s = JSON.stringify(S);
     try { localStorage.setItem(KEY, s); } catch (e) { /* full */ }
     const b = bridge();
     if (b && b.saveState) { try { b.saveState(s); } catch (e) { /* ignore */ } }
   };
   E.save = () => { if (!saveT) saveT = setTimeout(E.saveNow, 250); };
-  E.replace = obj => { S = Object.assign(DEF(), obj); E.saveNow(); };
+  E.replace = obj => { S = normalize(obj); E.saveNow(); };
   E.reset = () => { S = DEF(); E.saveNow(); };
   E.day = n => (S.log[n] = S.log[n] || {});
 
@@ -1805,7 +1823,7 @@ table.t tr.cur td{color:var(--yellow)}
   E.dateOf = n => { const d = parse(S.start); d.setDate(d.getDate() + n - 1); return d; };
   E.iso = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
   /* ---------- backups ---------- */
-  E.backupAge = now => S.lastBackup ? Math.round((parse(E.iso(now)) - parse(S.lastBackup)) / 864e5) : null;
+  E.backupAge = now => { if (!S.lastBackup) return null; const a = Math.round((parse(E.iso(now)) - parse(S.lastBackup)) / 864e5); return isFinite(a) ? Math.max(0, a) : null; };
   E.noteBackup = now => { S.lastBackup = E.iso(now); E.save(); };
   // Data only lives on the phone, so nudge for a backup from day 7, then every 14 days.
   E.backupDue = (n, now) => { if (n < 7) return false; const a = E.backupAge(now); return a === null || a >= 14; };

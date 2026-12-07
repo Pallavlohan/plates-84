@@ -75,4 +75,35 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(E.backupAge(at(2026, 12, 25)) === null, 'old backups without the field load as never backed up');
   E.reset();
 }
+// persistence: newest copy wins, unreadable storage falls back to the file, restores are re-shaped
+{
+  const KEY = 'plates84.v1'; let file = '';
+  global.Android = { loadState: () => file, saveState: s => { file = s; } };
+  E.reset(); E.S().log[5] = { w: 88 }; E.saveNow();
+  ok(JSON.parse(store[KEY]).savedAt > 0 && JSON.parse(file).savedAt === JSON.parse(store[KEY]).savedAt, 'both copies carry the same savedAt');
+  const f = JSON.parse(file); f.savedAt += 1000; f.log[6] = { w: 87.5 }; file = JSON.stringify(f);
+  E.load();
+  ok(E.S().log[6] && E.S().log[6].w === 87.5, 'a newer native file beats stale web storage');
+  const w = JSON.parse(store[KEY]); w.savedAt = f.savedAt; w.log[7] = { w: 90 }; store[KEY] = JSON.stringify(w);
+  E.load();
+  ok(E.S().log[7] && !E.S().log[6], 'equal timestamps keep the web-storage copy');
+  const old = JSON.parse(store[KEY]); delete old.savedAt; store[KEY] = JSON.stringify(old); file = '';
+  E.load();
+  ok(E.S().log[7] && E.S().log[7].w === 90, 'a save without savedAt still loads');
+  store[KEY] = '{oops'; file = JSON.stringify(f);
+  E.load();
+  ok(E.S().log[6] && E.S().log[6].w === 87.5, 'unreadable web storage falls back to the native file');
+  ok(store[KEY + '.corrupt'] === '{oops', 'unreadable storage is kept aside, not lost');
+  store[KEY] = '[1,2]'; file = '';
+  E.load();
+  ok(Object.keys(E.S().log).length === 0 && E.S().unit === 'kg', 'a non-object save gives clean defaults');
+  delete global.Android; delete store[KEY + '.corrupt']; delete store[KEY];
+  E.replace({ log: {}, ankle: {} });
+  ok(!E.jumpsPassedBefore(10) && E.S().ankle.tests && E.S().ankle.jog, 'restore: ankle without tests is repaired');
+  E.replace({ log: {}, ankle: null, swaps: 'x', unit: 'stone', start: 'soon', lastBackup: 'never' });
+  ok(!E.jumpsPassedBefore(10) && E.kind(5) && E.S().unit === 'kg' && E.S().start === D.START && E.S().lastBackup === null, 'restore: wrong types and bad values are replaced');
+  E.noteBackup(new Date(2026, 11, 20, 9)); E.S().lastBackup = '2026-12-25';
+  ok(E.backupAge(new Date(2026, 11, 20, 9)) === 0, 'a backup dated in the future (clock moved) counts as today');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');
