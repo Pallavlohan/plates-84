@@ -2,7 +2,7 @@
 <p align="center"><b>84 days of lifting, swimming and cooking. One plate a day.</b><br>An offline Android app. No account, no ads, no internet permission.</p>
 
 <p align="center">
-  <a href="https://pallavlohan.github.io/plates-84/download/Plates-84-v1.2.apk"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-F0503C?style=for-the-badge"></a>
+  <a href="https://pallavlohan.github.io/plates-84/download/Plates-84-v1.3.apk"><img alt="Download APK" src="https://img.shields.io/badge/Download-APK-F0503C?style=for-the-badge"></a>
   <a href="https://Pallavlohan.github.io/plates-84/"><img alt="Live site" src="https://img.shields.io/badge/Website-live-5B95F9?style=for-the-badge"></a>
   <a href="https://Pallavlohan.github.io/plates-84/app/"><img alt="Try in browser" src="https://img.shields.io/badge/Try%20it-in%20browser-33C47A?style=for-the-badge"></a>
 </p>
@@ -22,6 +22,8 @@ Plates 84 turns an 84-day plan into an app that tells you what to do today. The 
 
 - **Animated exercises.** 33 original SVG figures cover all 16 gym lifts, the warm-ups, the jumps, the swim and the stretches. The working muscle is highlighted.
 - **Automatic weights.** Double progression picks the next weight once every set reaches the top of the rep range. It logs weight, reps, reps in reserve and ankle pain, finds personal records, and runs the rest timer.
+- **Fast set logging.** Every set sits in one table with last time's numbers beside it. Tick a set to log it and start the rest timer, which shrinks to a bar so you can keep typing.
+- **History and records.** A workout log with time, sets, volume and PRs, and per-exercise charts of estimated max, heaviest weight, best set, volume or reps, in kg or lb.
 - **Safety gates.** Jumps unlock after an ankle test. Sprints unlock after two easy jogs rated 1 out of 10 or less. Ankle and shoulder holds swap exercises for you.
 - **Pool paces.** Enter your 200 m and 400 m times and it works out an easy pace and a test pace, then writes the sets.
 - **Kitchen.** One menu of four meals, recipes, a cook mode with a minute-by-minute plan and timers, a container map, calculators and a shopping list. Batches resize for 4, 3 or 2 days.
@@ -30,16 +32,16 @@ Plates 84 turns an 84-day plan into an app that tells you what to do today. The 
 
 ## Install
 
-1. Download `Plates-84-v1.2.apk` from the [download page](https://pallavlohan.github.io/plates-84/#get) on your phone.
+1. Download `Plates-84-v1.3.apk` from the [download page](https://pallavlohan.github.io/plates-84/#get) on your phone.
 2. Open it. Allow installs from your browser or Files app when Android asks.
 3. Tap Install.
 
-Or, with a phone plugged in: `adb install Plates-84-v1.2.apk`
+Or, with a phone plugged in: `adb install Plates-84-v1.3.apk`
 
-Package `com.pallav.plates`, Android 7.0 (API 24) or newer. SHA-256 of the v1.2 APK:
+Package `com.pallav.plates`, Android 7.0 (API 24) or newer. SHA-256 of the v1.3 APK:
 
 ```
-32f565f2dc08f6823f04d9d8c171c0609ebe5d96676aefc70b0788206fd22627
+3db4643deecc4caf9c10cb0a7ac7cb90a63d0696986f5811c22fb532ceada523
 ```
 
 ## Privacy
