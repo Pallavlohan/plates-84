@@ -376,3 +376,38 @@ table.t tr.cur td{color:var(--yellow)}
 @media (min-width:700px){#nav{max-width:560px;margin:0 auto;width:100%;border-radius:18px 18px 0 0;border:1px solid var(--line)}}
 
 .ov-open #tpill{top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}
+/* set table (all sets on one screen) */
+.st{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--s1)}
+.st-row{display:grid;grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) 48px;align-items:center;gap:6px;padding:6px 8px;min-height:56px}
+.st-row+.st-row{border-top:1px solid var(--line)}
+.st-h{min-height:40px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);background:var(--s2)}
+.st-h span:last-child{text-align:center}
+.st-u{justify-self:stretch;min-height:36px;border-radius:9px;background:var(--s3,var(--s2));border:1px solid var(--line2);color:var(--tx);font:700 11.5px var(--fb);text-transform:uppercase}
+.st-n{font:400 20px var(--fd);text-align:center;color:var(--tx2)}
+.st-pv{min-height:44px;background:none;border:0;color:var(--mu);font:500 13.5px var(--fb);text-align:left;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-pv:not([disabled]){color:var(--tx2);text-decoration:underline dotted;text-underline-offset:3px}
+.st-in{width:100%;min-width:0;height:44px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);color:var(--tx);font:400 20px var(--fd);text-align:center;outline:none;-moz-appearance:textfield}
+.st-in::-webkit-outer-spin-button,.st-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.st-in:focus{border-color:var(--acc)}
+.st-ck{width:44px;height:44px;border-radius:11px;background:var(--s2);border:1px solid var(--line2);color:var(--mu);display:grid;place-items:center;justify-self:center}
+.st-ck svg{width:22px;height:22px}
+.st-ck[disabled]{opacity:.35}
+.st-ck.on{background:var(--ok);border-color:var(--ok);color:#06130B}
+.st-row.on{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.st-row.on .st-in{background:transparent;border-color:transparent}
+.st-row.nx{box-shadow:inset 3px 0 0 var(--acc)}
+.st-eff{display:grid;gap:6px;margin-top:10px}
+.chipb.sm{min-width:40px;height:40px}
+.st-ck svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* compact rest bar: keeps the set table usable while resting */
+.rest-bar{display:none;height:4px;border-radius:2px;background:var(--s3);overflow:hidden;margin-bottom:10px}
+.rest-bar i{display:block;height:100%;background:var(--acc);transition:width .9s linear}
+.rest.over .rest-bar i{background:var(--ok)}
+.rest.mini{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.rest.mini .rest-bar{display:block}
+.rest.mini .rest-ring{width:auto;height:auto;margin:6px 0 0}
+.rest.mini .rest-ring svg{display:none}
+.rest.mini .rest-ring .t{position:static;display:block;font-size:40px;line-height:1}
+.rest.mini .nx{text-align:left;margin-top:4px;font-size:13px}
+.rest.mini .ctl{margin-top:10px}
+.rest.mini .ctl .btn{min-height:44px}

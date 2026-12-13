@@ -116,11 +116,11 @@
   D.BIG_RULE = { A: 'Big lifts are exercises 1–3.', B: 'Big lifts are exercises 1–4.' };
 
   D.WARMUP = [
-    { id: 'walk', name: '3 min brisk incline walk or bike', rig: 'walk', secs: 180 },
-    { id: 'anklerock', name: '10 knee-to-wall ankle rocks each side', rig: 'anklerock', reps: '10 each side' },
-    { id: 'balance', name: '30 s one-leg balance each side', rig: 'balance', secs: 60 },
-    { id: 'pullapart', name: '15 cable or band pull-aparts', rig: 'pullapart', reps: '15' },
-    { id: 'ramp', name: 'Ramp up on no. 1: half weight × 6, then ¾ × 3', ramp: true },
+    { id: 'walk', name: '3 min brisk incline walk or bike', rig: 'walk', secs: 180, how: 'Easy pace on a bike or a treadmill at an incline. You should be able to talk. It just warms you up.' },
+    { id: 'anklerock', name: '10 knee-to-wall ankle rocks each side', rig: 'anklerock', reps: '10 each side', how: 'Face a wall, front foot about a hand-width away. Keep the heel down and push your knee forward to touch the wall, then back. Loosens the ankle for squats and the leg press.' },
+    { id: 'balance', name: '30 s one-leg balance each side', rig: 'balance', secs: 60, how: 'Stand on one foot, no hands, for 30 s, then switch. Wakes up the small ankle muscles that protect it.' },
+    { id: 'pullapart', name: '15 cable or band pull-aparts', rig: 'pullapart', reps: '15', how: 'Hold a band (or two cable handles) at chest height with straight arms. Pull your hands apart until the band touches your chest, squeezing your shoulder blades. Warms the upper back and shoulders.' },
+    { id: 'ramp', name: 'Ramp up on no. 1: half weight × 6, then ¾ × 3', ramp: true, how: 'Two lighter sets on your first lift so the real sets feel smooth. They are not logged.' },
   ];
 
   D.POWER_MOVES = {

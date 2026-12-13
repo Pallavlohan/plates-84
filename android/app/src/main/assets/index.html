@@ -414,6 +414,41 @@ table.t tr.cur td{color:var(--yellow)}
 @media (min-width:700px){#nav{max-width:560px;margin:0 auto;width:100%;border-radius:18px 18px 0 0;border:1px solid var(--line)}}
 
 .ov-open #tpill{top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}
+/* set table (all sets on one screen) */
+.st{margin-top:12px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--s1)}
+.st-row{display:grid;grid-template-columns:34px minmax(0,1.2fr) minmax(0,1fr) minmax(0,.8fr) 48px;align-items:center;gap:6px;padding:6px 8px;min-height:56px}
+.st-row+.st-row{border-top:1px solid var(--line)}
+.st-h{min-height:40px;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mu);background:var(--s2)}
+.st-h span:last-child{text-align:center}
+.st-u{justify-self:stretch;min-height:36px;border-radius:9px;background:var(--s3,var(--s2));border:1px solid var(--line2);color:var(--tx);font:700 11.5px var(--fb);text-transform:uppercase}
+.st-n{font:400 20px var(--fd);text-align:center;color:var(--tx2)}
+.st-pv{min-height:44px;background:none;border:0;color:var(--mu);font:500 13.5px var(--fb);text-align:left;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-pv:not([disabled]){color:var(--tx2);text-decoration:underline dotted;text-underline-offset:3px}
+.st-in{width:100%;min-width:0;height:44px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);color:var(--tx);font:400 20px var(--fd);text-align:center;outline:none;-moz-appearance:textfield}
+.st-in::-webkit-outer-spin-button,.st-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.st-in:focus{border-color:var(--acc)}
+.st-ck{width:44px;height:44px;border-radius:11px;background:var(--s2);border:1px solid var(--line2);color:var(--mu);display:grid;place-items:center;justify-self:center}
+.st-ck svg{width:22px;height:22px}
+.st-ck[disabled]{opacity:.35}
+.st-ck.on{background:var(--ok);border-color:var(--ok);color:#06130B}
+.st-row.on{background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.st-row.on .st-in{background:transparent;border-color:transparent}
+.st-row.nx{box-shadow:inset 3px 0 0 var(--acc)}
+.st-eff{display:grid;gap:6px;margin-top:10px}
+.chipb.sm{min-width:40px;height:40px}
+.st-ck svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+/* compact rest bar: keeps the set table usable while resting */
+.rest-bar{display:none;height:4px;border-radius:2px;background:var(--s3);overflow:hidden;margin-bottom:10px}
+.rest-bar i{display:block;height:100%;background:var(--acc);transition:width .9s linear}
+.rest.over .rest-bar i{background:var(--ok)}
+.rest.mini{padding:10px 14px calc(12px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}
+.rest.mini .rest-bar{display:block}
+.rest.mini .rest-ring{width:auto;height:auto;margin:6px 0 0}
+.rest.mini .rest-ring svg{display:none}
+.rest.mini .rest-ring .t{position:static;display:block;font-size:40px;line-height:1}
+.rest.mini .nx{text-align:left;margin-top:4px;font-size:13px}
+.rest.mini .ctl{margin-top:10px}
+.rest.mini .ctl .btn{min-height:44px}
 
 </style>
 </head>
@@ -543,11 +578,11 @@ table.t tr.cur td{color:var(--yellow)}
   D.BIG_RULE = { A: 'Big lifts are exercises 1–3.', B: 'Big lifts are exercises 1–4.' };
 
   D.WARMUP = [
-    { id: 'walk', name: '3 min brisk incline walk or bike', rig: 'walk', secs: 180 },
-    { id: 'anklerock', name: '10 knee-to-wall ankle rocks each side', rig: 'anklerock', reps: '10 each side' },
-    { id: 'balance', name: '30 s one-leg balance each side', rig: 'balance', secs: 60 },
-    { id: 'pullapart', name: '15 cable or band pull-aparts', rig: 'pullapart', reps: '15' },
-    { id: 'ramp', name: 'Ramp up on no. 1: half weight × 6, then ¾ × 3', ramp: true },
+    { id: 'walk', name: '3 min brisk incline walk or bike', rig: 'walk', secs: 180, how: 'Easy pace on a bike or a treadmill at an incline. You should be able to talk. It just warms you up.' },
+    { id: 'anklerock', name: '10 knee-to-wall ankle rocks each side', rig: 'anklerock', reps: '10 each side', how: 'Face a wall, front foot about a hand-width away. Keep the heel down and push your knee forward to touch the wall, then back. Loosens the ankle for squats and the leg press.' },
+    { id: 'balance', name: '30 s one-leg balance each side', rig: 'balance', secs: 60, how: 'Stand on one foot, no hands, for 30 s, then switch. Wakes up the small ankle muscles that protect it.' },
+    { id: 'pullapart', name: '15 cable or band pull-aparts', rig: 'pullapart', reps: '15', how: 'Hold a band (or two cable handles) at chest height with straight arms. Pull your hands apart until the band touches your chest, squeezing your shoulder blades. Warms the upper back and shoulders.' },
+    { id: 'ramp', name: 'Ramp up on no. 1: half weight × 6, then ¾ × 3', ramp: true, how: 'Two lighter sets on your first lift so the real sets feel smooth. They are not logged.' },
   ];
 
   D.POWER_MOVES = {
@@ -2038,6 +2073,46 @@ table.t tr.cur td{color:var(--yellow)}
     return b;
   };
   E.sessionE1 = h => (!h || !h.sets || !h.sets.length ? 0 : Math.max.apply(null, h.sets.map(s => E.e1rm(E.toKg(s.w, h.u), s.r))));
+  /* per-session numbers for charts, records and the workout log. All weights in kg. Per-hand lifts count both hands for volume. */
+  E.sessionStats = (id, h) => {
+    const z = { top: 0, e1: 0, bestSet: 0, vol: 0, reps: 0, sets: 0 };
+    if (!h || !h.sets || !h.sets.length) return z;
+    const hands = D.EX[id] && D.EX[id].perHand ? 2 : 1;
+    h.sets.forEach(s => {
+      const kg = E.toKg(s.w, h.u), v = kg * s.r * hands;
+      z.top = Math.max(z.top, kg); z.e1 = Math.max(z.e1, E.e1rm(kg, s.r)); z.bestSet = Math.max(z.bestSet, v);
+      z.vol += v; z.reps += s.r; z.sets++;
+    });
+    return z;
+  };
+  E.METRICS = ['e1', 'top', 'bestSet', 'vol', 'reps'];
+  E.metricSeries = (id, m) => E.history(id).map(h => [h.d, E.sessionStats(id, h)[m]]);
+  E.records = id => {
+    const out = {};
+    E.history(id).forEach(h => {
+      const st = E.sessionStats(id, h);
+      ['e1', 'top', 'bestSet', 'vol', 'reps'].forEach(m => { if (st[m] > 0 && (!out[m] || st[m] > out[m].v + 1e-9)) out[m] = { v: st[m], d: h.d }; });
+    });
+    return out;
+  };
+  /* every gym day with at least one logged set, newest first */
+  E.workoutLog = () => {
+    const days = {};
+    Object.keys(S.hist).forEach(id => (S.hist[id] || []).forEach(h => {
+      if (!h.sets || !h.sets.length || !D.EX[id]) return;
+      const w = days[h.d] = days[h.d] || { n: h.d, k: E.kind(h.d), sets: 0, vol: 0, reps: 0, exs: [] };
+      const st = E.sessionStats(id, h);
+      w.sets += st.sets; w.vol += st.vol; w.reps += st.reps; w.exs.push({ id, h });
+    }));
+    const prs = E.prs();
+    return Object.values(days).map(w => {
+      const g = (S.log[w.n] || {}).gym || {};
+      w.mins = g.start ? Math.max(0, Math.round(((g.end || g.start) - g.start) / 60000)) : 0;
+      w.done = !!g.done;
+      w.prs = prs.filter(p => p.d === w.n).length;
+      return w;
+    }).sort((a, b) => b.n - a.n);
+  };
   E.prs = () => {
     const out = [];
     Object.keys(S.hist).forEach(id => {
@@ -3111,7 +3186,13 @@ table.t tr.cur td{color:var(--yellow)}
     let e = null; if (wo) wo.items.forEach(it => it.exs.forEach(x => { if (x.id === id) e = x; }));
     const h = E.history(id);
     const col = ['legpress', 'inclinedb', 'pulldown', 'legcurl', 'lpcalf', 'ohtri', 'facepull'].includes(id) ? 'a' : 'b';
-    const chart = h.length >= 2 ? U.lineChart(h.map(x => [x.d, E.sessionE1(x)]), { unit: 'kg', h: 120 }) : '';
+    const uu = S().unit, M = U.draft.exM || 'e1', MET = { e1: 'Est. max', top: 'Heaviest', bestSet: 'Best set', vol: 'Volume', reps: 'Reps' };
+    const cv = (m, v) => (m === 'reps' ? v : E.fromKg(v, uu));
+    const cu = m => (m === 'reps' ? 'reps' : uu);
+    const chart = h.length >= 2 ? U.lineChart(E.metricSeries(id, M).map(p => [p[0], cv(M, p[1])]), { h: 140, dots: true, dec: M === 'vol' || M === 'bestSet' || M === 'reps' ? 0 : 1 }) : '';
+    const recs = E.records(id), recRow = (m, l) => recs[m] ? `<div class="stat"><div class="num" style="font-size:22px">${M === 'reps' && m === 'reps' ? recs[m].v : U.fmtK(cv(m, recs[m].v))}<span class="mu" style="font-size:13px"> ${cu(m)}</span></div><div class="lb">${l}, Day ${recs[m].d}</div></div>` : '';
+    const metricBar = h.length >= 2 ? `<div class="chips" style="margin-bottom:8px">${Object.keys(MET).map(m => `<button class="chipb sm ${M === m ? 'on' : ''}" data-a="exMetric" data-v="${m}" aria-pressed="${M === m}">${MET[m]}</button>`).join('')}</div>` : '';
+    const recHTML = Object.keys(recs).length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Personal records</h2><div class="stats" style="margin-top:0">${recRow('e1', 'Est. max')}${recRow('top', 'Heaviest weight')}${recRow('bestSet', 'Best set volume')}${recRow('vol', 'Best session volume')}</div></div>` : '';
     return { title: esc(ex.name), body: `
       <div class="stage" style="margin:0" data-a="rigToggle">${U.rig(ex.rig, col)}<span class="tapnote">Tap to pause</span></div>
       <div class="mu sm" style="margin-top:10px">${esc(ex.muscles)}</div>
@@ -3121,8 +3202,27 @@ table.t tr.cur td{color:var(--yellow)}
       <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">If it’s taken</h2><p class="tx2">${esc(ex.alt)}</p></div>
       <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Starting weight</h2><p class="tx2">${esc(ex.startTxt)}</p>${ex.log ? `<p class="sm mu" style="margin-top:4px">${esc(ex.log)}</p>` : ''}</div>
       ${ytBtn(ex.name)}
-      <div class="sec"><h2 class="h3" style="margin-bottom:8px">Your history</h2>${chart}${h.length ? `<table class="t" style="margin-top:8px"><tbody>${h.slice().reverse().slice(0, 10).map(x => `<tr><td>Day ${x.d}</td><td>${x.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${x.u}</td><td class="r mu">${U.f1(E.sessionE1(x))} kg est. max</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing logged yet. Your sets show up here after the first session.</div>'}</div>` };
+      ${recHTML}<div class="sec"><h2 class="h3" style="margin-bottom:8px">Your history</h2>${metricBar}${chart}${h.length ? `<table class="t" style="margin-top:8px"><tbody>${h.slice().reverse().slice(0, 10).map(x => `<tr><td>Day ${x.d}</td><td>${x.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${x.u}</td><td class="r mu">${U.f1(E.fromKg(E.sessionE1(x), uu))} ${uu} est. max</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing logged yet. Your sets show up here after the first session.</div>'}</div>` };
   };
+  U.A.exMetric = el => { U.draft.exM = el.dataset.v; U.renderSheet(true); };
+
+  /* workout history */
+  const wUnit = () => S().unit;
+  const wVol = kg => `${U.fmtK(E.fromKg(kg, wUnit()))} ${wUnit()}`;
+  U.workoutRow = w => `<div class="li" data-a="sheet" data-v="workout" data-arg="${w.n}"><div class="pl ${E.session(w.n).col}" style="width:44px;height:44px;flex:none"><span class="num" style="font-size:18px">${w.k || ''}</span></div><div class="grow"><div class="t">${esc(E.session(w.n).name)}, Day ${w.n} <span class="mu sm">${E.fmtDate(w.n, true)}</span></div><div class="s">${w.mins ? `${w.mins} min · ` : ''}${w.sets} set${w.sets === 1 ? '' : 's'} · ${wVol(w.vol)}${w.prs ? ` · <b style="color:var(--ok)">${w.prs} PR${w.prs > 1 ? 's' : ''}</b>` : ''}</div></div>${U.I.chev}</div>`;
+  U.SH.workouts = () => { const log = E.workoutLog(); return { title: 'All workouts', body: log.length ? `<div class="list">${log.map(U.workoutRow).join('')}</div>` : '<div class="empty">No workouts logged yet.</div>' }; };
+  U.SH.workout = arg => {
+    const n = +arg, w = E.workoutLog().find(x => x.n === n);
+    if (!w) return { title: `Day ${n}`, body: '<div class="empty">Nothing logged on this day.</div>' };
+    const order = E.isGym(n) ? [].concat.apply([], E.workout(n).items.map(it => it.exs.map(e => e.id))) : [];
+    const exs = w.exs.slice().sort((a, b) => (order.indexOf(a.id) + 99) % 99 - (order.indexOf(b.id) + 99) % 99);
+    const prIds = E.prs().filter(p => p.d === n).map(p => p.id);
+    return { title: `${esc(E.session(n).name)}, Day ${n}`, body: `<p class="mu sm">${E.fmtDate(n, true)}${w.done ? '' : ' · not finished'}</p>
+      <div class="stats"><div class="stat"><div class="num">${w.mins || '–'}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${w.sets}</div><div class="lb">sets</div></div><div class="stat"><div class="num">${U.fmtK(E.fromKg(w.vol, wUnit()))}</div><div class="lb">${wUnit()} volume</div></div><div class="stat"><div class="num">${w.prs}</div><div class="lb">PRs</div></div></div>
+      ${exs.map(x => { const ex = D.EX[x.id]; return `<div class="sec" style="margin-top:14px"><div class="row-flex" data-a="sheet" data-v="ex" data-arg="${x.id}|${n}"><h2 class="h3 grow">${esc(ex.name)}</h2>${prIds.includes(x.id) ? '<span class="tag" style="background:var(--ok);color:#06130B">PR</span>' : ''}${U.I.chev}</div>
+        <table class="t" style="margin-top:6px"><tbody>${x.h.sets.map((st, i) => `<tr><td class="mu" style="width:44px">${i + 1}</td><td>${fw(st.w)} ${x.h.u}${ex.perHand ? ' each' : ''} × ${st.r}</td><td class="r mu">${st.rir !== undefined ? `${st.rir} left` : ''}${st.ank ? `, ankle ${st.ank}` : ''}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}` };
+  };
+
   U.lineChart = (pts, o) => {
     o = o || {}; const W = 320, H = o.h || 150, pl = 30, pr = 8, pt = 10, pb = 20;
     if (!pts.length) return '<div class="empty">No data yet.</div>';
@@ -3323,6 +3423,7 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="stat"><div class="num">${st}</div><div class="lb">day streak</div></div><div class="stat"><div class="num">${best}</div><div class="lb">best streak</div></div><div class="stat"><div class="num">${c.locked}</div><div class="lb">locked-in days</div></div>
         <div class="stat"><div class="num">${c.gyms}<span class="mu" style="font-size:15px">/36</span></div><div class="lb">gym sessions</div></div><div class="stat"><div class="num">${c.swims}<span class="mu" style="font-size:15px">/24</span></div><div class="lb">swims</div></div><div class="stat"><div class="num">${c.cooks}</div><div class="lb">cook days</div></div>
         <div class="stat"><div class="num">${c.meals}</div><div class="lb">meals logged</div></div><div class="stat"><div class="num">${prs.length}</div><div class="lb">PRs</div></div><div class="stat"><div class="num">${Object.keys(got).length}<span class="mu" style="font-size:15px">/${D.BADGES.length}</span></div><div class="lb">badges</div></div></div>
+      <div class="sec"><div class="row-flex"><h2 class="grow">Workouts</h2>${E.workoutLog().length > 4 ? '<button class="linkbtn" data-a="sheet" data-v="workouts">See all</button>' : ''}</div>${E.workoutLog().length ? `<div class="list">${E.workoutLog().slice(0, 4).map(U.workoutRow).join('')}</div>` : '<div class="empty">Your finished gym sessions show up here, with time, sets, volume and PRs.</div>'}</div>
       <div class="sec"><h2>Body weight</h2>${ws.length ? U.lineChart(ws, { dots: true, avg: avg.length > 1 ? avg : null, goal: D.FINISH.kg, goalLab: 'Finish 86.0', x0: 1, x1: Math.max(14, ws[ws.length - 1][0]) }) : '<div class="chart"><div class="empty">Weigh in each morning on the Today tab. The yellow line is your 7-day average.</div></div>'}</div>
       <div class="sec"><h2>Waist</h2>${waists.length ? U.lineChart(waists, { goal: w0 !== null ? w0 - 5 : undefined, goalLab: 'Finish line', col: 'var(--blue)', x0: 1, x1: Math.max(14, waists[waists.length - 1][0]) }) : '<div class="chart"><div class="empty">Measured at the navel on the first rest day of each week.</div></div>'}</div>
       <div class="sec"><h2>Check-ins</h2>${D.CHECKINS.map(n => { const r = S().checkins[n], t = E.todayN(); return `<div class="ci-row" data-a="sheet" data-v="checkin" data-arg="${n}"><div class="pl white"><span class="num">${n}</span></div><div class="grow"><div class="b">Day ${n}${n === 84 ? ', finish' : ''}</div><div class="xs mu">${r ? `${E.VERDICT[r.verdict][0]}${r.rate !== null && r.rate !== undefined ? `, ${U.f1(r.rate)} kg a week` : ''}${r.applied ? ', applied' : ''}` : n <= t ? 'Due' : E.fmtDate(n, true)}</div></div>${r ? '<span class="tag" style="color:var(--ok)">Done</span>' : ''}${U.I.chev}</div>`; }).join('')}</div>
@@ -3337,7 +3438,7 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.2. Everything stays on your phone.</p></div>
+      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.3. Everything stays on your phone.</p></div>
     </div>`;
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };
@@ -3576,6 +3677,7 @@ table.t tr.cur td{color:var(--yellow)}
       if (!el) return;
       el.textContent = left > 0 ? mmss(Math.ceil(left)) : 'Go';
       ring.setAttribute('stroke-dashoffset', (326.7 * (1 - Math.max(0, left) / r.dur)).toFixed(1));
+      const bar = U.$('#restBar'); if (bar) bar.style.width = (100 * Math.max(0, left) / r.dur).toFixed(1) + '%';
       if (left <= 0) { box.classList.add('over'); const go = U.$('#restGo'); if (go) go.textContent = 'Go'; }
       if (r.fired && now - (r.firedAt || r.end) >= 45000) { E.clearRestTimer(); U.renderOv(true); }
     },
@@ -3585,7 +3687,8 @@ table.t tr.cur td{color:var(--yellow)}
     const r = E.getRestTimer();
     if (!r) return '<div class="rest"></div>';
     const left = Math.max(0, (r.end - Date.now()) / 1000);
-    return `<div class="rest in ${left <= 0 ? 'over' : ''}" role="timer"><div class="row-flex"><b class="grow">Rest</b><span class="xs mu">${mmss(r.dur)} planned</span></div>
+    const mini = U.restMini !== false;
+    return `<div class="rest in ${left <= 0 ? 'over' : ''} ${mini ? 'mini' : ''}" role="timer"><div class="rest-bar"><i id="restBar" style="width:${(100 * Math.max(0, left) / r.dur).toFixed(1)}%"></i></div><div class="row-flex"><b class="grow">Rest</b><span class="xs mu">${mmss(r.dur)} planned</span><button class="btn xs ghost" data-a="restMini" aria-label="${mini ? 'Expand' : 'Shrink'} rest timer">${mini ? 'Expand' : 'Shrink'}</button></div>
       <div class="rest-ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="restRing" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="${(326.7 * (1 - left / r.dur)).toFixed(1)}"/></svg><div class="t" id="restT">${left > 0 ? mmss(Math.ceil(left)) : 'Go'}</div></div>
       <div class="nx">${esc(r.next || '')}</div>
       <div class="ctl"><button class="btn" data-a="restAdj" data-d="-15">−15 s</button><button class="btn" data-a="restAdj" data-d="15">+15 s</button><button class="btn pri" id="restGo" data-a="restSkip">${left > 0 ? 'Skip' : 'Go'}</button></div></div>`;
@@ -3593,6 +3696,7 @@ table.t tr.cur td{color:var(--yellow)}
   U.A.gStep = el => { const st = U.ov.st; st.i = Math.max(0, Math.min(st.steps.length - 1, st.i + +el.dataset.d)); E.clearRestTimer(); st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
   U.A.gGo = el => { const st = U.ov.st; st.i = +el.dataset.i; E.clearRestTimer(); st.edit = null; U.ov.resetScroll = true; U.renderOv(true); };
   U.A.restAdj = el => { if (!E.adjustRestTimer(+el.dataset.d)) return; U.renderOv(true); };
+  U.A.restMini = () => { U.restMini = U.restMini === false; U.renderOv(true); };
   U.A.restSkip = () => { E.clearRestTimer(); U.renderOv(true); };
   const startRest = (secs, next) => { E.setRestTimer(secs, next); };
 
@@ -3604,7 +3708,7 @@ table.t tr.cur td{color:var(--yellow)}
       const on = !!st.warm[i];
       const timer = x.secs ? `<button class="btn xs" style="margin-top:8px" data-a="timer" data-l="${esc(x.id === 'walk' ? 'Warm-up walk' : 'Balance')}" data-s="${x.id === 'balance' ? 30 : x.secs}">${U.I.timer}${x.id === 'balance' ? '0:30 a side' : mmss(x.secs)}</button>` : '';
       const ramp = x.ramp ? `<div class="sm tx2" style="margin-top:4px">${esc(e1.ex.short)}: <b>${fw(half)} ${e1.sug.u} × 6</b>, then <b>${fw(tq)} ${e1.sug.u} × 3</b>${e1.sug.first ? ' (from the suggested start)' : ''}</div>` : '';
-      return `<div class="li" style="align-items:flex-start"><div class="fig">${x.rig ? U.rig(x.rig, 'warm', '', 30) : `<div style="height:60px;display:grid;place-items:center"><span class="num mu" style="font-size:20px">½ ¾</span></div>`}</div><div class="grow"><div class="t">${esc(x.name)}</div>${ramp}${timer}</div><button class="chk ${on ? 'on' : ''}" data-a="warmChk" data-i="${i}" aria-label="Mark ${esc(x.name)} done" aria-pressed="${on}"></button></div>`;
+      return `<div class="li" style="align-items:flex-start"><div class="fig">${x.rig ? U.rig(x.rig, 'warm', '', 30) : `<div style="height:60px;display:grid;place-items:center"><span class="num mu" style="font-size:20px">½ ¾</span></div>`}</div><div class="grow"><div class="t">${esc(x.name)}</div>${x.how ? `<div class="sm tx2" style="margin-top:3px">${esc(x.how)}</div>` : ''}${ramp}${timer}</div><button class="chk ${on ? 'on' : ''}" data-a="warmChk" data-i="${i}" aria-label="Mark ${esc(x.name)} done" aria-pressed="${on}"></button></div>`;
     }).join('');
     const ankle = n === 1 ? `<div class="note" style="margin-top:12px"><b>Day 1 ankle check, 2 min.</b> Big toe 9 cm from a wall, knee to the wall with the heel down. Log left and right cm and pain 0–10. Pain 3/10+? Feet higher on the leg press, calf holds instead of deep raises.
       <div class="row-flex" style="margin-top:10px">${['kL', 'kR'].map((k, i) => `<div class="grow"><div class="xs mu" style="margin-bottom:4px">${i ? 'Right' : 'Left'}, cm</div><input class="inp sm" style="width:100%" type="number" inputmode="decimal" step="0.5" value="${(E.day(1).ankleCheck || {})[k] || ''}" data-live="ankChk" data-k="${k}" aria-label="Knee-to-wall ${i ? 'right' : 'left'} cm"></div>`).join('')}<div class="grow"><div class="xs mu" style="margin-bottom:4px">Pain 0–10</div><input class="inp sm" style="width:100%" type="number" inputmode="numeric" min="0" max="10" value="${(E.day(1).ankleCheck || {}).p !== undefined ? E.day(1).ankleCheck.p : ''}" data-live="ankChk" data-k="p" aria-label="Ankle pain 0 to 10"></div></div></div>` : '';
@@ -3652,16 +3756,16 @@ table.t tr.cur td{color:var(--yellow)}
         <button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide' : 'How to do it'}</button>
         ${cueOpen ? `<p class="tx2 sm">${esc(ex.cue)}</p><p class="sm mu" style="margin-top:6px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
         ${e.mode === 'hold' ? holdBlock(n, e) : ''}${e.mode === 'skip' ? '<div class="empty">Skipped for the shoulder hold.</div>' : ''}
+        ${e.mode === 'lift' ? setTable(n, it, e, nxt) : ''}
       </div>`;
     }).join('');
     const ord = order(it);
-    const setCards = ord.map(x => setCard(n, it, x.e, x.i, !st.edit && nxt && nxt.e === x.e && nxt.i === x.i)).join('');
     const allDone = !nxt;
     const anyFirst = it.exs.some(e => e.sug.first && e.mode === 'lift');
     return `<div class="stage" data-a="rigToggle">${U.rig(active.ex.rig, wo.k === 'A' ? 'a' : 'b')}<span class="tapnote">Tap to pause</span></div>
-      <div class="page" style="padding-top:8px"><div class="mu sm">Exercise ${it.n} of ${wo.items.length}${it.pair ? `, alternating pair: ${mmss(it.rest)} between sets` : ''}</div>
+      <div class="page" style="padding-top:8px"><div class="mu sm">Exercise ${it.n} of ${wo.items.length}</div>
+      ${it.pair ? `<div class="note b" style="margin-top:8px"><b>Alternating pair.</b> One set of ${esc(it.exs[0].ex.short)}, rest ${mmss(it.rest)}, one set of ${esc(it.exs[1].ex.short)}, rest ${mmss(it.rest)}, and repeat. Different muscles, so each one recovers while you do the other. Same work in less time.</div>` : ''}
       ${anyFirst ? `<div class="banner y" style="margin-top:10px"><span class="ic">1</span><div><b>First time${it.exs.length > 1 ? ' on these' : ''}.</b> 2–3 quick feeler sets of 6, 1 min rest, going up each time until 10 reps leaves 3 in the tank. Log only your working sets.</div></div>` : ''}${exsHTML}
-      <div class="sets">${setCards}</div>
       ${allDone && ord.length ? `<div class="banner g"><span class="ic">✓</span><div><b>${it.exs.map(e => e.ex.short).join(' and ')} done.</b> ${idx < wo.items.length - 1 ? 'On to the next one.' : 'That was the last exercise.'}</div></div>` : ''}</div>`;
   }
   function holdBlock(n, e) {
@@ -3670,6 +3774,67 @@ table.t tr.cur td{color:var(--yellow)}
   }
   U.A.holdSet = el => { const n = U.ov.arg.n, L = E.day(n); L.holds = L.holds || {}; const k = +el.dataset.k, id = el.dataset.id; L.holds[id] = (L.holds[id] || 0) > k ? k : k + 1; if (L.holds[id] > k) touchGymStart(n); E.save(); U.sfx.clink(); U.renderOv(true); };
   U.A.cueTog = el => { const st = U.ov.st; st.cue = st.cue === el.dataset.id ? null : el.dataset.id; U.renderOv(true); };
+  /* Set table: every set on one screen. SET | PREVIOUS | weight | REPS | check. */
+  const effOf = (e, n) => { const st = U.ov.st; st.eff = st.eff || {}; return st.eff[e.id] || (st.eff[e.id] = { rir: e.rir, ank: st.ank || 0 }); };
+  function setTable(n, it, e, nxt) {
+    const done = setsOf(e.id, n), rec = recOf(e.id, n), prevRec = E.history(e.id, n).slice(-1)[0];
+    const nextI = done.length, u = rec ? rec.u : draft(e, Math.min(nextI, e.sets - 1), n).u, eff = effOf(e, n);
+    const rows = Array.from({ length: Math.max(e.sets, done.length) }, (_, i) => {
+      const s = done[i], key = `${n}:${e.id}:${i}`, d = s ? null : draft(e, i, n), pv = prevRec && prevRec.sets[i];
+      const w = s ? s.w : d.blank ? '' : fw(d.w), r = s ? s.r : d.r, can = s ? i === done.length - 1 : i === nextI;
+      const isNx = !s && nxt && nxt.e === e && nxt.i === i;
+      return `<div class="st-row ${s ? 'on' : ''} ${isNx ? 'nx' : ''}">
+        <span class="st-n">${i + 1}</span>
+        <button class="st-pv" data-a="tPrev" data-k="${key}" ${pv && !s ? '' : 'disabled'} aria-label="Copy last time">${pv ? `${fw(E.convertWeight(pv.w, prevRec.u || u, u))} × ${pv.r}` : '–'}</button>
+        <input class="st-in" type="number" inputmode="decimal" min="0" step="0.5" value="${w}" placeholder="${s ? '' : fw(e.sug.w)}" data-live="tW" data-k="${key}" aria-label="Set ${i + 1} weight">
+        <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
+        <button class="st-ck ${s ? 'on' : ''}" data-a="tChk" data-id="${e.id}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${!!s}" aria-label="${s ? 'Undo' : 'Complete'} set ${i + 1}">${U.I.check}</button></div>`;
+    }).join('');
+    return `<div class="st" role="group" aria-label="${esc(e.ex.short)} sets">
+      <div class="st-row st-h"><span>Set</span><span>Previous</span><button class="st-u" data-a="tUnit" data-id="${e.id}" aria-label="Switch unit, now ${u}">${u}${e.ex.perHand ? ' each' : ''} ⇄</button><span>Reps</span><span>✓</span></div>${rows}</div>
+      <div class="st-eff"><span class="xs mu">Reps left in the tank <b>(aim ${e.rir})</b></span><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb sm ${eff.rir === x ? 'on' : ''}" data-a="tEff" data-id="${e.id}" data-f="rir" data-v="${x}" aria-pressed="${eff.rir === x}">${x === 4 ? '4+' : x}</button>`).join('')}</div>
+      <span class="xs mu">Ankle pain 0–10</span><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb sm ${eff.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="tEff" data-id="${e.id}" data-f="ank" data-v="${x}" aria-pressed="${eff.ank === x}">${x === 5 ? '5+' : x}</button>`).join('')}</div>
+      <span class="xs mu">Applies to the next set you tick. Tap Previous to copy last time.</span></div>`;
+  }
+  const keyParts = k => { const [nn, id, ii] = k.split(':'); return [+nn, id, +ii]; };
+  U.L.tW = el => {
+    const [n, id, i] = keyParts(el.dataset.k), rec = recOf(id, n), v = parseFloat(el.value);
+    if (rec && rec.sets[i]) { if (!isNaN(v) && v >= 0) { rec.sets[i].w = v; E.saveExercise(n, id, rec); } return; }
+    const [e] = findEx(id, n); if (!e) return; const d = draft(e, i, n);
+    if (el.value.trim() === '') { d.blank = true; return; }
+    if (!isNaN(v)) { d.w = Math.max(0, v); d.blank = false; }
+  };
+  U.L.tR = el => {
+    const [n, id, i] = keyParts(el.dataset.k), rec = recOf(id, n), v = parseInt(el.value, 10);
+    if (isNaN(v) || v < 0) return;
+    if (rec && rec.sets[i]) { rec.sets[i].r = v; E.saveExercise(n, id, rec); return; }
+    const [e] = findEx(id, n); if (e) draft(e, i, n).r = v;
+  };
+  U.A.tPrev = el => {
+    const [n, id, i] = keyParts(el.dataset.k), [e] = findEx(id, n); if (!e) return;
+    const pv = (E.history(id, n).slice(-1)[0] || {}), ps = pv.sets && pv.sets[i]; if (!ps) return;
+    const d = draft(e, i, n); d.w = E.convertWeight(ps.w, pv.u || d.u, d.u); d.r = ps.r; d.blank = false; U.buzz(8); U.renderOv(true);
+  };
+  U.A.tEff = el => { const [e] = findEx(el.dataset.id, U.ov.arg.n); if (!e) return; const f = effOf(e, U.ov.arg.n); f[el.dataset.f] = +el.dataset.v; if (el.dataset.f === 'ank') U.ov.st.ank = +el.dataset.v; U.renderOv(true); };
+  U.A.tUnit = el => {
+    const n = U.ov.arg.n, id = el.dataset.id, [e] = findEx(id, n); if (!e) return;
+    const rec = recOf(id, n), oldU = rec ? rec.u : draft(e, 0, n).u, newU = oldU === 'kg' ? 'lb' : 'kg';
+    if (rec) { rec.sets = rec.sets.map(s => Object.assign({}, s, { w: E.convertWeight(s.w, oldU, newU) })); rec.u = newU; E.saveExercise(n, id, rec); }
+    for (let i = 0; i < Math.max(e.sets, setsOf(id, n).length + 1); i++) {
+      const k = `${n}:${id}:${i}`; U.ov.st.d = U.ov.st.d || {}; const d = U.ov.st.d[k] || draft(e, i, n);
+      if (d.u !== newU) { if (!d.blank && d.w > 0) d.w = E.convertWeight(d.w, d.u, newU); d.u = newU; }
+    }
+    U.renderOv(true);
+  };
+  U.A.tChk = el => {
+    const n = U.ov.arg.n, id = el.dataset.id, i = +el.dataset.i, rec = recOf(id, n);
+    if (rec && rec.sets[i]) { E.removeSet(n, id, i); E.clearRestTimer(); U.buzz(8); U.renderOv(true); return; }
+    const [e] = findEx(id, n); if (!e) return;
+    const d = draft(e, i, n), f = effOf(e, n); d.rir = f.rir; d.ank = f.ank;
+    if (d.blank) { const inp = U.$(`input[data-k="${n}:${id}:${i}"]`); U.toast('Enter a weight (0 for body weight)'); if (inp) inp.focus(); return; }
+    if (!(d.r > 0)) { U.toast('Enter your reps'); return; }
+    U.A.logSet(el);
+  };
   function setCard(n, it, e, i, isNext) {
     const done = setsOf(e.id, n)[i], who = it.exs.length > 1 ? `<span class="who">${esc(e.ex.short)}</span>` : '';
     const editing = !!(U.ov.st.edit && U.ov.st.edit.id === e.id && U.ov.st.edit.i === i);

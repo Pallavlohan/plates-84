@@ -205,4 +205,26 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(E.mealMacros(2, 10).riceG + E.mealMacros(4, 10).riceG === 230, 'Meal 2 and 4 split Fuel Boost rice (+40 g/day)');
   E.reset();
 }
+// session stats, records, metric series and the workout log
+{
+  E.reset();
+  E.saveExercise(1, 'legpress', { d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 10 }, { w: 60, r: 9 }, { w: 60, r: 8 }] });
+  E.saveExercise(8, 'legpress', { d: 8, u: 'lb', lo: 8, hi: 12, target: 3, sets: [{ w: 143.3, r: 12 }, { w: 143.3, r: 12 }, { w: 143.3, r: 11 }] });
+  E.saveExercise(1, 'inclinedb', { d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 10, r: 12 }, { w: 10, r: 10 }] });
+  const st = E.sessionStats('legpress', E.history('legpress')[0]);
+  ok(st.top === 60 && st.vol === 60 * 27 && st.reps === 27 && st.sets === 3 && st.bestSet === 600, 'sessionStats legpress day 1 ' + JSON.stringify(st));
+  const db = E.sessionStats('inclinedb', E.history('inclinedb')[0]);
+  ok(db.vol === 10 * 22 * 2 && db.bestSet === 240, 'per-hand lifts count both hands ' + JSON.stringify(db));
+  const ser = E.metricSeries('legpress', 'top');
+  ok(ser.length === 2 && ser[0][0] === 1 && Math.abs(ser[1][1] - 65) < 0.1, 'metricSeries converts lb to kg ' + JSON.stringify(ser));
+  const rec = E.records('legpress');
+  ok(rec.top.d === 8 && rec.vol.d === 8 && rec.e1.d === 8, 'records pick the best day ' + JSON.stringify(rec));
+  ok(JSON.stringify(E.records('legcurl')) === '{}', 'no records without history');
+  E.day(1).gym = { start: 1000, end: 1000 + 63 * 60000, done: true };
+  const log = E.workoutLog();
+  ok(log.length === 2 && log[0].n === 8 && log[1].n === 1, 'workoutLog newest first ' + log.map(w => w.n));
+  ok(log[1].exs.length === 2 && log[1].sets === 5 && log[1].mins === 63 && log[1].done && log[1].k === 'A', 'workoutLog day 1 totals ' + JSON.stringify(log[1].sets));
+  ok(log[0].prs === 1 && log[0].mins === 0, 'workoutLog counts PRs and missing clock');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');

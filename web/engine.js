@@ -254,6 +254,46 @@
     return b;
   };
   E.sessionE1 = h => (!h || !h.sets || !h.sets.length ? 0 : Math.max.apply(null, h.sets.map(s => E.e1rm(E.toKg(s.w, h.u), s.r))));
+  /* per-session numbers for charts, records and the workout log. All weights in kg. Per-hand lifts count both hands for volume. */
+  E.sessionStats = (id, h) => {
+    const z = { top: 0, e1: 0, bestSet: 0, vol: 0, reps: 0, sets: 0 };
+    if (!h || !h.sets || !h.sets.length) return z;
+    const hands = D.EX[id] && D.EX[id].perHand ? 2 : 1;
+    h.sets.forEach(s => {
+      const kg = E.toKg(s.w, h.u), v = kg * s.r * hands;
+      z.top = Math.max(z.top, kg); z.e1 = Math.max(z.e1, E.e1rm(kg, s.r)); z.bestSet = Math.max(z.bestSet, v);
+      z.vol += v; z.reps += s.r; z.sets++;
+    });
+    return z;
+  };
+  E.METRICS = ['e1', 'top', 'bestSet', 'vol', 'reps'];
+  E.metricSeries = (id, m) => E.history(id).map(h => [h.d, E.sessionStats(id, h)[m]]);
+  E.records = id => {
+    const out = {};
+    E.history(id).forEach(h => {
+      const st = E.sessionStats(id, h);
+      ['e1', 'top', 'bestSet', 'vol', 'reps'].forEach(m => { if (st[m] > 0 && (!out[m] || st[m] > out[m].v + 1e-9)) out[m] = { v: st[m], d: h.d }; });
+    });
+    return out;
+  };
+  /* every gym day with at least one logged set, newest first */
+  E.workoutLog = () => {
+    const days = {};
+    Object.keys(S.hist).forEach(id => (S.hist[id] || []).forEach(h => {
+      if (!h.sets || !h.sets.length || !D.EX[id]) return;
+      const w = days[h.d] = days[h.d] || { n: h.d, k: E.kind(h.d), sets: 0, vol: 0, reps: 0, exs: [] };
+      const st = E.sessionStats(id, h);
+      w.sets += st.sets; w.vol += st.vol; w.reps += st.reps; w.exs.push({ id, h });
+    }));
+    const prs = E.prs();
+    return Object.values(days).map(w => {
+      const g = (S.log[w.n] || {}).gym || {};
+      w.mins = g.start ? Math.max(0, Math.round(((g.end || g.start) - g.start) / 60000)) : 0;
+      w.done = !!g.done;
+      w.prs = prs.filter(p => p.d === w.n).length;
+      return w;
+    }).sort((a, b) => b.n - a.n);
+  };
   E.prs = () => {
     const out = [];
     Object.keys(S.hist).forEach(id => {
