@@ -3,7 +3,7 @@
   'use strict';
   const D = G.PLAN, E = G.ENG, R = G.Rig;
   /* tab: today | plan | train | food | progress (plan is a view of its own, reached from Today) */
-  const U = G.U = { tab: 'today', dayN: null, sub: { train: 'A', food: 'today', progress: 'workouts' }, sheets: [], ov: null, A: {}, V: {}, SH: {}, OV: {}, draft: {}, open: {} };
+  const U = G.U = { tab: 'today', dayN: null, sub: { food: 'today', progress: 'workouts' }, sheets: [], ov: null, A: {}, V: {}, SH: {}, OV: {}, draft: {}, open: {} };
   const $ = U.$ = (s, el) => (el || document).querySelector(s);
   U.$$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const S = U.S = () => E.S();
@@ -251,6 +251,25 @@
     U.syncTicker();
   };
   U.ovHead = (title, sub, right) => `<button class="x" data-a="closeOv" aria-label="Close">${U.I.x}</button><div class="ttl"><b>${title}</b><span>${sub || ''}</span></div>${right || ''}`;
+
+  /* line chart: weight, waist, lifts */
+  U.lineChart = (pts, o) => {
+    o = o || {}; const W = 320, H = o.h || 150, pl = 30, pr = 8, pt = 10, pb = 20;
+    if (!pts.length) return '<div class="empty">No data yet.</div>';
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]).concat(o.goal !== undefined ? [o.goal] : []).concat(o.extra || []);
+    let x0 = o.x0 || Math.min.apply(null, xs), x1 = o.x1 || Math.max.apply(null, xs); if (x1 === x0) x1 = x0 + 1;
+    let y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys); const padY = Math.max(0.5, (y1 - y0) * 0.15); y0 -= padY; y1 += padY;
+    const X = x => pl + (x - x0) / (x1 - x0) * (W - pl - pr), Y = y => pt + (1 - (y - y0) / (y1 - y0)) * (H - pt - pb);
+    let s = `<svg viewBox="0 0 ${W} ${H}">`;
+    for (let i = 0; i <= 3; i++) { const v = y0 + (y1 - y0) * i / 3; s += `<line class="ax" x1="${pl}" x2="${W - pr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="lbl" x="${pl - 4}" y="${(Y(v) + 3).toFixed(1)}" text-anchor="end">${(Math.round(v * 10) / 10).toFixed(o.dec === 0 ? 0 : 1)}</text>`; }
+    s += `<text class="lbl" x="${pl}" y="${H - 4}">Day ${x0}</text><text class="lbl" x="${W - pr}" y="${H - 4}" text-anchor="end">Day ${x1}</text>`;
+    if (o.goal !== undefined) s += `<line class="goal" x1="${pl}" x2="${W - pr}" y1="${Y(o.goal).toFixed(1)}" y2="${Y(o.goal).toFixed(1)}"/><text class="goaltx" x="${W - pr}" y="${(Y(o.goal) - 4).toFixed(1)}" text-anchor="end">${o.goalLab || ''}</text>`;
+    if (o.dots) s += pts.map(p => `<circle class="pt" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="2.6"/>`).join('');
+    const line = o.avg || pts;
+    if (line.length > 1) s += `<path class="${o.avg ? 'avg' : 'ln2'}" d="${line.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ')}"/>`;
+    if (!o.dots && !o.avg) s += pts.map(p => `<circle class="pt2" cx="${X(p[0]).toFixed(1)}" cy="${Y(p[1]).toFixed(1)}" r="3"/>`).join('');
+    return `<div class="chart" style="${o.col ? `--c:${o.col}` : ''}">${s}</svg></div>`;
+  };
 
   /* pickers (0–10 etc.) */
   U.pick = (title, values, cur, cb) => {

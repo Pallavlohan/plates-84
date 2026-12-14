@@ -110,6 +110,15 @@
   t('workout', 'ticker keeps focus in a set', () => { const i = q('#overlay-root input.st-in'); i.focus(); U.tick(true); return document.activeElement === i; });
   t('workout', 'save and finish', () => { tap(q('[data-a=gFinish]')); tap(q('.sheet [data-a=gymFinish]')); return ENG.done(g, 'gym') && !U.ov; });
 
+  /* ---------- train: workout cards, tools, exercise search, guides ---------- */
+  t('train', 'workout cards', () => { setToday(30); U.tab = 'train'; U.render(); return qa('.wcard').map(c => c.dataset.k).join() === 'A,B,pool,power' || qa('.wcard').map(c => c.dataset.k).join(); });
+  t('train', 'start only on the day', () => { const g = gymDay(); setToday(g); U.tab = 'train'; U.render(); return q(`.wcard[data-k=${ENG.kind(g)}] [data-a=startSession]`) !== null; });
+  t('train', 'every exercise listed', () => qa('.exr').length === Object.keys(PLAN.EX).length);
+  t('train', 'search filters without re-render', () => { const i = q('#exq'); i.focus(); i.value = 'curl'; U.L.exSearch(i); const vis = qa('.exr').filter(r => !r.hidden); const ok = vis.length > 0 && vis.every(r => r.dataset.q.includes('curl')) && document.activeElement === i; i.value = 'zzz'; U.L.exSearch(i); return (ok && !q('#exnone').hidden) || 'search'; });
+  t('train', 'reference text kept', () => ['Day 1 starting weights', 'Stop rules', 'How it gets harder', 'Every day', 'Reps left in the tank'].every(s => q('#main').textContent.includes(s)));
+  t('train', 'hold switch keeps guide open', () => { U.open.tests = true; U.render(); const b = ENG.S().ankle.holdFrom; tap(q('.dt[data-k=tests] .toggle[data-f=ankle]')); return (ENG.S().ankle.holdFrom !== b && q('.dt[data-k=tests]').open) || 'closed'; });
+  t('train', 'exercise sheet', () => { tap(q('.exr')); const ok = U.sheets[0] && U.sheets[0].name === 'ex'; U.closeSheet(); return ok; });
+
   shot('today', () => setToday(30));
   shot('today-gym', () => setToday(gymDay()));
   shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });
@@ -122,6 +131,7 @@
   shot('workout-sum', () => { gymOpen(2); tap(q('[data-a=gFinish]')); });
   const tabShot = v => () => { setToday(30); U.tab = v; U.render(); };
   shot('train', tabShot('train'));
+  shot('train-guides', () => { setToday(30); ['warm', 'power', 'rules', 'rir', 'tests', 'weeks', 'daily', 'pool', 'day1'].forEach(k => { U.open[k] = true; }); U.tab = 'train'; U.render(); });
   shot('food', tabShot('food'));
   shot('progress', tabShot('progress'));
 
