@@ -427,3 +427,28 @@ body.sh-over #sheet-root{z-index:35}
 .pc-bar svg{display:block;width:100%;height:auto}
 .pcdot{width:16px;height:16px;border-radius:4px;flex:none}
 .st-row.wu .st-pv{text-decoration:none;color:var(--mu)}
+
+/* live-session bar: sits above the tab bar while a workout or cook day is open */
+#livebar{flex:none;display:flex;align-items:center;gap:12px;margin:0 10px 8px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;animation:lbIn .28s var(--ease)}
+#livebar.hide{display:none}
+#livebar b{font-size:15px;display:block}
+#livebar .lb-sub{display:block;margin-top:1px}
+#livebar .lb-sub b{display:inline;font-size:13px;color:var(--tx)}
+#livebar .lb-dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.06);animation:pulse 1.6s infinite}
+#livebar .lb-go{display:flex;align-items:center;gap:2px;font-weight:700;font-size:14px;color:var(--yellow)}
+#livebar .lb-go svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+#livebar.over{border-color:var(--ok)}
+#livebar:active{transform:scale(.985)}
+@keyframes lbIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (min-width:700px){#livebar{max-width:540px;margin:0 auto 8px;width:calc(100% - 20px)}}
+/* pinned exercise note */
+.pin{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(240,196,64,.08);border:1px dashed rgba(240,196,64,.45);color:var(--tx);font-size:14px;line-height:1.35}
+.pin svg{width:18px;height:18px;flex:none;stroke:var(--yellow);fill:none;stroke-width:1.8;margin-top:1px}
+.pin.ed{display:block;border-style:solid}
+.pin textarea{height:auto;width:100%;margin-top:6px;resize:none;font:inherit;min-height:56px;padding:10px 12px}
+/* swipe feedback in the workout player */
+.ov-body.sw-l{animation:swL .22s var(--ease)}
+.ov-body.sw-r{animation:swR .22s var(--ease)}
+@keyframes swL{from{transform:translateX(28px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes swR{from{transform:translateX(-28px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#livebar,#livebar .lb-dot,.ov-body.sw-l,.ov-body.sw-r{animation:none}}

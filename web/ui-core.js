@@ -32,6 +32,7 @@
     play: ic('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
     swap: ic('<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/>'),
     check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    pin: ic('<path d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5zM12 13v7.5"/>'),
     yt: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
   };
 
@@ -263,18 +264,42 @@
   const needsTick = () => {
     if (document.hidden) return false;
     if ((S().timers || []).length > 0) return true;
-    if (!U.ov) return false;
+    if (!U.ov) return !!E.liveSession();
     if (U.ov.name === 'gym') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.gym && L.gym.start && !L.gym.done); }
     if (U.ov.name === 'cook') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.cook && L.cook.start); }
     if (U.ov.name === 'mob') return !!(U.ov.st && U.ov.st.end);
     return false;
   };
   U.syncTicker = () => {
+    U.renderLive(Date.now());
     if (needsTick()) { if (!tickId) tickId = setInterval(U.tick, 250); }
     else if (tickId) { clearInterval(tickId); tickId = 0; }
   };
   U.isTicking = () => !!tickId;
   U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); U.syncTicker(); };
+  /* ---------- live-session bar: a started workout or cook day stays one tap away on every tab ---------- */
+  let lastLive = '';
+  U.liveNow = () => (U.ov ? null : E.liveSession());
+  U.renderLive = now => {
+    const bar = $('#livebar'); if (!bar) return null;
+    const ls = U.liveNow();
+    if (!ls) { if (lastLive) { bar.classList.add('hide'); bar.innerHTML = ''; lastLive = ''; } return null; }
+    const s = ls.n ? E.session(ls.n) : null, col = ls.kind === 'cook' ? 'white' : (s && s.col) || 'red';
+    const name = ls.kind === 'cook' ? (ls.n ? `Cook day, Day ${ls.n}` : 'Starter batch') : `${s.name}, Day ${ls.n}`;
+    const r = ls.kind === 'gym' ? E.getRestTimer(now) : null, left = r ? Math.ceil((r.end - now) / 1000) : 0;
+    const sub = r ? (left > 0 ? `Rest <b class="num">${U.mmss(left)}</b>` : '<b>Rest over, go</b>') : `<span class="num">${U.mmss(Math.max(0, (now - ls.start) / 1000))}</span> elapsed`;
+    const html = `<span class="lb-dot" style="background:${U.ACC[col]}"></span><span class="grow"><b>${U.esc(name)}</b><span class="xs mu lb-sub">${sub}</span></span><span class="lb-go">Resume${U.I.right}</span>`;
+    if (html !== lastLive) {
+      bar.innerHTML = html; bar.setAttribute('aria-label', `Resume ${name}`);
+      bar.classList.toggle('over', !!r && left <= 0); bar.classList.remove('hide'); lastLive = html;
+    }
+    return ls;
+  };
+  U.A.resumeLive = () => {
+    const ls = E.liveSession(); if (!ls) return;
+    U.buzz(10);
+    U.openOv(ls.kind, { n: ls.n });
+  };
   let lastPill = '';
   U.tick = force => {
     const now = Date.now();
@@ -288,7 +313,8 @@
     });
     const act = timers.filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
     const pill = $('#tpill');
-    const showPill = act.filter(t => !(t.kind === 'rest' && U.ov && U.ov.name === 'gym'));
+    const live = U.renderLive(now);
+    const showPill = act.filter(t => !(t.kind === 'rest' && ((U.ov && U.ov.name === 'gym') || (live && live.kind === 'gym'))));
     if (showPill.length) {
       const t = showPill[0], left = Math.max(0, Math.ceil((t.end - now) / 1000));
       const html = `${U.I.timer.replace('<svg', '<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')}<span>${U.esc(t.label)}</span><span class="num">${left ? U.mmss(left) : 'Done'}</span>${showPill.length > 1 ? `<span class="mu">+${showPill.length - 1}</span>` : ''}`;
@@ -322,6 +348,18 @@
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.matches('input[data-in]')) e.target.blur();
+    if (e.key === 'Enter' && e.target.matches('.st-in[data-live="tW"]')) {
+      e.preventDefault();
+      const reps = e.target.parentElement.querySelector('.st-in[data-live="tR"]');
+      if (reps) { reps.focus(); reps.select(); }
+    } else if (e.key === 'Enter' && e.target.matches('.st-in[data-live="tR"]')) {
+      e.preventDefault();
+      const ck = e.target.parentElement.querySelector('.st-ck');
+      e.target.blur();
+      if (ck && !ck.disabled && !ck.classList.contains('on')) ck.click();
+    } else if (e.key === 'Enter' && e.target.matches('textarea[data-live="noteLive"]')) {
+      e.preventDefault(); if (U.A.noteDone) U.A.noteDone();
+    }
     if (e.key === 'Escape') G.appBack();
   });
   G.appBack = () => {
@@ -336,6 +374,25 @@
     if (U.tab !== 'today' || U.dayN !== null) { U.tab = 'today'; U.dayN = null; U.render(); return true; }
     return false;
   };
+  /* swipe left or right in the workout player to move between exercises */
+  let sw = null;
+  document.addEventListener('touchstart', e => {
+    sw = null;
+    if (!U.ov || U.ov.name !== 'gym' || e.touches.length !== 1) return;
+    const t = e.target;
+    if (!t.closest('.ov-body') || t.closest('input,textarea,button,.st,.chips,.rest,.seg,.chart,[data-noswipe]')) return;
+    sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!sw || !U.ov || U.ov.name !== 'gym') { sw = null; return; }
+    const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+    if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+    const st = U.ov.st, d = dx < 0 ? 1 : -1, to = st.i + d;
+    if (!st.steps || to < 0 || to > st.steps.length - 1) return;
+    U.A.gStep({ dataset: { d } });
+    const pg = $('#overlay-root .ov-body'); if (pg) { pg.classList.remove('sw-l', 'sw-r'); void pg.offsetWidth; pg.classList.add(d > 0 ? 'sw-l' : 'sw-r'); }
+    U.buzz(8);
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { E.saveNow(); U.syncTicker(); } else { U.tick(true); U.refresh(); U.syncTicker(); } });
   G.addEventListener('pagehide', () => E.saveNow());
 
@@ -364,5 +421,7 @@
     const tp = document.getElementById('tpill');
     tp.addEventListener('click', () => U.openSheet('timers'));
     tp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.openSheet('timers'); } });
+    const lb = document.getElementById('livebar');
+    lb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.A.resumeLive(); } });
   };
 })(window);

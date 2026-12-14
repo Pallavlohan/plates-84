@@ -471,10 +471,35 @@ body.sh-over #sheet-root{z-index:35}
 .pcdot{width:16px;height:16px;border-radius:4px;flex:none}
 .st-row.wu .st-pv{text-decoration:none;color:var(--mu)}
 
+/* live-session bar: sits above the tab bar while a workout or cook day is open */
+#livebar{flex:none;display:flex;align-items:center;gap:12px;margin:0 10px 8px;padding:10px 12px 10px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--line2);box-shadow:0 8px 24px rgba(0,0,0,.45);cursor:pointer;animation:lbIn .28s var(--ease)}
+#livebar.hide{display:none}
+#livebar b{font-size:15px;display:block}
+#livebar .lb-sub{display:block;margin-top:1px}
+#livebar .lb-sub b{display:inline;font-size:13px;color:var(--tx)}
+#livebar .lb-dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 4px rgba(255,255,255,.06);animation:pulse 1.6s infinite}
+#livebar .lb-go{display:flex;align-items:center;gap:2px;font-weight:700;font-size:14px;color:var(--yellow)}
+#livebar .lb-go svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2.2}
+#livebar.over{border-color:var(--ok)}
+#livebar:active{transform:scale(.985)}
+@keyframes lbIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (min-width:700px){#livebar{max-width:540px;margin:0 auto 8px;width:calc(100% - 20px)}}
+/* pinned exercise note */
+.pin{display:flex;align-items:flex-start;gap:10px;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(240,196,64,.08);border:1px dashed rgba(240,196,64,.45);color:var(--tx);font-size:14px;line-height:1.35}
+.pin svg{width:18px;height:18px;flex:none;stroke:var(--yellow);fill:none;stroke-width:1.8;margin-top:1px}
+.pin.ed{display:block;border-style:solid}
+.pin textarea{height:auto;width:100%;margin-top:6px;resize:none;font:inherit;min-height:56px;padding:10px 12px}
+/* swipe feedback in the workout player */
+.ov-body.sw-l{animation:swL .22s var(--ease)}
+.ov-body.sw-r{animation:swR .22s var(--ease)}
+@keyframes swL{from{transform:translateX(28px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes swR{from{transform:translateX(-28px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#livebar,#livebar .lb-dot,.ov-body.sw-l,.ov-body.sw-r{animation:none}}
+
 </style>
 </head>
 <body>
-<div id="app"><main id="main"></main><nav id="nav" aria-label="Main"></nav></div>
+<div id="app"><main id="main"></main><div id="livebar" class="hide" role="button" tabindex="0" data-a="resumeLive" aria-label="Resume session"></div><nav id="nav" aria-label="Main"></nav></div>
 <div id="sheet-root"></div>
 <div id="overlay-root"></div>
 <div id="tpill" class="hide" role="button" tabindex="0" aria-label="Timers"></div>
@@ -2085,7 +2110,7 @@ body.sh-over #sheet-root{z-index:35}
 
   /* ---------- state ---------- */
   const DEF = () => ({ v: 1, start: D.START, unit: 'kg', sound: true, haptics: true, awake: true, riceLvl: 0, swaps: {}, log: {}, hist: {}, swim: {},
-    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {}, lastBackup: null, savedAt: 0 });
+    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], notes: {}, onboarded: false, seen: {}, lastBackup: null, savedAt: 0 });
   let S = DEF();
   E.S = () => S;
   const bridge = () => (G.Android && typeof G.Android === 'object') ? G.Android : null;
@@ -2311,6 +2336,29 @@ body.sh-over #sheet-root{z-index:35}
       if (tot[2] <= tot[1] && tot[1] <= tot[0]) return { w: lw, u, why: 'Stalled two sessions: watch your set-2 video, then add 1 rep or the smallest weight on set 1.', stall: true };
     }
     return { w: lw, u, why: noAdd ? 'Same weights this week.' : `Same weight until every set reaches ${hi}.` };
+  };
+  /* ---------- pinned exercise notes (seat height, grip, machine number) ---------- */
+  E.NOTE_MAX = 140;
+  E.note = id => (typeof S.notes[id] === 'string' ? S.notes[id] : '');
+  E.setNote = (id, text) => {
+    const t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, E.NOTE_MAX);
+    if (t) S.notes[id] = t; else delete S.notes[id];
+    E.save();
+    return t;
+  };
+  /* ---------- a session left open: started, not finished, not stale ---------- */
+  E.LIVE_MAX_MS = 5 * 3600000;
+  E.liveSession = (now = Date.now()) => {
+    let best = null;
+    Object.keys(S.log).forEach(k => {
+      const n = +k, L = S.log[k];
+      ['gym', 'cook'].forEach(kind => {
+        const x = L && L[kind];
+        if (!x || !x.start || x.done || now - x.start > E.LIVE_MAX_MS || x.start > now) return;
+        if (!best || x.start > best.start) best = { n, kind, start: x.start, step: x.step || 0 };
+      });
+    });
+    return best;
   };
   E.saveExercise = (n, id, rec) => {
     S.hist[id] = (S.hist[id] || []).filter(h => h.d !== n);
@@ -2735,6 +2783,7 @@ body.sh-over #sheet-root{z-index:35}
     play: ic('<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>'),
     swap: ic('<path d="M7 7h12l-3.5-3.5M17 17H5l3.5 3.5"/>'),
     check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
+    pin: ic('<path d="M9 3.5h6l-1 6 3.5 3.5h-11L10 9.5zM12 13v7.5"/>'),
     yt: '<svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.6 2.6 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.6 2.6 0 0 0 2.4 7.2 27 27 0 0 0 2 12a27 27 0 0 0 .4 4.8 2.6 2.6 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.6 2.6 0 0 0 1.8-1.8A27 27 0 0 0 22 12a27 27 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
   };
 
@@ -2966,18 +3015,42 @@ body.sh-over #sheet-root{z-index:35}
   const needsTick = () => {
     if (document.hidden) return false;
     if ((S().timers || []).length > 0) return true;
-    if (!U.ov) return false;
+    if (!U.ov) return !!E.liveSession();
     if (U.ov.name === 'gym') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.gym && L.gym.start && !L.gym.done); }
     if (U.ov.name === 'cook') { const L = S().log[U.ov.arg && U.ov.arg.n]; return !!(L && L.cook && L.cook.start); }
     if (U.ov.name === 'mob') return !!(U.ov.st && U.ov.st.end);
     return false;
   };
   U.syncTicker = () => {
+    U.renderLive(Date.now());
     if (needsTick()) { if (!tickId) tickId = setInterval(U.tick, 250); }
     else if (tickId) { clearInterval(tickId); tickId = 0; }
   };
   U.isTicking = () => !!tickId;
   U.startTimer = (label, secs, kind) => { E.addTimer(label, secs, kind); U.buzz(20); U.toast(`${label}: ${U.mmss(secs)} timer started`); U.tick(true); U.syncTicker(); };
+  /* ---------- live-session bar: a started workout or cook day stays one tap away on every tab ---------- */
+  let lastLive = '';
+  U.liveNow = () => (U.ov ? null : E.liveSession());
+  U.renderLive = now => {
+    const bar = $('#livebar'); if (!bar) return null;
+    const ls = U.liveNow();
+    if (!ls) { if (lastLive) { bar.classList.add('hide'); bar.innerHTML = ''; lastLive = ''; } return null; }
+    const s = ls.n ? E.session(ls.n) : null, col = ls.kind === 'cook' ? 'white' : (s && s.col) || 'red';
+    const name = ls.kind === 'cook' ? (ls.n ? `Cook day, Day ${ls.n}` : 'Starter batch') : `${s.name}, Day ${ls.n}`;
+    const r = ls.kind === 'gym' ? E.getRestTimer(now) : null, left = r ? Math.ceil((r.end - now) / 1000) : 0;
+    const sub = r ? (left > 0 ? `Rest <b class="num">${U.mmss(left)}</b>` : '<b>Rest over, go</b>') : `<span class="num">${U.mmss(Math.max(0, (now - ls.start) / 1000))}</span> elapsed`;
+    const html = `<span class="lb-dot" style="background:${U.ACC[col]}"></span><span class="grow"><b>${U.esc(name)}</b><span class="xs mu lb-sub">${sub}</span></span><span class="lb-go">Resume${U.I.right}</span>`;
+    if (html !== lastLive) {
+      bar.innerHTML = html; bar.setAttribute('aria-label', `Resume ${name}`);
+      bar.classList.toggle('over', !!r && left <= 0); bar.classList.remove('hide'); lastLive = html;
+    }
+    return ls;
+  };
+  U.A.resumeLive = () => {
+    const ls = E.liveSession(); if (!ls) return;
+    U.buzz(10);
+    U.openOv(ls.kind, { n: ls.n });
+  };
   let lastPill = '';
   U.tick = force => {
     const now = Date.now();
@@ -2991,7 +3064,8 @@ body.sh-over #sheet-root{z-index:35}
     });
     const act = timers.filter(t => !t.fired || (t.firedAt || t.end) > now - 20000).sort((a, b) => a.end - b.end);
     const pill = $('#tpill');
-    const showPill = act.filter(t => !(t.kind === 'rest' && U.ov && U.ov.name === 'gym'));
+    const live = U.renderLive(now);
+    const showPill = act.filter(t => !(t.kind === 'rest' && ((U.ov && U.ov.name === 'gym') || (live && live.kind === 'gym'))));
     if (showPill.length) {
       const t = showPill[0], left = Math.max(0, Math.ceil((t.end - now) / 1000));
       const html = `${U.I.timer.replace('<svg', '<svg style="width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2"')}<span>${U.esc(t.label)}</span><span class="num">${left ? U.mmss(left) : 'Done'}</span>${showPill.length > 1 ? `<span class="mu">+${showPill.length - 1}</span>` : ''}`;
@@ -3025,6 +3099,18 @@ body.sh-over #sheet-root{z-index:35}
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Enter' && e.target.matches('input[data-in]')) e.target.blur();
+    if (e.key === 'Enter' && e.target.matches('.st-in[data-live="tW"]')) {
+      e.preventDefault();
+      const reps = e.target.parentElement.querySelector('.st-in[data-live="tR"]');
+      if (reps) { reps.focus(); reps.select(); }
+    } else if (e.key === 'Enter' && e.target.matches('.st-in[data-live="tR"]')) {
+      e.preventDefault();
+      const ck = e.target.parentElement.querySelector('.st-ck');
+      e.target.blur();
+      if (ck && !ck.disabled && !ck.classList.contains('on')) ck.click();
+    } else if (e.key === 'Enter' && e.target.matches('textarea[data-live="noteLive"]')) {
+      e.preventDefault(); if (U.A.noteDone) U.A.noteDone();
+    }
     if (e.key === 'Escape') G.appBack();
   });
   G.appBack = () => {
@@ -3039,6 +3125,25 @@ body.sh-over #sheet-root{z-index:35}
     if (U.tab !== 'today' || U.dayN !== null) { U.tab = 'today'; U.dayN = null; U.render(); return true; }
     return false;
   };
+  /* swipe left or right in the workout player to move between exercises */
+  let sw = null;
+  document.addEventListener('touchstart', e => {
+    sw = null;
+    if (!U.ov || U.ov.name !== 'gym' || e.touches.length !== 1) return;
+    const t = e.target;
+    if (!t.closest('.ov-body') || t.closest('input,textarea,button,.st,.chips,.rest,.seg,.chart,[data-noswipe]')) return;
+    sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+  }, { passive: true });
+  document.addEventListener('touchend', e => {
+    if (!sw || !U.ov || U.ov.name !== 'gym') { sw = null; return; }
+    const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
+    if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
+    const st = U.ov.st, d = dx < 0 ? 1 : -1, to = st.i + d;
+    if (!st.steps || to < 0 || to > st.steps.length - 1) return;
+    U.A.gStep({ dataset: { d } });
+    const pg = $('#overlay-root .ov-body'); if (pg) { pg.classList.remove('sw-l', 'sw-r'); void pg.offsetWidth; pg.classList.add(d > 0 ? 'sw-l' : 'sw-r'); }
+    U.buzz(8);
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { E.saveNow(); U.syncTicker(); } else { U.tick(true); U.refresh(); U.syncTicker(); } });
   G.addEventListener('pagehide', () => E.saveNow());
 
@@ -3067,6 +3172,8 @@ body.sh-over #sheet-root{z-index:35}
     const tp = document.getElementById('tpill');
     tp.addEventListener('click', () => U.openSheet('timers'));
     tp.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.openSheet('timers'); } });
+    const lb = document.getElementById('livebar');
+    lb.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); U.A.resumeLive(); } });
   };
 })(window);
 
@@ -3487,7 +3594,8 @@ body.sh-over #sheet-root{z-index:35}
     const tabs = `<div class="seg" style="margin:12px 0 4px"><button class="${tab === 'how' ? 'on' : ''}" data-a="exTab" data-v="how">How to</button><button class="${tab === 'hist' ? 'on' : ''}" data-a="exTab" data-v="hist">History${h.length ? ` (${h.length})` : ''}</button></div>`;
     const target = e ? `<div class="target"><span>Day ${n}: <b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
         <div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">Next time</div><div class="w">${unitW(e.sug.w, e.sug.u, ex.perHand)}</div></div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>` : '';
-    const how = `${target}
+    const myNote = E.note(id);
+    const how = `${target}${myNote ? `<div class="pin" role="note">${U.I.pin}<span class="grow">${esc(myNote)}</span></div>` : ''}
       <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:8px">Muscles worked</h2>${U.musclesHTML(ex, col)}</div>
       ${U.stepsHTML(ex)}
       <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Key cue</h2><p class="tx2">${esc(ex.cue)}</p>${ex.note ? `<p class="sm mu" style="margin-top:6px">${esc(ex.note)}</p>` : ''}</div>
@@ -3997,7 +4105,10 @@ body.sh-over #sheet-root{z-index:35}
       L.gym = L.gym || {};
       // Clean up a stale start timestamp left over from an earlier peek when nothing was logged.
       if (L.gym.start && !hasGymActivity(n, wo, L) && Date.now() - L.gym.start > 4 * 3600000) { delete L.gym.start; E.save(); }
-      st.steps = steps(wo); st.i = Math.min(st.i || 0, st.steps.length - 1);
+      st.steps = steps(wo);
+      if (st.i === undefined) st.i = (!L.gym.done && L.gym.start && L.gym.step) || 0;
+      st.i = Math.min(st.i, st.steps.length - 1);
+      if (L.gym.start && !L.gym.done && L.gym.step !== st.i) { L.gym.step = st.i; E.save(); }
       const step = st.steps[st.i], col = s.col;
       const dots = st.steps.map((x, j) => `<i class="${j < st.i ? 'on' : j === st.i ? 'cur' : ''}"></i>`).join('');
       let body = '';
@@ -4099,7 +4210,8 @@ body.sh-over #sheet-root{z-index:35}
         <div class="target"><span><b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
         ${e.mode === 'skip' ? '' : `<div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">${first ? 'Start around' : 'Today'}</div><div class="w">${fw(e.sug.w)} ${e.sug.u}</div>${ex.perHand ? '<div class="xs mu">each hand</div>' : ''}</div><div class="grow sm tx2">${esc(e.sug.why)}${prevTxt ? `<div class="xs mu" style="margin-top:4px">${esc(prevTxt)}</div>` : ''}</div></div>`}
         ${notes}
-        <div class="row-flex" style="gap:14px"><button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide steps' : 'Show steps'}</button><button class="linkbtn" data-a="sheet" data-v="ex" data-arg="${e.id}|${n}">Full guide and muscles</button></div>
+        <div class="row-flex" style="gap:14px"><button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide steps' : 'Show steps'}</button><button class="linkbtn" data-a="sheet" data-v="ex" data-arg="${e.id}|${n}">Full guide and muscles</button>${!E.note(e.id) && st.noteEd !== e.id ? `<button class="linkbtn" data-a="noteEdit" data-id="${e.id}">Add note</button>` : ''}</div>
+        ${noteBlock(e, st)}
         ${cueOpen ? `<p class="tx2 sm"><b>Key cue:</b> ${esc(ex.cue)}</p>${U.stepsHTML(ex, true)}<p class="sm mu" style="margin-top:10px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
         ${e.mode === 'hold' ? holdBlock(n, e) : ''}${e.mode === 'skip' ? '<div class="empty">Skipped for the shoulder hold.</div>' : ''}
         ${e.mode === 'lift' ? setTable(n, it, e, nxt) : ''}
@@ -4114,6 +4226,21 @@ body.sh-over #sheet-root{z-index:35}
       ${anyFirst ? `<div class="banner y" style="margin-top:10px"><span class="ic">1</span><div><b>First time${it.exs.length > 1 ? ' on these' : ''}.</b> 2–3 quick feeler sets of 6, 1 min rest, going up each time until 10 reps leaves 3 in the tank. Log only your working sets.</div></div>` : ''}${exsHTML}
       ${allDone && ord.length ? `<div class="banner g"><span class="ic">✓</span><div><b>${it.exs.map(e => e.ex.short).join(' and ')} done.</b> ${idx < wo.items.length - 1 ? 'On to the next one.' : 'That was the last exercise.'}</div></div>` : ''}</div>`;
   }
+  function noteBlock(e, st) {
+    const t = E.note(e.id);
+    if (st.noteEd === e.id) return `<div class="pin ed"><label class="xs mu" for="note-${e.id}">Your note for ${esc(e.ex.short)}: seat, pin, grip, machine</label>
+      <textarea id="note-${e.id}" class="inp" rows="2" maxlength="${E.NOTE_MAX}" enterkeyhint="done" data-live="noteLive" data-id="${e.id}" placeholder="Seat 4, back pad 2, neutral grip">${esc(t)}</textarea>
+      <div class="row-flex" style="margin-top:8px"><span class="xs mu grow">Shows here every session.</span>${t ? `<button class="btn xs ghost" data-a="noteClear" data-id="${e.id}">Clear</button>` : ''}<button class="btn xs pri" data-a="noteDone">Done</button></div></div>`;
+    return t ? `<button class="pin" data-a="noteEdit" data-id="${e.id}" aria-label="Edit your note: ${esc(t)}">${U.I.pin}<span class="grow">${esc(t)}</span><span class="xs mu">Edit</span></button>` : '';
+  }
+  U.A.noteEdit = el => {
+    U.ov.st.noteEd = el.dataset.id; U.renderOv(true);
+    // Focus inside the tap itself, so Android opens the keyboard.
+    const ta = U.$(`#note-${el.dataset.id}`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  };
+  U.L.noteLive = el => { E.setNote(el.dataset.id, el.value); };
+  U.A.noteDone = () => { U.ov.st.noteEd = null; U.buzz(8); U.renderOv(true); };
+  U.A.noteClear = el => { E.setNote(el.dataset.id, ''); U.ov.st.noteEd = null; U.toast('Note cleared'); U.renderOv(true); };
   function holdBlock(n, e) {
     const L = E.day(n); L.holds = L.holds || {}; const d = L.holds[e.id] || 0;
     return `<div class="chips" style="margin-top:10px">${[0, 1, 2].map(k => `<button class="chipb ${k < d ? 'on' : ''}" style="min-width:76px;height:44px" data-a="holdSet" data-id="${e.id}" data-k="${k}">Hold ${k + 1}</button>`).join('')}</div><button class="btn xs" style="margin-top:8px" data-a="timer" data-l="Calf hold" data-s="30">${U.I.timer}0:30</button>`;
@@ -4132,8 +4259,8 @@ body.sh-over #sheet-root{z-index:35}
       return `<div class="st-row ${s ? 'on' : ''} ${isNx ? 'nx' : ''}">
         <span class="st-n">${i + 1}</span>
         <button class="st-pv" data-a="tPrev" data-k="${key}" ${pv && !s ? '' : 'disabled'} aria-label="Copy last time">${pv ? `${fw(E.convertWeight(pv.w, prevRec.u || u, u))} × ${pv.r}` : '–'}</button>
-        <input class="st-in" type="number" inputmode="decimal" min="0" step="0.5" value="${w}" placeholder="${s ? '' : fw(e.sug.w)}" data-live="tW" data-k="${key}" aria-label="Set ${i + 1} weight">
-        <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
+        <input class="st-in" type="number" inputmode="decimal" min="0" step="0.5" value="${w}" placeholder="${s ? '' : fw(e.sug.w)}" enterkeyhint="next" data-live="tW" data-k="${key}" aria-label="Set ${i + 1} weight">
+        <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" enterkeyhint="${s ? 'done' : 'go'}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
         <button class="st-ck ${s ? 'on' : ''}" data-a="tChk" data-id="${e.id}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${!!s}" aria-label="${s ? 'Undo' : 'Complete'} set ${i + 1}">${U.I.check}</button></div>`;
     }).join('');
     /* warm-up sets: not logged, shown until the first working set is ticked */

@@ -95,7 +95,10 @@
       L.gym = L.gym || {};
       // Clean up a stale start timestamp left over from an earlier peek when nothing was logged.
       if (L.gym.start && !hasGymActivity(n, wo, L) && Date.now() - L.gym.start > 4 * 3600000) { delete L.gym.start; E.save(); }
-      st.steps = steps(wo); st.i = Math.min(st.i || 0, st.steps.length - 1);
+      st.steps = steps(wo);
+      if (st.i === undefined) st.i = (!L.gym.done && L.gym.start && L.gym.step) || 0;
+      st.i = Math.min(st.i, st.steps.length - 1);
+      if (L.gym.start && !L.gym.done && L.gym.step !== st.i) { L.gym.step = st.i; E.save(); }
       const step = st.steps[st.i], col = s.col;
       const dots = st.steps.map((x, j) => `<i class="${j < st.i ? 'on' : j === st.i ? 'cur' : ''}"></i>`).join('');
       let body = '';
@@ -197,7 +200,8 @@
         <div class="target"><span><b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
         ${e.mode === 'skip' ? '' : `<div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">${first ? 'Start around' : 'Today'}</div><div class="w">${fw(e.sug.w)} ${e.sug.u}</div>${ex.perHand ? '<div class="xs mu">each hand</div>' : ''}</div><div class="grow sm tx2">${esc(e.sug.why)}${prevTxt ? `<div class="xs mu" style="margin-top:4px">${esc(prevTxt)}</div>` : ''}</div></div>`}
         ${notes}
-        <div class="row-flex" style="gap:14px"><button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide steps' : 'Show steps'}</button><button class="linkbtn" data-a="sheet" data-v="ex" data-arg="${e.id}|${n}">Full guide and muscles</button></div>
+        <div class="row-flex" style="gap:14px"><button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide steps' : 'Show steps'}</button><button class="linkbtn" data-a="sheet" data-v="ex" data-arg="${e.id}|${n}">Full guide and muscles</button>${!E.note(e.id) && st.noteEd !== e.id ? `<button class="linkbtn" data-a="noteEdit" data-id="${e.id}">Add note</button>` : ''}</div>
+        ${noteBlock(e, st)}
         ${cueOpen ? `<p class="tx2 sm"><b>Key cue:</b> ${esc(ex.cue)}</p>${U.stepsHTML(ex, true)}<p class="sm mu" style="margin-top:10px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
         ${e.mode === 'hold' ? holdBlock(n, e) : ''}${e.mode === 'skip' ? '<div class="empty">Skipped for the shoulder hold.</div>' : ''}
         ${e.mode === 'lift' ? setTable(n, it, e, nxt) : ''}
@@ -212,6 +216,21 @@
       ${anyFirst ? `<div class="banner y" style="margin-top:10px"><span class="ic">1</span><div><b>First time${it.exs.length > 1 ? ' on these' : ''}.</b> 2–3 quick feeler sets of 6, 1 min rest, going up each time until 10 reps leaves 3 in the tank. Log only your working sets.</div></div>` : ''}${exsHTML}
       ${allDone && ord.length ? `<div class="banner g"><span class="ic">✓</span><div><b>${it.exs.map(e => e.ex.short).join(' and ')} done.</b> ${idx < wo.items.length - 1 ? 'On to the next one.' : 'That was the last exercise.'}</div></div>` : ''}</div>`;
   }
+  function noteBlock(e, st) {
+    const t = E.note(e.id);
+    if (st.noteEd === e.id) return `<div class="pin ed"><label class="xs mu" for="note-${e.id}">Your note for ${esc(e.ex.short)}: seat, pin, grip, machine</label>
+      <textarea id="note-${e.id}" class="inp" rows="2" maxlength="${E.NOTE_MAX}" enterkeyhint="done" data-live="noteLive" data-id="${e.id}" placeholder="Seat 4, back pad 2, neutral grip">${esc(t)}</textarea>
+      <div class="row-flex" style="margin-top:8px"><span class="xs mu grow">Shows here every session.</span>${t ? `<button class="btn xs ghost" data-a="noteClear" data-id="${e.id}">Clear</button>` : ''}<button class="btn xs pri" data-a="noteDone">Done</button></div></div>`;
+    return t ? `<button class="pin" data-a="noteEdit" data-id="${e.id}" aria-label="Edit your note: ${esc(t)}">${U.I.pin}<span class="grow">${esc(t)}</span><span class="xs mu">Edit</span></button>` : '';
+  }
+  U.A.noteEdit = el => {
+    U.ov.st.noteEd = el.dataset.id; U.renderOv(true);
+    // Focus inside the tap itself, so Android opens the keyboard.
+    const ta = U.$(`#note-${el.dataset.id}`); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+  };
+  U.L.noteLive = el => { E.setNote(el.dataset.id, el.value); };
+  U.A.noteDone = () => { U.ov.st.noteEd = null; U.buzz(8); U.renderOv(true); };
+  U.A.noteClear = el => { E.setNote(el.dataset.id, ''); U.ov.st.noteEd = null; U.toast('Note cleared'); U.renderOv(true); };
   function holdBlock(n, e) {
     const L = E.day(n); L.holds = L.holds || {}; const d = L.holds[e.id] || 0;
     return `<div class="chips" style="margin-top:10px">${[0, 1, 2].map(k => `<button class="chipb ${k < d ? 'on' : ''}" style="min-width:76px;height:44px" data-a="holdSet" data-id="${e.id}" data-k="${k}">Hold ${k + 1}</button>`).join('')}</div><button class="btn xs" style="margin-top:8px" data-a="timer" data-l="Calf hold" data-s="30">${U.I.timer}0:30</button>`;
@@ -230,8 +249,8 @@
       return `<div class="st-row ${s ? 'on' : ''} ${isNx ? 'nx' : ''}">
         <span class="st-n">${i + 1}</span>
         <button class="st-pv" data-a="tPrev" data-k="${key}" ${pv && !s ? '' : 'disabled'} aria-label="Copy last time">${pv ? `${fw(E.convertWeight(pv.w, prevRec.u || u, u))} × ${pv.r}` : '–'}</button>
-        <input class="st-in" type="number" inputmode="decimal" min="0" step="0.5" value="${w}" placeholder="${s ? '' : fw(e.sug.w)}" data-live="tW" data-k="${key}" aria-label="Set ${i + 1} weight">
-        <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
+        <input class="st-in" type="number" inputmode="decimal" min="0" step="0.5" value="${w}" placeholder="${s ? '' : fw(e.sug.w)}" enterkeyhint="next" data-live="tW" data-k="${key}" aria-label="Set ${i + 1} weight">
+        <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" enterkeyhint="${s ? 'done' : 'go'}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
         <button class="st-ck ${s ? 'on' : ''}" data-a="tChk" data-id="${e.id}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${!!s}" aria-label="${s ? 'Undo' : 'Complete'} set ${i + 1}">${U.I.check}</button></div>`;
     }).join('');
     /* warm-up sets: not logged, shown until the first working set is ticked */
