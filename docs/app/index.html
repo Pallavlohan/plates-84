@@ -462,6 +462,14 @@ body.sh-over #sheet-root{z-index:35}
 .mist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mist li{display:grid;grid-template-columns:20px 1fr;gap:8px;color:var(--tx2);line-height:1.4}
 .mist li::before{content:'✕';color:#F0503C;font-weight:700;text-align:center}
+.st-in.ro{display:grid;place-items:center;background:transparent;border-color:transparent;color:var(--tx2);font-size:18px}
+.st-row.wu{background:color-mix(in srgb,var(--s2) 50%,transparent)}.st-row.wu .st-n{color:var(--warn,#F5C518);font-size:16px}
+.st-row.wu.on{opacity:.55;background:transparent}
+.st-pl{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 12px;min-height:48px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--tx);font:600 15px var(--fb);text-align:left}
+.st-pl svg{width:18px;height:18px;stroke:var(--mu);fill:none;stroke-width:2}
+.pc-bar svg{display:block;width:100%;height:auto}
+.pcdot{width:16px;height:16px;border-radius:4px;flex:none}
+.st-row.wu .st-pv{text-decoration:none;color:var(--mu)}
 
 </style>
 </head>
@@ -518,7 +526,7 @@ body.sh-over #sheet-root{z-index:35}
 
   /* exercises */
   D.EX = {
-    legpress: { name: '45° Leg Press', short: 'Leg press', rig: 'legpress', step: 'leg', perHand: false, muscles: 'Quads and glutes',
+    legpress: { name: '45° Leg Press', short: 'Leg press', rig: 'legpress', step: 'leg', perHand: false, plates: true, muscles: 'Quads and glutes',
       cue: 'Feet low-to-middle on the platform. Lower until your knees are deeply bent without your tailbone curling up, then drive through your whole foot.',
       alt: 'Hack squat or seated leg press. Sore ankle: feet higher.', start: { kg: 60, lb: 90 }, startTxt: '20 kg plate each side, then add 10–20 kg a side (45 lb plate each side). Plates only, never the sled.', log: 'Log plates only, or plates plus sled, never mixed.' },
     inclinedb: { name: '30° Incline Dumbbell Press', short: 'Incline DB press', rig: 'inclinedb', step: 'upper', perHand: true, muscles: 'Upper chest, front delts, triceps',
@@ -530,7 +538,7 @@ body.sh-over #sheet-root{z-index:35}
     legcurl: { name: 'Seated Leg Curl', short: 'Leg curl', rig: 'legcurl', step: 'small', perHand: false, muscles: 'Hamstrings',
       cue: 'Knee lined up with the machine’s pivot, thigh pad clamped tight. Pause 1 s with your legs straight.',
       alt: 'Lying leg curl.', start: { kg: 25, lb: 50 }, startTxt: 'Very light to start.' },
-    lpcalf: { name: 'Calf Raise on the Leg Press', short: 'Leg-press calf raise', rig: 'lpcalf', step: 'leg', perHand: false, muscles: 'Calves',
+    lpcalf: { name: 'Calf Raise on the Leg Press', short: 'Leg-press calf raise', rig: 'lpcalf', step: 'leg', perHand: false, plates: true, muscles: 'Calves',
       cue: 'Knees straight but not locked. Let your heels drop deep, pause 1 s, press through the ball of the big toe.',
       alt: 'Seated calf raise. Sore ankle: 3 × 30 s calf hold.', start: { kg: 40, lb: 90 }, startTxt: 'Very light to start.' },
     ohtri: { name: 'Overhead Cable Triceps Extension', short: 'Overhead triceps', rig: 'ohtri', step: 'small', perHand: false, muscles: 'Triceps, long head',
@@ -2362,6 +2370,34 @@ body.sh-over #sheet-root{z-index:35}
       return w;
     }).sort((a, b) => b.n - a.n);
   };
+  /* plate calculator: plates per side, largest first. bar = weight that isn't plates (0 for a plates-only leg press) */
+  E.PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+  E.plateLoad = (total, u, bar, avail) => {
+    bar = bar || 0; avail = avail || E.PLATES[u] || E.PLATES.kg;
+    const side = Math.max(0, (total - bar) / 2), plates = [];
+    let rest = side;
+    avail.forEach(p => { while (rest >= p - 1e-6) { plates.push(p); rest -= p; } });
+    rest = Math.round(rest * 100) / 100;
+    return { side, plates, left: rest * 2, low: total < bar };
+  };
+  /* warm-up sets before the working weight w. First lift of the day: half × 6, then ¾ × 3.
+     Later big lifts: one primer at 60 % × 5. Small isolation moves: none (the first working set warms them). */
+  E.warmupSets = (w, u, type, first) => {
+    if (!(w > 0)) return [];
+    const step = E.stepFor(type, u), r = x => Math.max(0, Math.round(x / step) * step);
+    const plan = first ? [[0.5, 6], [0.75, 3]] : type === 'small' ? [] : [[0.6, 5]];
+    const out = [];
+    plan.forEach(([f, reps]) => { const x = r(w * f); if (x > 0 && x < w && !out.some(o => o.w === x)) out.push({ w: x, r: reps }); });
+    return out;
+  };
+  /* muscles a logged workout trained: primary from every lift done, secondary minus those */
+  E.workoutMuscles = n => {
+    const ids = Object.keys(S.hist).filter(id => (S.hist[id] || []).some(h => h.d === n && h.sets && h.sets.length));
+    const prim = [], sec = [];
+    ids.forEach(id => { const x = D.EX[id]; if (!x) return; (x.prim || []).forEach(k => { if (!prim.includes(k)) prim.push(k); }); });
+    ids.forEach(id => { const x = D.EX[id]; if (!x) return; (x.sec || []).forEach(k => { if (!prim.includes(k) && !sec.includes(k)) sec.push(k); }); });
+    return { prim, sec, ids };
+  };
   E.prs = () => {
     const out = [];
     Object.keys(S.hist).forEach(id => {
@@ -3371,7 +3407,7 @@ body.sh-over #sheet-root{z-index:35}
     const n = nextOf(k), wo = E.workout(n), col = k === 'A' ? 'a' : 'b';
     const lead = k === 'A' ? 'Full body. Day 1 is Gym A, then it alternates with B. About 55–60 minutes in weeks 1–4 and 65–70 once jumps start.' : 'Full body, alternating with A. Same length as Gym A. First one is Day 4.';
     const rirRow = [['Week 1', '3', [1]], ['Weeks 2–4', '2', [2, 3, 4]], ['Weeks 5 and 7', '2 big, 1 small', [5, 7]], ['Week 6', '4, easy week', [6]], ['Weeks 8–11', '1', [8, 9, 10, 11]], ['Week 12', '3', [12]]];
-    return `<p class="lead" style="margin-top:14px">${lead}</p><p class="xs mu" style="margin-top:6px">Sets and reps shown for Day ${n}, week ${wo.w}.</p>
+    return `<p class="lead" style="margin-top:14px">${lead}</p><p class="xs mu" style="margin-top:6px">Sets and reps shown for Day ${n}, week ${wo.w}.</p><button class="btn xs" style="margin-top:10px" data-a="sheet" data-v="plates" data-arg="">Plate calculator</button>
       <div class="sec"><h2>Warm-up, 7 minutes</h2><div class="list">${D.WARMUP.map((x, i) => `<div class="li"><div class="n">${i + 1}</div>${x.rig ? `<div class="fig">${U.rig(x.rig, 'warm', '', 30)}</div>` : '<div class="fig" style="display:grid;place-items:center;height:60px" ><span class="num mu" style="font-size:22px">½ ¾</span></div>'}<div class="grow"><div class="t">${esc(x.name)}</div>${x.how ? `<div class="s">${esc(x.how)}</div>` : ''}</div></div>`).join('')}</div></div>
       <div class="sec"><h2>Then the power block</h2><p class="lead">On the first two gym days of each week. This week: ${esc(D.WEEKS[wo.w].power)}</p></div>
       <div class="sec"><h2>Exercises</h2><div class="list">${wo.items.map(it => it.exs.map(e => exRow(e, n, col)).join('') + (it.pair ? `<div class="xs mu" style="padding:6px 0 10px 38px;border-bottom:1px solid var(--line)">Pair: alternate one set of each, ${mmss(it.rest)} rest in between.</div>` : '')).join('')}</div>
@@ -3488,6 +3524,7 @@ body.sh-over #sheet-root{z-index:35}
     const prIds = E.prs().filter(p => p.d === n).map(p => p.id);
     return { title: `${esc(E.session(n).name)}, Day ${n}`, body: `<p class="mu sm">${E.fmtDate(n, true)}${w.done ? '' : ' · not finished'}</p>
       <div class="stats"><div class="stat"><div class="num">${w.mins || '–'}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${w.sets}</div><div class="lb">sets</div></div><div class="stat"><div class="num">${U.fmtK(E.fromKg(w.vol, wUnit()))}</div><div class="lb">${wUnit()} volume</div></div><div class="stat"><div class="num">${w.prs}</div><div class="lb">PRs</div></div></div>
+      ${(() => { const m = E.workoutMuscles(n); return m.prim.length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:8px">Muscles trained</h2>${U.musclesHTML(m, w.k === 'A' ? 'a' : 'b')}</div>` : ''; })()}
       ${exs.map(x => { const ex = D.EX[x.id]; return `<div class="sec" style="margin-top:14px"><div class="row-flex" data-a="sheet" data-v="ex" data-arg="${x.id}|${n}"><h2 class="h3 grow">${esc(ex.name)}</h2>${prIds.includes(x.id) ? '<span class="tag" style="background:var(--ok);color:#06130B">PR</span>' : ''}${U.I.chev}</div>
         <table class="t" style="margin-top:6px"><tbody>${x.h.sets.map((st, i) => `<tr><td class="mu" style="width:44px">${i + 1}</td><td>${fw(st.w)} ${x.h.u}${ex.perHand ? ' each' : ''} × ${st.r}</td><td class="r mu">${st.rir !== undefined ? `${st.rir} left` : ''}${st.ank ? `, ankle ${st.ank}` : ''}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}` };
   };
@@ -3676,6 +3713,46 @@ body.sh-over #sheet-root{z-index:35}
     });
     return `<svg viewBox="0 0 320 100" role="img" aria-label="Barbell loaded to ${kg} kg"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
   };
+  /* plate calculator */
+  const PCOL = ['#E5484D', '#3E7BFA', '#F5C518', '#33C47A', '#E8ECF2', '#5E6A7E', '#B9C2CF'];
+  U.plateSVG = (plates, u) => {
+    const avail = E.PLATES[u] || E.PLATES.kg, big = avail[0];
+    let R = '', Lf = '', off = 0;
+    plates.forEach(w => {
+      const k = avail.indexOf(w), h = Math.max(30, 92 * Math.sqrt(w / big)), wd = Math.max(6, 13 * Math.sqrt(w / big) + 2), y = (100 - h) / 2, c = PCOL[k] || PCOL[6];
+      R += `<rect x="${(258 + off).toFixed(1)}" y="${y.toFixed(1)}" width="${wd.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`;
+      Lf += `<rect x="${(62 - off - wd).toFixed(1)}" y="${y.toFixed(1)}" width="${wd.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`;
+      off += wd + 2;
+    });
+    return `<svg viewBox="0 0 320 100" role="img" aria-label="Plates: ${plates.join(', ')} ${u} each side"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
+  };
+  const BARS = { kg: [[0, 'None (leg press)'], [20, 'Barbell 20'], [15, 'Bar 15'], [10, 'EZ bar 10']], lb: [[0, 'None (leg press)'], [45, 'Barbell 45'], [35, 'Bar 35'], [25, 'EZ bar 25']] };
+  const pcOut = () => {
+    const pc = U.draft.pc, r = E.plateLoad(pc.w || 0, pc.u, pc.bar), avail = E.PLATES[pc.u];
+    if (!(pc.w > 0)) return '<div class="empty">Type a total weight.</div>';
+    if (r.low) return `<div class="note">That’s less than the bar (${pc.bar} ${pc.u}).</div>`;
+    const counts = avail.map(p => [p, r.plates.filter(x => x === p).length]).filter(x => x[1]);
+    return `<div class="pc-bar" style="margin-top:6px">${U.plateSVG(r.plates, pc.u)}</div>
+      <div class="h3" style="margin-top:10px;text-align:center">${r.plates.length ? r.plates.map(fw).join(' + ') : 'No plates'} <span class="mu sm">${pc.u} each side</span></div>
+      <div class="list" style="margin-top:10px">${counts.map(([p, c]) => `<div class="li"><span class="pcdot" style="background:${PCOL[avail.indexOf(p)]}"></span><div class="grow"><div class="t">${fw(p)} ${pc.u}</div></div><div class="num" style="font-size:20px">${c} <span class="mu sm">a side</span></div></div>`).join('')}</div>
+      ${r.left ? `<div class="note" style="margin-top:10px">${fw(r.left)} ${pc.u} can’t be made with standard plates. Closest: ${fw(pc.w - r.left)} ${pc.u}.</div>` : ''}
+      <p class="xs mu" style="margin-top:10px">Total ${fw(pc.w)} ${pc.u} = ${pc.bar ? `bar ${pc.bar} + ` : ''}${fw(r.side)} each side.</p>`;
+  };
+  U.SH.plates = arg => {
+    const [w, u, bar] = String(arg || '').split('|');
+    if (!U.draft.pc || arg !== U.draft.pcArg) U.draft.pc = { w: +w || 0, u: u || S().unit, bar: bar !== undefined && bar !== '' ? +bar : 0 };
+    U.draft.pcArg = arg;
+    const pc = U.draft.pc;
+    return { title: 'Plate calculator', body: `
+      <div class="row-flex" style="gap:10px;align-items:flex-end"><div class="grow"><div class="xs mu" style="margin-bottom:4px">Total weight</div><input class="inp" style="width:100%;font-size:22px" type="number" inputmode="decimal" min="0" step="0.5" value="${pc.w || ''}" data-live="pcW" aria-label="Total weight"></div>
+        <div class="chips">${['kg', 'lb'].map(x => `<button class="chipb ${pc.u === x ? 'on' : ''}" data-a="pcU" data-v="${x}" aria-pressed="${pc.u === x}">${x}</button>`).join('')}</div></div>
+      <div class="xs mu" style="margin:12px 0 4px">Bar</div><div class="chips">${BARS[pc.u].map(([b, l]) => `<button class="chipb sm ${pc.bar === b ? 'on' : ''}" data-a="pcBar" data-v="${b}" aria-pressed="${pc.bar === b}">${l}</button>`).join('')}</div>
+      <div id="pcOut" style="margin-top:12px">${pcOut()}</div>
+      <p class="xs mu" style="margin-top:12px">Your leg press is logged as plates only, so pick “None”. The sled’s own weight isn’t counted.</p>` };
+  };
+  U.L.pcW = el => { U.draft.pc.w = Math.max(0, parseFloat(el.value) || 0); const o = document.getElementById('pcOut'); if (o) o.innerHTML = pcOut(); };
+  U.A.pcU = el => { const pc = U.draft.pc, nu = el.dataset.v; if (nu === pc.u) return; pc.w = E.convertWeight(pc.w, pc.u, nu); const bi = BARS[pc.u].findIndex(b => b[0] === pc.bar); pc.u = nu; pc.bar = BARS[nu][Math.max(0, bi)][0]; U.renderSheet(true); };
+  U.A.pcBar = el => { U.draft.pc.bar = +el.dataset.v; U.renderSheet(true); };
   U.V.me = () => {
     const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, st = sum.streak, best = sum.bestStreak, prs = sum.prs, got = sum.badges;
     const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
@@ -3707,7 +3784,7 @@ body.sh-over #sheet-root{z-index:35}
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.4. Everything stays on your phone.</p></div>
+      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.5. Everything stays on your phone.</p></div>
     </div>`;
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };
@@ -4059,8 +4136,17 @@ body.sh-over #sheet-root{z-index:35}
         <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
         <button class="st-ck ${s ? 'on' : ''}" data-a="tChk" data-id="${e.id}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${!!s}" aria-label="${s ? 'Undo' : 'Complete'} set ${i + 1}">${U.I.check}</button></div>`;
     }).join('');
+    /* warm-up sets: not logged, shown until the first working set is ticked */
+    const st = U.ov.st, wo = E.workout(n), firstLift = wo && wo.items[0].exs[0].id === e.id;
+    const d0 = draft(e, Math.min(nextI, e.sets - 1), n), workW = rec && done.length ? done[done.length - 1].w : (d0.blank ? e.sug.w : d0.w);
+    st.wu = st.wu || {}; const wuOn = st.wu[e.id] || (st.wu[e.id] = []);
+    const wus = !e.sug.first && !done.length ? E.warmupSets(workW, u, e.ex.step, firstLift) : [];
+    const wuRows = wus.map((x, i) => `<div class="st-row wu ${wuOn[i] ? 'on' : ''}"><span class="st-n">W</span><span class="st-pv">Warm-up</span><span class="st-in ro">${fw(x.w)}</span><span class="st-in ro">${x.r}</span><button class="st-ck ${wuOn[i] ? 'on' : ''}" data-a="tWu" data-id="${e.id}" data-i="${i}" aria-pressed="${!!wuOn[i]}" aria-label="Warm-up set ${i + 1} done">${U.I.check}</button></div>`).join('');
+    const pl = e.ex.plates && workW > 0 ? E.plateLoad(workW, u, 0) : null;
+    const plLine = pl ? `<button class="st-pl" data-a="sheet" data-v="plates" data-arg="${workW}|${u}|0"><span class="xs mu">Load each side</span><b>${pl.plates.length ? pl.plates.map(fw).join(' + ') : 'nothing'}</b>${pl.left ? `<span class="xs mu"> (${fw(pl.left)} ${u} short)</span>` : ''}<span class="grow"></span>${U.I.chev}</button>` : '';
     return `<div class="st" role="group" aria-label="${esc(e.ex.short)} sets">
-      <div class="st-row st-h"><span>Set</span><span>Previous</span><button class="st-u" data-a="tUnit" data-id="${e.id}" aria-label="Switch unit, now ${u}">${u}${e.ex.perHand ? ' each' : ''} ⇄</button><span>Reps</span><span>✓</span></div>${rows}</div>
+      <div class="st-row st-h"><span>Set</span><span>Previous</span><button class="st-u" data-a="tUnit" data-id="${e.id}" aria-label="Switch unit, now ${u}">${u}${e.ex.perHand ? ' each' : ''} ⇄</button><span>Reps</span><span>✓</span></div>${wuRows}${rows}</div>${plLine}
+      ${wus.length ? `<div class="xs mu" style="margin-top:6px">W = warm-up sets, not logged. ${firstLift ? 'First lift of the day: two ramp sets.' : 'One light primer set for this movement.'}</div>` : ''}
       <div class="st-eff"><span class="xs mu">Reps left in the tank <b>(aim ${e.rir})</b></span><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb sm ${eff.rir === x ? 'on' : ''}" data-a="tEff" data-id="${e.id}" data-f="rir" data-v="${x}" aria-pressed="${eff.rir === x}">${x === 4 ? '4+' : x}</button>`).join('')}</div>
       <span class="xs mu">Ankle pain 0–10</span><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb sm ${eff.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="tEff" data-id="${e.id}" data-f="ank" data-v="${x}" aria-pressed="${eff.ank === x}">${x === 5 ? '5+' : x}</button>`).join('')}</div>
       <span class="xs mu">Applies to the next set you tick. Tap Previous to copy last time.</span></div>`;
@@ -4084,6 +4170,7 @@ body.sh-over #sheet-root{z-index:35}
     const pv = (E.history(id, n).slice(-1)[0] || {}), ps = pv.sets && pv.sets[i]; if (!ps) return;
     const d = draft(e, i, n); d.w = E.convertWeight(ps.w, pv.u || d.u, d.u); d.r = ps.r; d.blank = false; U.buzz(8); U.renderOv(true);
   };
+  U.A.tWu = el => { const st = U.ov.st, id = el.dataset.id, i = +el.dataset.i; st.wu = st.wu || {}; const a = st.wu[id] || (st.wu[id] = []); a[i] = !a[i]; if (a[i]) { touchGymStart(U.ov.arg.n); U.buzz(10); } U.renderOv(true); };
   U.A.tEff = el => { const [e] = findEx(el.dataset.id, U.ov.arg.n); if (!e) return; const f = effOf(e, U.ov.arg.n); f[el.dataset.f] = +el.dataset.v; if (el.dataset.f === 'ank') U.ov.st.ank = +el.dataset.v; U.renderOv(true); };
   U.A.tUnit = el => {
     const n = U.ov.arg.n, id = el.dataset.id, [e] = findEx(id, n); if (!e) return;
@@ -4212,7 +4299,9 @@ body.sh-over #sheet-root{z-index:35}
     const planned = wo.items.reduce((a, it) => a + it.exs.reduce((b, e) => b + (e.mode === 'lift' ? e.sets : 0), 0), 0);
     return `<div class="page" style="text-align:center;padding-top:26px"><div class="pl ${E.session(n).col}" style="width:120px;height:120px;margin:0 auto"><span class="num" style="font-size:44px">${n}</span></div>
       <div class="ex-name" style="margin-top:16px">${L.gym.done ? 'Session saved' : 'Session summary'}</div>
-      <div class="stats" style="text-align:left"><div class="stat"><div class="num">${mins}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${sets}<span class="mu" style="font-size:15px">/${planned}</span></div><div class="lb">sets logged</div></div><div class="stat"><div class="num">${U.fmtK(vol)}</div><div class="lb">kg moved</div></div></div>
+      <div class="stats" style="text-align:left"><div class="stat"><div class="num">${mins}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${sets}<span class="mu" style="font-size:15px">/${planned}</span></div><div class="lb">sets logged</div></div><div class="stat"><div class="num">${U.fmtK(E.fromKg(vol, S().unit))}</div><div class="lb">${S().unit} moved</div></div></div>
+      ${(() => { const prev = E.workoutLog().find(w => w.n < n && w.k === wo.k && w.vol > 0); if (!prev || !vol) return ''; const pct = Math.round((vol / prev.vol - 1) * 100); return `<p class="sm" style="margin-top:10px;color:${pct >= 0 ? 'var(--ok)' : 'var(--mu)'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% volume vs your last ${esc(E.session(prev.n).name)} (Day ${prev.n})</p>`; })()}
+      ${(() => { const m = E.workoutMuscles(n); return m.prim.length ? `<div class="sec" style="text-align:left;margin-top:16px"><h2 class="h3" style="margin-bottom:8px">Muscles trained</h2>${U.musclesHTML(m, wo.k === 'A' ? 'a' : 'b')}</div>` : ''; })()}
       ${prs.length ? `<div class="note g" style="text-align:left;margin-top:12px"><b>${prs.length} PR${prs.length > 1 ? 's' : ''} today.</b> ${prs.map(p => `${esc(D.EX[p.id].short)} (${U.f1(p.e)} kg est. max)`).join(', ')}</div>` : ''}
       ${sets < planned ? `<p class="sm mu" style="margin-top:12px">${planned - sets} planned set${planned - sets > 1 ? 's' : ''} not logged. That’s fine if you had to cut it short; the next session adjusts.</p>` : ''}
       <p class="sm tx2" style="margin-top:12px">Next time’s weights are already worked out on every exercise.</p>

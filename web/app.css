@@ -419,3 +419,11 @@ body.sh-over #sheet-root{z-index:35}
 .mist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mist li{display:grid;grid-template-columns:20px 1fr;gap:8px;color:var(--tx2);line-height:1.4}
 .mist li::before{content:'✕';color:#F0503C;font-weight:700;text-align:center}
+.st-in.ro{display:grid;place-items:center;background:transparent;border-color:transparent;color:var(--tx2);font-size:18px}
+.st-row.wu{background:color-mix(in srgb,var(--s2) 50%,transparent)}.st-row.wu .st-n{color:var(--warn,#F5C518);font-size:16px}
+.st-row.wu.on{opacity:.55;background:transparent}
+.st-pl{display:flex;align-items:center;gap:10px;width:100%;margin-top:8px;padding:10px 12px;min-height:48px;border-radius:12px;background:var(--s1);border:1px solid var(--line);color:var(--tx);font:600 15px var(--fb);text-align:left}
+.st-pl svg{width:18px;height:18px;stroke:var(--mu);fill:none;stroke-width:2}
+.pc-bar svg{display:block;width:100%;height:auto}
+.pcdot{width:16px;height:16px;border-radius:4px;flex:none}
+.st-row.wu .st-pv{text-decoration:none;color:var(--mu)}

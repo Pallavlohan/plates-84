@@ -240,4 +240,29 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   });
   ok(Body.map(['quads'], ['hams']).includes('class="mp"'), 'muscle map marks primary muscles');
 }
+// plate calculator, warm-up sets, workout muscles
+{
+  const a = E.plateLoad(60, 'kg');
+  ok(a.side === 30 && JSON.stringify(a.plates) === '[25,5]' && a.left === 0, 'plates-only 60 kg = 25 + 5 a side ' + JSON.stringify(a));
+  const b = E.plateLoad(100, 'kg', 20);
+  ok(b.side === 40 && JSON.stringify(b.plates) === '[25,15]', 'barbell 100 kg = 25 + 15 a side ' + JSON.stringify(b));
+  const c = E.plateLoad(135, 'lb', 45);
+  ok(JSON.stringify(c.plates) === '[45]' && c.left === 0, '135 lb = one 45 a side');
+  const d = E.plateLoad(63, 'kg');
+  ok(d.left > 0 && d.left < 2.5, 'odd weight reports what cannot be loaded ' + JSON.stringify(d));
+  ok(E.plateLoad(10, 'kg', 20).low, 'below the bar is flagged');
+  const w1 = E.warmupSets(60, 'kg', 'leg', true);
+  ok(JSON.stringify(w1) === '[{"w":30,"r":6},{"w":45,"r":3}]', 'first lift ramps half x6 then 3/4 x3 ' + JSON.stringify(w1));
+  const w2 = E.warmupSets(80, 'lb', 'upper', false);
+  ok(w2.length === 1 && w2[0].w === 50 && w2[0].r === 5, 'later big lift gets one 60% primer ' + JSON.stringify(w2));
+  ok(E.warmupSets(15, 'lb', 'small', false).length === 0, 'small lifts get no warm-up sets');
+  ok(E.warmupSets(0, 'kg', 'leg', true).length === 0, 'no warm-up with no weight');
+  E.reset();
+  E.saveExercise(1, 'legpress', { d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 60, r: 10 }] });
+  E.saveExercise(1, 'pulldown', { d: 1, u: 'kg', lo: 8, hi: 12, target: 3, sets: [{ w: 35, r: 10 }] });
+  const m = E.workoutMuscles(1);
+  ok(m.prim.includes('quads') && m.prim.includes('lats') && m.sec.includes('biceps') && !m.sec.includes('quads'), 'workoutMuscles merges lifts ' + JSON.stringify(m));
+  ok(E.workoutMuscles(2).prim.length === 0, 'no muscles on a day with no sets');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');

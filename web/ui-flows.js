@@ -234,8 +234,17 @@
         <input class="st-in" type="number" inputmode="numeric" min="0" step="1" value="${r}" data-live="tR" data-k="${key}" aria-label="Set ${i + 1} reps">
         <button class="st-ck ${s ? 'on' : ''}" data-a="tChk" data-id="${e.id}" data-i="${i}" ${can ? '' : 'disabled'} aria-pressed="${!!s}" aria-label="${s ? 'Undo' : 'Complete'} set ${i + 1}">${U.I.check}</button></div>`;
     }).join('');
+    /* warm-up sets: not logged, shown until the first working set is ticked */
+    const st = U.ov.st, wo = E.workout(n), firstLift = wo && wo.items[0].exs[0].id === e.id;
+    const d0 = draft(e, Math.min(nextI, e.sets - 1), n), workW = rec && done.length ? done[done.length - 1].w : (d0.blank ? e.sug.w : d0.w);
+    st.wu = st.wu || {}; const wuOn = st.wu[e.id] || (st.wu[e.id] = []);
+    const wus = !e.sug.first && !done.length ? E.warmupSets(workW, u, e.ex.step, firstLift) : [];
+    const wuRows = wus.map((x, i) => `<div class="st-row wu ${wuOn[i] ? 'on' : ''}"><span class="st-n">W</span><span class="st-pv">Warm-up</span><span class="st-in ro">${fw(x.w)}</span><span class="st-in ro">${x.r}</span><button class="st-ck ${wuOn[i] ? 'on' : ''}" data-a="tWu" data-id="${e.id}" data-i="${i}" aria-pressed="${!!wuOn[i]}" aria-label="Warm-up set ${i + 1} done">${U.I.check}</button></div>`).join('');
+    const pl = e.ex.plates && workW > 0 ? E.plateLoad(workW, u, 0) : null;
+    const plLine = pl ? `<button class="st-pl" data-a="sheet" data-v="plates" data-arg="${workW}|${u}|0"><span class="xs mu">Load each side</span><b>${pl.plates.length ? pl.plates.map(fw).join(' + ') : 'nothing'}</b>${pl.left ? `<span class="xs mu"> (${fw(pl.left)} ${u} short)</span>` : ''}<span class="grow"></span>${U.I.chev}</button>` : '';
     return `<div class="st" role="group" aria-label="${esc(e.ex.short)} sets">
-      <div class="st-row st-h"><span>Set</span><span>Previous</span><button class="st-u" data-a="tUnit" data-id="${e.id}" aria-label="Switch unit, now ${u}">${u}${e.ex.perHand ? ' each' : ''} ⇄</button><span>Reps</span><span>✓</span></div>${rows}</div>
+      <div class="st-row st-h"><span>Set</span><span>Previous</span><button class="st-u" data-a="tUnit" data-id="${e.id}" aria-label="Switch unit, now ${u}">${u}${e.ex.perHand ? ' each' : ''} ⇄</button><span>Reps</span><span>✓</span></div>${wuRows}${rows}</div>${plLine}
+      ${wus.length ? `<div class="xs mu" style="margin-top:6px">W = warm-up sets, not logged. ${firstLift ? 'First lift of the day: two ramp sets.' : 'One light primer set for this movement.'}</div>` : ''}
       <div class="st-eff"><span class="xs mu">Reps left in the tank <b>(aim ${e.rir})</b></span><div class="chips">${[0, 1, 2, 3, 4].map(x => `<button class="chipb sm ${eff.rir === x ? 'on' : ''}" data-a="tEff" data-id="${e.id}" data-f="rir" data-v="${x}" aria-pressed="${eff.rir === x}">${x === 4 ? '4+' : x}</button>`).join('')}</div>
       <span class="xs mu">Ankle pain 0–10</span><div class="chips">${[0, 1, 2, 3, 4, 5].map(x => `<button class="chipb sm ${eff.ank === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="tEff" data-id="${e.id}" data-f="ank" data-v="${x}" aria-pressed="${eff.ank === x}">${x === 5 ? '5+' : x}</button>`).join('')}</div>
       <span class="xs mu">Applies to the next set you tick. Tap Previous to copy last time.</span></div>`;
@@ -259,6 +268,7 @@
     const pv = (E.history(id, n).slice(-1)[0] || {}), ps = pv.sets && pv.sets[i]; if (!ps) return;
     const d = draft(e, i, n); d.w = E.convertWeight(ps.w, pv.u || d.u, d.u); d.r = ps.r; d.blank = false; U.buzz(8); U.renderOv(true);
   };
+  U.A.tWu = el => { const st = U.ov.st, id = el.dataset.id, i = +el.dataset.i; st.wu = st.wu || {}; const a = st.wu[id] || (st.wu[id] = []); a[i] = !a[i]; if (a[i]) { touchGymStart(U.ov.arg.n); U.buzz(10); } U.renderOv(true); };
   U.A.tEff = el => { const [e] = findEx(el.dataset.id, U.ov.arg.n); if (!e) return; const f = effOf(e, U.ov.arg.n); f[el.dataset.f] = +el.dataset.v; if (el.dataset.f === 'ank') U.ov.st.ank = +el.dataset.v; U.renderOv(true); };
   U.A.tUnit = el => {
     const n = U.ov.arg.n, id = el.dataset.id, [e] = findEx(id, n); if (!e) return;
@@ -387,7 +397,9 @@
     const planned = wo.items.reduce((a, it) => a + it.exs.reduce((b, e) => b + (e.mode === 'lift' ? e.sets : 0), 0), 0);
     return `<div class="page" style="text-align:center;padding-top:26px"><div class="pl ${E.session(n).col}" style="width:120px;height:120px;margin:0 auto"><span class="num" style="font-size:44px">${n}</span></div>
       <div class="ex-name" style="margin-top:16px">${L.gym.done ? 'Session saved' : 'Session summary'}</div>
-      <div class="stats" style="text-align:left"><div class="stat"><div class="num">${mins}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${sets}<span class="mu" style="font-size:15px">/${planned}</span></div><div class="lb">sets logged</div></div><div class="stat"><div class="num">${U.fmtK(vol)}</div><div class="lb">kg moved</div></div></div>
+      <div class="stats" style="text-align:left"><div class="stat"><div class="num">${mins}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${sets}<span class="mu" style="font-size:15px">/${planned}</span></div><div class="lb">sets logged</div></div><div class="stat"><div class="num">${U.fmtK(E.fromKg(vol, S().unit))}</div><div class="lb">${S().unit} moved</div></div></div>
+      ${(() => { const prev = E.workoutLog().find(w => w.n < n && w.k === wo.k && w.vol > 0); if (!prev || !vol) return ''; const pct = Math.round((vol / prev.vol - 1) * 100); return `<p class="sm" style="margin-top:10px;color:${pct >= 0 ? 'var(--ok)' : 'var(--mu)'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct)}% volume vs your last ${esc(E.session(prev.n).name)} (Day ${prev.n})</p>`; })()}
+      ${(() => { const m = E.workoutMuscles(n); return m.prim.length ? `<div class="sec" style="text-align:left;margin-top:16px"><h2 class="h3" style="margin-bottom:8px">Muscles trained</h2>${U.musclesHTML(m, wo.k === 'A' ? 'a' : 'b')}</div>` : ''; })()}
       ${prs.length ? `<div class="note g" style="text-align:left;margin-top:12px"><b>${prs.length} PR${prs.length > 1 ? 's' : ''} today.</b> ${prs.map(p => `${esc(D.EX[p.id].short)} (${U.f1(p.e)} kg est. max)`).join(', ')}</div>` : ''}
       ${sets < planned ? `<p class="sm mu" style="margin-top:12px">${planned - sets} planned set${planned - sets > 1 ? 's' : ''} not logged. That’s fine if you had to cut it short; the next session adjusts.</p>` : ''}
       <p class="sm tx2" style="margin-top:12px">Next time’s weights are already worked out on every exercise.</p>

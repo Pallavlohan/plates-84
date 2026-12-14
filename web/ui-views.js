@@ -335,7 +335,7 @@
     const n = nextOf(k), wo = E.workout(n), col = k === 'A' ? 'a' : 'b';
     const lead = k === 'A' ? 'Full body. Day 1 is Gym A, then it alternates with B. About 55–60 minutes in weeks 1–4 and 65–70 once jumps start.' : 'Full body, alternating with A. Same length as Gym A. First one is Day 4.';
     const rirRow = [['Week 1', '3', [1]], ['Weeks 2–4', '2', [2, 3, 4]], ['Weeks 5 and 7', '2 big, 1 small', [5, 7]], ['Week 6', '4, easy week', [6]], ['Weeks 8–11', '1', [8, 9, 10, 11]], ['Week 12', '3', [12]]];
-    return `<p class="lead" style="margin-top:14px">${lead}</p><p class="xs mu" style="margin-top:6px">Sets and reps shown for Day ${n}, week ${wo.w}.</p>
+    return `<p class="lead" style="margin-top:14px">${lead}</p><p class="xs mu" style="margin-top:6px">Sets and reps shown for Day ${n}, week ${wo.w}.</p><button class="btn xs" style="margin-top:10px" data-a="sheet" data-v="plates" data-arg="">Plate calculator</button>
       <div class="sec"><h2>Warm-up, 7 minutes</h2><div class="list">${D.WARMUP.map((x, i) => `<div class="li"><div class="n">${i + 1}</div>${x.rig ? `<div class="fig">${U.rig(x.rig, 'warm', '', 30)}</div>` : '<div class="fig" style="display:grid;place-items:center;height:60px" ><span class="num mu" style="font-size:22px">½ ¾</span></div>'}<div class="grow"><div class="t">${esc(x.name)}</div>${x.how ? `<div class="s">${esc(x.how)}</div>` : ''}</div></div>`).join('')}</div></div>
       <div class="sec"><h2>Then the power block</h2><p class="lead">On the first two gym days of each week. This week: ${esc(D.WEEKS[wo.w].power)}</p></div>
       <div class="sec"><h2>Exercises</h2><div class="list">${wo.items.map(it => it.exs.map(e => exRow(e, n, col)).join('') + (it.pair ? `<div class="xs mu" style="padding:6px 0 10px 38px;border-bottom:1px solid var(--line)">Pair: alternate one set of each, ${mmss(it.rest)} rest in between.</div>` : '')).join('')}</div>
@@ -452,6 +452,7 @@
     const prIds = E.prs().filter(p => p.d === n).map(p => p.id);
     return { title: `${esc(E.session(n).name)}, Day ${n}`, body: `<p class="mu sm">${E.fmtDate(n, true)}${w.done ? '' : ' · not finished'}</p>
       <div class="stats"><div class="stat"><div class="num">${w.mins || '–'}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${w.sets}</div><div class="lb">sets</div></div><div class="stat"><div class="num">${U.fmtK(E.fromKg(w.vol, wUnit()))}</div><div class="lb">${wUnit()} volume</div></div><div class="stat"><div class="num">${w.prs}</div><div class="lb">PRs</div></div></div>
+      ${(() => { const m = E.workoutMuscles(n); return m.prim.length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:8px">Muscles trained</h2>${U.musclesHTML(m, w.k === 'A' ? 'a' : 'b')}</div>` : ''; })()}
       ${exs.map(x => { const ex = D.EX[x.id]; return `<div class="sec" style="margin-top:14px"><div class="row-flex" data-a="sheet" data-v="ex" data-arg="${x.id}|${n}"><h2 class="h3 grow">${esc(ex.name)}</h2>${prIds.includes(x.id) ? '<span class="tag" style="background:var(--ok);color:#06130B">PR</span>' : ''}${U.I.chev}</div>
         <table class="t" style="margin-top:6px"><tbody>${x.h.sets.map((st, i) => `<tr><td class="mu" style="width:44px">${i + 1}</td><td>${fw(st.w)} ${x.h.u}${ex.perHand ? ' each' : ''} × ${st.r}</td><td class="r mu">${st.rir !== undefined ? `${st.rir} left` : ''}${st.ank ? `, ankle ${st.ank}` : ''}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}` };
   };
@@ -640,6 +641,46 @@
     });
     return `<svg viewBox="0 0 320 100" role="img" aria-label="Barbell loaded to ${kg} kg"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
   };
+  /* plate calculator */
+  const PCOL = ['#E5484D', '#3E7BFA', '#F5C518', '#33C47A', '#E8ECF2', '#5E6A7E', '#B9C2CF'];
+  U.plateSVG = (plates, u) => {
+    const avail = E.PLATES[u] || E.PLATES.kg, big = avail[0];
+    let R = '', Lf = '', off = 0;
+    plates.forEach(w => {
+      const k = avail.indexOf(w), h = Math.max(30, 92 * Math.sqrt(w / big)), wd = Math.max(6, 13 * Math.sqrt(w / big) + 2), y = (100 - h) / 2, c = PCOL[k] || PCOL[6];
+      R += `<rect x="${(258 + off).toFixed(1)}" y="${y.toFixed(1)}" width="${wd.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`;
+      Lf += `<rect x="${(62 - off - wd).toFixed(1)}" y="${y.toFixed(1)}" width="${wd.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${c}"/>`;
+      off += wd + 2;
+    });
+    return `<svg viewBox="0 0 320 100" role="img" aria-label="Plates: ${plates.join(', ')} ${u} each side"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
+  };
+  const BARS = { kg: [[0, 'None (leg press)'], [20, 'Barbell 20'], [15, 'Bar 15'], [10, 'EZ bar 10']], lb: [[0, 'None (leg press)'], [45, 'Barbell 45'], [35, 'Bar 35'], [25, 'EZ bar 25']] };
+  const pcOut = () => {
+    const pc = U.draft.pc, r = E.plateLoad(pc.w || 0, pc.u, pc.bar), avail = E.PLATES[pc.u];
+    if (!(pc.w > 0)) return '<div class="empty">Type a total weight.</div>';
+    if (r.low) return `<div class="note">That’s less than the bar (${pc.bar} ${pc.u}).</div>`;
+    const counts = avail.map(p => [p, r.plates.filter(x => x === p).length]).filter(x => x[1]);
+    return `<div class="pc-bar" style="margin-top:6px">${U.plateSVG(r.plates, pc.u)}</div>
+      <div class="h3" style="margin-top:10px;text-align:center">${r.plates.length ? r.plates.map(fw).join(' + ') : 'No plates'} <span class="mu sm">${pc.u} each side</span></div>
+      <div class="list" style="margin-top:10px">${counts.map(([p, c]) => `<div class="li"><span class="pcdot" style="background:${PCOL[avail.indexOf(p)]}"></span><div class="grow"><div class="t">${fw(p)} ${pc.u}</div></div><div class="num" style="font-size:20px">${c} <span class="mu sm">a side</span></div></div>`).join('')}</div>
+      ${r.left ? `<div class="note" style="margin-top:10px">${fw(r.left)} ${pc.u} can’t be made with standard plates. Closest: ${fw(pc.w - r.left)} ${pc.u}.</div>` : ''}
+      <p class="xs mu" style="margin-top:10px">Total ${fw(pc.w)} ${pc.u} = ${pc.bar ? `bar ${pc.bar} + ` : ''}${fw(r.side)} each side.</p>`;
+  };
+  U.SH.plates = arg => {
+    const [w, u, bar] = String(arg || '').split('|');
+    if (!U.draft.pc || arg !== U.draft.pcArg) U.draft.pc = { w: +w || 0, u: u || S().unit, bar: bar !== undefined && bar !== '' ? +bar : 0 };
+    U.draft.pcArg = arg;
+    const pc = U.draft.pc;
+    return { title: 'Plate calculator', body: `
+      <div class="row-flex" style="gap:10px;align-items:flex-end"><div class="grow"><div class="xs mu" style="margin-bottom:4px">Total weight</div><input class="inp" style="width:100%;font-size:22px" type="number" inputmode="decimal" min="0" step="0.5" value="${pc.w || ''}" data-live="pcW" aria-label="Total weight"></div>
+        <div class="chips">${['kg', 'lb'].map(x => `<button class="chipb ${pc.u === x ? 'on' : ''}" data-a="pcU" data-v="${x}" aria-pressed="${pc.u === x}">${x}</button>`).join('')}</div></div>
+      <div class="xs mu" style="margin:12px 0 4px">Bar</div><div class="chips">${BARS[pc.u].map(([b, l]) => `<button class="chipb sm ${pc.bar === b ? 'on' : ''}" data-a="pcBar" data-v="${b}" aria-pressed="${pc.bar === b}">${l}</button>`).join('')}</div>
+      <div id="pcOut" style="margin-top:12px">${pcOut()}</div>
+      <p class="xs mu" style="margin-top:12px">Your leg press is logged as plates only, so pick “None”. The sled’s own weight isn’t counted.</p>` };
+  };
+  U.L.pcW = el => { U.draft.pc.w = Math.max(0, parseFloat(el.value) || 0); const o = document.getElementById('pcOut'); if (o) o.innerHTML = pcOut(); };
+  U.A.pcU = el => { const pc = U.draft.pc, nu = el.dataset.v; if (nu === pc.u) return; pc.w = E.convertWeight(pc.w, pc.u, nu); const bi = BARS[pc.u].findIndex(b => b[0] === pc.bar); pc.u = nu; pc.bar = BARS[nu][Math.max(0, bi)][0]; U.renderSheet(true); };
+  U.A.pcBar = el => { U.draft.pc.bar = +el.dataset.v; U.renderSheet(true); };
   U.V.me = () => {
     const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, st = sum.streak, best = sum.bestStreak, prs = sum.prs, got = sum.badges;
     const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
@@ -671,7 +712,7 @@
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.4. Everything stays on your phone.</p></div>
+      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.5. Everything stays on your phone.</p></div>
     </div>`;
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };

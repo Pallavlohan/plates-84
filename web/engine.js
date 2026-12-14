@@ -294,6 +294,34 @@
       return w;
     }).sort((a, b) => b.n - a.n);
   };
+  /* plate calculator: plates per side, largest first. bar = weight that isn't plates (0 for a plates-only leg press) */
+  E.PLATES = { kg: [25, 20, 15, 10, 5, 2.5, 1.25], lb: [45, 35, 25, 10, 5, 2.5] };
+  E.plateLoad = (total, u, bar, avail) => {
+    bar = bar || 0; avail = avail || E.PLATES[u] || E.PLATES.kg;
+    const side = Math.max(0, (total - bar) / 2), plates = [];
+    let rest = side;
+    avail.forEach(p => { while (rest >= p - 1e-6) { plates.push(p); rest -= p; } });
+    rest = Math.round(rest * 100) / 100;
+    return { side, plates, left: rest * 2, low: total < bar };
+  };
+  /* warm-up sets before the working weight w. First lift of the day: half × 6, then ¾ × 3.
+     Later big lifts: one primer at 60 % × 5. Small isolation moves: none (the first working set warms them). */
+  E.warmupSets = (w, u, type, first) => {
+    if (!(w > 0)) return [];
+    const step = E.stepFor(type, u), r = x => Math.max(0, Math.round(x / step) * step);
+    const plan = first ? [[0.5, 6], [0.75, 3]] : type === 'small' ? [] : [[0.6, 5]];
+    const out = [];
+    plan.forEach(([f, reps]) => { const x = r(w * f); if (x > 0 && x < w && !out.some(o => o.w === x)) out.push({ w: x, r: reps }); });
+    return out;
+  };
+  /* muscles a logged workout trained: primary from every lift done, secondary minus those */
+  E.workoutMuscles = n => {
+    const ids = Object.keys(S.hist).filter(id => (S.hist[id] || []).some(h => h.d === n && h.sets && h.sets.length));
+    const prim = [], sec = [];
+    ids.forEach(id => { const x = D.EX[id]; if (!x) return; (x.prim || []).forEach(k => { if (!prim.includes(k)) prim.push(k); }); });
+    ids.forEach(id => { const x = D.EX[id]; if (!x) return; (x.sec || []).forEach(k => { if (!prim.includes(k) && !sec.includes(k)) sec.push(k); }); });
+    return { prim, sec, ids };
+  };
   E.prs = () => {
     const out = [];
     Object.keys(S.hist).forEach(id => {

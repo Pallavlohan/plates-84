@@ -43,7 +43,7 @@
 
   /* exercises */
   D.EX = {
-    legpress: { name: '45° Leg Press', short: 'Leg press', rig: 'legpress', step: 'leg', perHand: false, muscles: 'Quads and glutes',
+    legpress: { name: '45° Leg Press', short: 'Leg press', rig: 'legpress', step: 'leg', perHand: false, plates: true, muscles: 'Quads and glutes',
       cue: 'Feet low-to-middle on the platform. Lower until your knees are deeply bent without your tailbone curling up, then drive through your whole foot.',
       alt: 'Hack squat or seated leg press. Sore ankle: feet higher.', start: { kg: 60, lb: 90 }, startTxt: '20 kg plate each side, then add 10–20 kg a side (45 lb plate each side). Plates only, never the sled.', log: 'Log plates only, or plates plus sled, never mixed.' },
     inclinedb: { name: '30° Incline Dumbbell Press', short: 'Incline DB press', rig: 'inclinedb', step: 'upper', perHand: true, muscles: 'Upper chest, front delts, triceps',
@@ -55,7 +55,7 @@
     legcurl: { name: 'Seated Leg Curl', short: 'Leg curl', rig: 'legcurl', step: 'small', perHand: false, muscles: 'Hamstrings',
       cue: 'Knee lined up with the machine’s pivot, thigh pad clamped tight. Pause 1 s with your legs straight.',
       alt: 'Lying leg curl.', start: { kg: 25, lb: 50 }, startTxt: 'Very light to start.' },
-    lpcalf: { name: 'Calf Raise on the Leg Press', short: 'Leg-press calf raise', rig: 'lpcalf', step: 'leg', perHand: false, muscles: 'Calves',
+    lpcalf: { name: 'Calf Raise on the Leg Press', short: 'Leg-press calf raise', rig: 'lpcalf', step: 'leg', perHand: false, plates: true, muscles: 'Calves',
       cue: 'Knees straight but not locked. Let your heels drop deep, pause 1 s, press through the ball of the big toe.',
       alt: 'Seated calf raise. Sore ankle: 3 × 30 s calf hold.', start: { kg: 40, lb: 90 }, startTxt: 'Very light to start.' },
     ohtri: { name: 'Overhead Cable Triceps Extension', short: 'Overhead triceps', rig: 'ohtri', step: 'small', perHand: false, muscles: 'Triceps, long head',
