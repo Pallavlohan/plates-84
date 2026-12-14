@@ -44,7 +44,6 @@ p{margin:0}
 .sec{margin-top:24px}
 .sec>h2{font:600 20px/1.25 var(--fb);margin-bottom:8px;letter-spacing:-.005em}
 .lead{color:var(--tx2);font-size:14px;margin-top:4px}
-.big-title{font:400 28px/1.1 var(--fd);letter-spacing:.01em}
 .top{display:flex;align-items:center;gap:8px;min-height:56px;margin-bottom:8px}
 .top h1{flex:1;min-width:0;font:400 28px/1.1 var(--fd);letter-spacing:.01em}
 .card{background:var(--s1);border-radius:20px;padding:16px}
@@ -293,6 +292,22 @@ body.sh-over #sheet-root{z-index:35}
 .pick .grid11{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}
 .pick .grid11 button{height:48px;border-radius:14px;background:var(--s2);font:400 20px var(--fd)}
 .pick .grid11 button.on{background:var(--tx);color:var(--bg)}
+
+/* Progress */
+.lvl-r{text-align:right}
+.lvl-n{font-size:20px}
+.lvl-foot{margin-top:6px}
+.stat-of{font-size:14px;color:var(--mu)}
+.pg-line{margin-top:10px}
+.pg-seg{margin-top:16px}
+.pg-pct{font-size:20px}
+.pg-foot{margin-top:6px}
+.tag.g{background:rgba(52,199,123,.14);color:var(--ok)}
+.bdg .num.bm-s{font-size:12px}.bdg .num.bm-m{font-size:16px}.bdg .num.bm-l{font-size:20px}
+.st-date{width:160px;font-size:16px}
+.st-unit{width:120px}
+.st-dts{margin-top:16px}
+.st-ver{margin-top:16px}
 
 /* Food */
 .fd-sum{margin-top:16px}

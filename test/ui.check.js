@@ -128,6 +128,13 @@
   t('food', 'kitchen keeps fixes', () => { U.sub.food = 'kitchen'; U.render(); return q('#main').textContent.includes('When something goes wrong'); });
   t('food', 'every sub renders', () => ['today', 'cook', 'shop', 'kitchen'].every(s => { U.sub.food = s; U.render(); return q('#main').textContent.length > 100; }));
 
+  /* ---------- progress: stats, three tabs, settings behind the gear ---------- */
+  t('progress', 'six stats and three tabs', () => { setToday(30); U.tab = 'progress'; U.sub.progress = 'workouts'; U.render(); return qa('#main .stat').length === 6 && qa('#main .seg button').map(b => b.dataset.v).join() === 'workouts,body,badges'; });
+  t('progress', 'settings behind the gear', () => { const root = q('#main').textContent; tap(q('[data-v=settings]')); const sh = q('.sheet').textContent; U.closeSheet(); return (!root.includes('Reset all data') && ['Reset all data', 'Back up your data', 'What changed from the Gemini plan', 'Day 1'].every(s => sh.includes(s))) || 'settings'; });
+  t('progress', 'body charts', () => { U.sub.progress = 'body'; U.render(); return !!q('#main .chart svg') && qa('#main .ci-row').length === PLAN.CHECKINS.length; });
+  t('progress', 'badges', () => { U.sub.progress = 'badges'; U.render(); return qa('#main .bdg').length === PLAN.BADGES.length; });
+  t('progress', 'unit switch still works', () => { U.openSheet('settings'); tap(q('.sheet [data-a=setUnit][data-v=lb]')); const ok = ENG.S().unit === 'lb'; U.closeSheet(); return ok; });
+
   shot('today', () => setToday(30));
   shot('today-gym', () => setToday(gymDay()));
   shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });
@@ -145,7 +152,10 @@
   shot('food-cook', () => { setToday(30); U.tab = 'food'; U.sub.food = 'cook'; U.render(); });
   shot('food-shop', () => { setToday(30); U.tab = 'food'; U.sub.food = 'shop'; U.render(); });
   shot('food-kitchen', () => { setToday(30); U.tab = 'food'; U.sub.food = 'kitchen'; U.render(); });
-  shot('progress', tabShot('progress'));
+  shot('progress', () => { setToday(30); U.tab = 'progress'; U.sub.progress = 'workouts'; U.render(); });
+  shot('progress-body', () => { setToday(30); U.tab = 'progress'; U.sub.progress = 'body'; U.render(); });
+  shot('progress-badges', () => { setToday(30); U.tab = 'progress'; U.sub.progress = 'badges'; U.render(); });
+  shot('settings', () => { setToday(30); U.tab = 'progress'; U.sub.progress = 'workouts'; U.render(); U.openSheet('settings'); });
 
   G.UICHECK = only => {
     const want = only ? String(only).split(',') : null, fails = [];

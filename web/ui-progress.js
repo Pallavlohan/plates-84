@@ -1,13 +1,14 @@
-/* Plates 84 — main screens and sheets. */
+/* Plates 84 — Progress tab: level, stats, workouts, body and badges; settings behind the gear.
+   Also the badge, check-in, ankle-test, swim-test, timers and Day 1 sheets, and backup and restore. */
 (function (G) {
   'use strict';
   const D = G.PLAN, E = G.ENG, U = G.U;
   const S = () => E.S();
-  const esc = U.esc, fw = U.fw, mmss = U.mmss;
-  const range = e => (e.lo === e.hi ? `${e.lo}` : `${e.lo}–${e.hi}`);
-  const unitW = (w, u, per) => `${fw(w)} ${u}${per ? ' each hand' : ''}`;
+  const esc = U.esc, mmss = U.mmss;
+  const PCOLS = ['red', 'blue', 'yellow', 'green', 'white'];
+  const markCls = m => (m.length > 3 ? 'bm-s' : m.length > 2 ? 'bm-m' : 'bm-l');
 
-  /* ================= ME ================= */
+  /* ================= PROGRESS ================= */
   U.barbell = kg => {
     const pl = E.plates(kg), H = { 25: 92, 20: 88, 15: 80, 10: 72, 5: 54 }, Wd = { 25: 13, 20: 12, 15: 11, 10: 10, 5: 8 };
     let R = '', Lf = '', off = 0;
@@ -19,40 +20,54 @@
     });
     return `<svg viewBox="0 0 320 100" role="img" aria-label="Barbell loaded to ${kg} kg"><rect x="4" y="45" width="312" height="10" rx="4" fill="#8A95A8"/><rect x="74" y="47" width="172" height="6" rx="3" fill="#5E6A7E"/><rect x="64" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/><rect x="247" y="37" width="9" height="26" rx="2" fill="#B9C2CF"/>${Lf}${R}</svg>`;
   };
+  const SUBS = [['workouts', 'Workouts'], ['body', 'Body'], ['badges', 'Badges']];
   U.V.progress = () => {
-    const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, st = sum.streak, best = sum.bestStreak, prs = sum.prs, got = sum.badges;
-    const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
-    const waists = []; for (let n = 1; n <= 84; n++) { const x = S().log[n] && S().log[n].waist; if (typeof x === 'number') waists.push([n, x]); }
-    const w0 = E.startWaist();
-    const tests = Object.keys(S().swim).map(Number).sort((a, b) => a - b).filter(d => S().swim[d].pace);
-    return `<div class="page">
-      <h1 class="big-title">Progress</h1>
-      <div class="lvl" style="margin-top:12px"><div class="row-flex"><div class="grow"><div class="xs mu">Your bar is loaded to</div><div class="bw">${lv.bar} kg</div></div><div style="text-align:right"><div class="num" style="font-size:22px">Level ${lv.i + 1}</div><div class="xs mu">of ${D.LEVELS.length}</div></div></div>
+    if (!SUBS.some(s => s[0] === U.sub.progress)) U.sub.progress = 'workouts';
+    const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, got = sum.badges;
+    const stat = (v, lb, of) => `<div class="stat"><div class="num">${v}${of ? `<span class="stat-of">/${of}</span>` : ''}</div><div class="lb">${lb}</div></div>`;
+    const body = { workouts: progWorkouts, body: progBody, badges: progBadges }[U.sub.progress];
+    return `<div class="page progress"><div class="top"><h1>Progress</h1><button class="ib" data-a="sheet" data-v="settings" aria-label="Settings">${U.I.gear}</button></div>
+      <div class="lvl"><div class="row-flex"><div class="grow"><div class="xs mu">Your bar is loaded to</div><div class="bw">${lv.bar} kg</div></div><div class="lvl-r"><div class="num lvl-n">Level ${lv.i + 1}</div><div class="xs mu">of ${D.LEVELS.length}</div></div></div>
         ${U.barbell(lv.bar)}
         <div class="xpbar"><i style="width:${Math.round(lv.pct * 100)}%"></i></div>
-        <div class="row-flex xs mu" style="margin-top:6px"><span class="grow">${U.fmtK(xp)} kg of checks and PRs</span><span>${lv.next ? `${U.fmtK(lv.to - xp)} more for ${lv.next} kg` : 'Fully loaded'}</span></div></div>
-      <div class="stats">
-        <div class="stat"><div class="num">${st}</div><div class="lb">day streak</div></div><div class="stat"><div class="num">${best}</div><div class="lb">best streak</div></div><div class="stat"><div class="num">${c.locked}</div><div class="lb">locked-in days</div></div>
-        <div class="stat"><div class="num">${c.gyms}<span class="mu" style="font-size:15px">/36</span></div><div class="lb">gym sessions</div></div><div class="stat"><div class="num">${c.swims}<span class="mu" style="font-size:15px">/24</span></div><div class="lb">swims</div></div><div class="stat"><div class="num">${c.cooks}</div><div class="lb">cook days</div></div>
-        <div class="stat"><div class="num">${c.meals}</div><div class="lb">meals logged</div></div><div class="stat"><div class="num">${prs.length}</div><div class="lb">PRs</div></div><div class="stat"><div class="num">${Object.keys(got).length}<span class="mu" style="font-size:15px">/${D.BADGES.length}</span></div><div class="lb">badges</div></div></div>
-      <div class="sec"><div class="row-flex"><h2 class="grow">Workouts</h2>${E.workoutLog().length > 4 ? '<button class="linkbtn" data-a="sheet" data-v="workouts">See all</button>' : ''}</div>${E.workoutLog().length ? `<div class="list">${E.workoutLog().slice(0, 4).map(U.workoutRow).join('')}</div>` : '<div class="empty">Your finished gym sessions show up here, with time, sets, volume and PRs.</div>'}</div>
-      <div class="sec"><h2>Body weight</h2>${ws.length ? U.lineChart(ws, { dots: true, avg: avg.length > 1 ? avg : null, goal: D.FINISH.kg, goalLab: 'Finish 86.0', x0: 1, x1: Math.max(14, ws[ws.length - 1][0]) }) : '<div class="chart"><div class="empty">Weigh in each morning on the Today tab. The yellow line is your 7-day average.</div></div>'}</div>
-      <div class="sec"><h2>Waist</h2>${waists.length ? U.lineChart(waists, { goal: w0 !== null ? w0 - 5 : undefined, goalLab: 'Finish line', col: 'var(--blue)', x0: 1, x1: Math.max(14, waists[waists.length - 1][0]) }) : '<div class="chart"><div class="empty">Measured at the navel on the first rest day of each week.</div></div>'}</div>
-      <div class="sec"><h2>Check-ins</h2>${D.CHECKINS.map(n => { const r = S().checkins[n], t = E.todayN(); return `<div class="ci-row" data-a="sheet" data-v="checkin" data-arg="${n}"><div class="pl white"><span class="num">${n}</span></div><div class="grow"><div class="b">Day ${n}${n === 84 ? ', finish' : ''}</div><div class="xs mu">${r ? `${E.VERDICT[r.verdict][0]}${r.rate !== null && r.rate !== undefined ? `, ${U.f1(r.rate)} kg a week` : ''}${r.applied ? ', applied' : ''}` : n <= t ? 'Due' : E.fmtDate(n, true)}</div></div>${r ? '<span class="tag" style="color:var(--ok)">Done</span>' : ''}${U.I.chev}</div>`; }).join('')}</div>
-      <div class="sec"><h2>Big lifts, estimated max</h2>${E.BIG_LIFTS.map(id => { const h = E.history(id), e0 = h.length ? E.sessionE1(h[0]) : 0, e1 = h.length ? E.sessionE1(h[h.length - 1]) : 0; return `<div class="li" data-a="sheet" data-v="ex" data-arg="${id}|${E.clampN(E.todayN())}"><div class="grow"><div class="t">${esc(D.EX[id].short)}</div><div class="s">${h.length ? `${U.f1(e0)} kg on Day ${h[0].d}, now ${U.f1(e1)} kg` : 'No sessions yet'}</div></div>${h.length > 1 && e0 > 0 ? `<span class="num" style="font-size:18px;color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</span>` : ''}${U.I.chev}</div>`; }).join('')}<p class="xs mu" style="margin-top:6px">Estimated max in kg, tapered above 10 reps so high-rep sets don’t inflate it.</p></div>
-      <div class="sec"><h2>Swim test pace</h2>${tests.length ? `<table class="t"><tbody>${tests.map(d => `<tr><td>Day ${d}</td><td>400 m ${mmss(S().swim[d].t400)}, 200 m ${mmss(S().swim[d].t200)}</td><td class="r num" style="font-size:17px">${mmss(S().swim[d].pace)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Day 2 sets your first test pace.</div>'}</div>
-      <div class="sec"><h2>Badges</h2><div class="badges">${D.BADGES.map((b, i) => `<div class="bdg ${got[b.id] ? 'on' : 'off'}" data-a="sheet" data-v="badge" data-arg="${b.id}"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}"><span class="num" style="font-size:${b.mark.length > 3 ? 13 : b.mark.length > 2 ? 16 : 20}px">${esc(b.mark)}</span></div>${esc(b.name)}</div>`).join('')}</div></div>
-      <div class="sec"><h2>Settings</h2><div class="list">
-        <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp" style="width:160px;font-size:15px" type="date" value="${S().start}" data-in="setStart" aria-label="Day 1 start date"></div>
-        <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg" style="width:120px" role="tablist">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}" role="tab" aria-selected="${S().unit === u}">${u}</button>`).join('')}</div></div>
-        ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" role="switch" aria-checked="${!!S()[k]}" aria-label="${l}"></button></div>`).join('')}
-        <div class="li" data-a="export"><div class="grow"><div class="t">Back up your data</div><div class="s">${E.backupAge(new Date()) === null ? 'Never backed up. Saves a JSON file you can restore later' : 'Last backup ' + ({ 0: 'today', 1: 'yesterday' }[E.backupAge(new Date())] || E.backupAge(new Date()) + ' days ago')}</div></div>${U.I.chev}</div>
-        <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
-        <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
-      </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.5. Everything stays on your phone.</p></div>
-    </div>`;
+        <div class="row-flex xs mu lvl-foot"><span class="grow">${U.fmtK(xp)} kg of checks and PRs</span><span>${lv.next ? `${U.fmtK(lv.to - xp)} more for ${lv.next} kg` : 'Fully loaded'}</span></div></div>
+      <div class="stats">${stat(sum.streak, 'day streak')}${stat(sum.bestStreak, 'best streak')}${stat(c.locked, 'locked-in days')}${stat(c.gyms, 'gym sessions', 36)}${stat(c.swims, 'swims', 24)}${stat(sum.prs.length, 'PRs')}</div>
+      <p class="sm mu pg-line">${c.cooks} cook days · ${c.meals} meals logged · ${Object.keys(got).length}/${D.BADGES.length} badges</p>
+      <div class="pg-seg">${U.seg('progress', SUBS)}</div>${body(got)}</div>`;
   };
+
+  function progWorkouts() {
+    const wl = E.workoutLog();
+    return `<div class="sec"><div class="sec-h"><h2>Recent workouts</h2>${wl.length > 4 ? '<button class="linkbtn" data-a="sheet" data-v="workouts">See all</button>' : ''}</div>${wl.length ? `<div class="list">${wl.slice(0, 4).map(U.workoutRow).join('')}</div>` : '<div class="empty">Your finished gym sessions show up here, with time, sets, volume and PRs.</div>'}</div>
+      <div class="sec"><h2>Big lifts, estimated max</h2><div class="list">${E.BIG_LIFTS.map(id => { const h = E.history(id), e0 = h.length ? E.sessionE1(h[0]) : 0, e1 = h.length ? E.sessionE1(h[h.length - 1]) : 0; return `<div class="li" role="button" tabindex="0" data-a="sheet" data-v="ex" data-arg="${id}|${E.clampN(E.todayN())}"><div class="grow"><div class="t">${esc(D.EX[id].short)}</div><div class="s">${h.length ? `${U.f1(e0)} kg on Day ${h[0].d}, now ${U.f1(e1)} kg` : 'No sessions yet'}</div></div>${h.length > 1 && e0 > 0 ? `<span class="num pg-pct ${e1 >= e0 ? 'ok' : 'bad'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</span>` : ''}${U.I.chev}</div>`; }).join('')}</div><p class="xs mu pg-foot">Estimated max in kg, tapered above 10 reps so high-rep sets don’t inflate it.</p></div>`;
+  }
+  function progBody() {
+    const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
+    const waists = []; for (let n = 1; n <= 84; n++) { const x = S().log[n] && S().log[n].waist; if (typeof x === 'number') waists.push([n, x]); }
+    const w0 = E.startWaist(), t = E.todayN();
+    const tests = Object.keys(S().swim).map(Number).sort((a, b) => a - b).filter(d => S().swim[d].pace);
+    return `<div class="sec"><h2>Body weight</h2>${ws.length ? U.lineChart(ws, { dots: true, avg: avg.length > 1 ? avg : null, goal: D.FINISH.kg, goalLab: 'Finish 86.0', x0: 1, x1: Math.max(14, ws[ws.length - 1][0]) }) : '<div class="chart"><div class="empty">Weigh in each morning on the Today tab. The yellow line is your 7-day average.</div></div>'}</div>
+      <div class="sec"><h2>Waist</h2>${waists.length ? U.lineChart(waists, { goal: w0 !== null ? w0 - 5 : undefined, goalLab: 'Finish line', col: 'var(--blue)', x0: 1, x1: Math.max(14, waists[waists.length - 1][0]) }) : '<div class="chart"><div class="empty">Measured at the navel on the first rest day of each week.</div></div>'}</div>
+      <div class="sec"><h2>Check-ins</h2>${D.CHECKINS.map(n => { const r = S().checkins[n]; return `<div class="ci-row" role="button" tabindex="0" data-a="sheet" data-v="checkin" data-arg="${n}"><div class="pl white"><span class="num">${n}</span></div><div class="grow"><div class="b">Day ${n}${n === 84 ? ', finish' : ''}</div><div class="xs mu">${r ? `${E.VERDICT[r.verdict][0]}${r.rate !== null && r.rate !== undefined ? `, ${U.f1(r.rate)} kg a week` : ''}${r.applied ? ', applied' : ''}` : n <= t ? 'Due' : E.fmtDate(n, true)}</div></div>${r ? '<span class="tag g">Done</span>' : ''}${U.I.chev}</div>`; }).join('')}</div>
+      <div class="sec"><h2>Swim test pace</h2>${tests.length ? `<table class="t"><tbody>${tests.map(d => `<tr><td>Day ${d}</td><td>400 m ${mmss(S().swim[d].t400)}, 200 m ${mmss(S().swim[d].t200)}</td><td class="r num md">${mmss(S().swim[d].pace)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Day 2 sets your first test pace.</div>'}</div>`;
+  }
+  const progBadges = got => `<div class="sec"><div class="badges">${D.BADGES.map((b, i) => `<div class="bdg ${got[b.id] ? 'on' : 'off'}" role="button" tabindex="0" data-a="sheet" data-v="badge" data-arg="${b.id}"><div class="pl ${PCOLS[i % 5]}"><span class="num ${markCls(b.mark)}">${esc(b.mark)}</span></div>${esc(b.name)}</div>`).join('')}</div></div>`;
+
+  /* settings: everything that used to sit at the bottom of Progress */
+  U.SH.settings = () => {
+    const age = E.backupAge(new Date());
+    return { title: 'Settings', body: `<div class="list">
+      <div class="li"><div class="grow"><div class="t">Day 1</div><div class="s">The plan’s start date</div></div><input class="inp st-date" type="date" value="${S().start}" data-in="setStart" aria-label="Day 1 start date"></div>
+      <div class="li"><div class="grow"><div class="t">Weights at your gym</div><div class="s">New exercises start in this unit</div></div><div class="seg st-unit" role="tablist">${['kg', 'lb'].map(u => `<button class="${S().unit === u ? 'on' : ''}" data-a="setUnit" data-v="${u}" role="tab" aria-selected="${S().unit === u}">${u}</button>`).join('')}</div></div>
+      ${[['sound', 'Sounds', 'Timer alarms and the plate clink'], ['haptics', 'Vibration', 'Buzz at the end of rest and timers'], ['awake', 'Keep the screen on', 'During workouts and cook mode']].map(([k, l, s]) => `<div class="li"><div class="grow"><div class="t">${l}</div><div class="s">${s}</div></div><button class="toggle ${S()[k] ? 'on' : ''}" data-a="setFlag" data-k="${k}" role="switch" aria-checked="${!!S()[k]}" aria-label="${l}"></button></div>`).join('')}
+      <div class="li" role="button" tabindex="0" data-a="export"><div class="grow"><div class="t">Back up your data</div><div class="s">${age === null ? 'Never backed up. Saves a JSON file you can restore later' : 'Last backup ' + ({ 0: 'today', 1: 'yesterday' }[age] || age + ' days ago')}</div></div>${U.I.chev}</div>
+      <div class="li" role="button" tabindex="0" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
+      <div class="li" role="button" tabindex="0" data-a="resetAll"><div class="grow"><div class="t bad">Reset all data</div><div class="s">Starts the app from scratch</div></div></div></div>
+      <div class="dts st-dts">${U.det('gemini', 'What changed from the Gemini plan', `<ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, 'Every change, and why')}</div>
+      <p class="xs mu st-ver">Plates 84, version 1.5. Everything stays on your phone.</p>` };
+  };
+
+  /* ================= BADGE, BACKUP, CHECK-IN, ANKLE, SWIM TEST, TIMERS ================= */
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };
   U.A.setUnit = el => { S().unit = el.dataset.v; E.save(); U.refresh(); };
   U.A.setFlag = el => { const k = el.dataset.k; S()[k] = !S()[k]; E.save(); if (k === 'sound' || k === 'haptics') E.syncTimers(); U.refresh(); };
@@ -86,7 +101,6 @@
     i.click();
   };
   U.A.resetAll = () => U.confirm('Reset all data?', 'This deletes every log, weight, set and setting in the app. Back up first if you might want it.', 'Reset everything', 'Keep my data', () => { E.reset(); U.dayN = null; U.render(); U.openOv('onboard'); });
-
   /* ================= CHECK-IN, ANKLE, SWIM TEST, TIMERS ================= */
   U.SH.checkin = arg => {
     const n = +arg, c = E.checkin(n), saved = S().checkins[n], V = E.VERDICT[c.verdict];
@@ -149,7 +163,6 @@
       <button class="btn pri wide" style="margin-top:14px" data-a="swSave" data-n="${n}" id="swB" ${p ? '' : 'disabled'}>Save test pace</button>` };
   };
   U.A.sheetSwap = el => { U.sheets[U.sheets.length - 1] = { name: el.dataset.v, arg: el.dataset.arg }; U.renderSheet(true); };
-  U.L = U.L || {};
   U.L.swT = el => {
     const d = U.draft['sw' + el.dataset.n]; d[el.dataset.s] = el.value;
     const a = E.parseTime(d.a), b = E.parseTime(d.b), p = a && b && a > b ? (a - b) / 2 : null;
