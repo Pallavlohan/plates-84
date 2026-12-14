@@ -89,7 +89,7 @@ Each new file is added to the order in the task that creates it.
     - Registration and state: `t(section, name, fn)`, `setToday(n, ticks)`, `fresh()`.
     - DOM access: `q(sel, root)`, `qa(sel, root)`, `tap(el)`.
     - Gestures: `swipe(el, dx, dy)`, which sends touchstart, touchmove and touchend through the real event path.
-    - Finders: `gymDay()`, the first plan day that is a gym day and not test day.
+    - Finders: `gymDay()`, the first gym day from Day 30 on that is not test day, so the fixture's history feeds its weights.
     - A check passes when `fn()` returns `true`. Any other value is reported as the failure detail.
 - Harness page: `dist/index.html` with three additions:
   - Right after `<body>`, a script that records `error` events and `console.error` calls into `window.__errs`.
@@ -111,7 +111,7 @@ Each new file is added to the order in the task that creates it.
   `setToday(n, ticks)` works like this:
   1. It deep-copies `FIX30`.
   2. It sets `start` to the local date `n - 1` days ago, using `ENG.iso`.
-  3. It deletes `log[n]` and `checkins[n]`, so today starts clean.
+  3. It deletes `log[n]`, `checkins[n]`, every `hist` record with `d === n`, and all timers, so today starts clean.
   4. It applies `ticks`, an object of chk keys, then calls `ENG.replace` and closes any sheet or overlay.
   5. It sets `U.dayN = null; U.tab = 'today'; U.render()`.
 - [ ] **Step 2:** Write `tools/ui_check.py` and `tools/ui_shots.py` as specified above. Shots use the same page with `#shot=NAME`; the runner calls `UISHOT[NAME]()` and writes nothing else.
@@ -232,7 +232,7 @@ Each new file is added to the order in the task that creates it.
     otherwise                             -> {all: true}
     ```
   - DOM contract:
-    - Header `.dayhead` with prev and next `[data-a="dayGo"]` buttons (disabled on Day 1 and Day 84), a `Today` chip when viewing another day, and `[data-a="openPlan"]`.
+    - Header `.dayhead` with prev and next `[data-a="dayGo"]` buttons whose `data-v` is always `n - 1` / `n + 1` (disabled on Day 1 and Day 84), a `Today` chip when viewing another day, and `[data-a="openPlan"]`.
     - `.wstrip` with 7 buttons. Each has `.cp.<colour>` plus `.done` / `.sel` / `.today` as they apply.
     - `.hero` with `.hero-ring b` = `"done/total"`.
     - `#upnext` (only when n is today and Up next is not the session).
@@ -271,14 +271,13 @@ Each new file is added to the order in the task that creates it.
   t('today', 'before Day 1', () => { setToday(-2); return (q('#main').textContent.includes('Day 1 in 3 days') && !q('[data-swipe]')) || q('#main').textContent.slice(0, 80); });
   t('today', 'after Day 84', () => { setToday(90); return q('#main').textContent.includes('84 days, done'); });
   t('today', 'edge days', () => { setToday(30); U.dayN = 1; U.render(); const a = q('.dayhead [data-v="0"]'); U.dayN = 84; U.render(); const b = q('.dayhead [data-v="85"]'); return (a.disabled && b.disabled) || 'not disabled'; });
-  t('today', 'plan view and back', () => { setToday(30); tap(q('[data-a=openPlan]')); const ok = U.tab === 'plan' && qa('.cp').length === 84 + 7 && !q('#main').textContent.includes('How it gets harder'); G.appBack(); return (ok && U.tab === 'today') || U.tab; });
+  t('today', 'plan view and back', () => { setToday(30); tap(q('[data-a=openPlan]')); const ok = U.tab === 'plan' && qa('#main .cal .cp').length === 84 && !q('#main').textContent.includes('How it gets harder'); G.appBack(); return (ok && U.tab === 'today') || U.tab; });
   ```
-  The plan count is 84 calendar plates plus the 7 strip plates only if the strip stays in the DOM. The implementer asserts the count the final markup gives: the calendar has 84 `.cp`.
 - [ ] **Step 2:** Run `python3 tools/build.py && python3 tools/ui_check.py --only today`. Expected: FAIL (`U.dayRows` not defined).
 - [ ] **Step 3:** Write `web/ui-today.js` with the Interfaces above. Move the reused code out of `web/ui-views.js` instead of copying it. Add `ui-today.js` to `tools/build.py`.
 - [ ] **Step 4:** Add the swipe handler to `web/ui-core.js` and the Today and plan styles to `web/app.css`.
 - [ ] **Step 5:** Run `python3 tools/build.py && python3 tools/ui_check.py`. Expected: every section passes.
-- [ ] **Step 6:** Add shots `today` (day 30 at the real time), `today-gym` (a gym day) and `plan`. Run `python3 tools/ui_shots.py today today-gym plan` and look at them. The Up next card, the session card and the first checklist rows should show without scrolling.
+- [ ] **Step 6:** Add shots `today` (day 30 at the real time), `today-gym` (a gym day), `today-holiday` (Day 22 with its holiday move alert), `prestart` and `plan`. Run `python3 tools/ui_shots.py today today-gym today-holiday prestart plan` and look at them. The Up next card, the session card and the first checklist rows should show without scrolling.
 - [ ] **Step 7:** Run `tools/check.sh`. Commit: `git commit -am "Rebuild Today: week strip, Up next, one-line checklist with swipe and undo"` (add `web/ui-today.js` first).
 
 ### Task 4: The workout on one scrolling screen
@@ -382,7 +381,7 @@ Each new file is added to the order in the task that creates it.
   t('train', 'every exercise listed', () => qa('.exr').length === Object.keys(PLAN.EX).length);
   t('train', 'search filters without re-render', () => { const i = q('#exq'); i.focus(); i.value = 'curl'; U.L.exSearch(i); const vis = qa('.exr').filter(r => !r.hidden); const ok = vis.length > 0 && vis.every(r => r.dataset.q.includes('curl')) && document.activeElement === i; i.value = 'zzz'; U.L.exSearch(i); return (ok && !q('#exnone').hidden) || 'search'; });
   t('train', 'reference text kept', () => ['Day 1 starting weights', 'Stop rules', 'How it gets harder', 'Every day', 'Reps left in the tank'].every(s => q('#main').textContent.includes(s)));
-  t('train', 'hold switch keeps guide open', () => { U.open.tests = true; U.render(); tap(q('.dt[data-k=tests] .toggle[data-f=ankle]')); return (!!ENG.S().ankle.holdFrom && q('.dt[data-k=tests]').open) || 'closed'; });
+  t('train', 'hold switch keeps guide open', () => { U.open.tests = true; U.render(); const b = ENG.S().ankle.holdFrom; tap(q('.dt[data-k=tests] .toggle[data-f=ankle]')); return (ENG.S().ankle.holdFrom !== b && q('.dt[data-k=tests]').open) || 'closed'; });
   t('train', 'exercise sheet', () => { tap(q('.exr')); const ok = U.sheets[0] && U.sheets[0].name === 'ex'; U.closeSheet(); return ok; });
   ```
 - [ ] **Step 2:** Run `python3 tools/ui_check.py --only train`. Expected: FAIL.
@@ -510,6 +509,14 @@ Each new file is added to the order in the task that creates it.
   ```
 - [ ] **Step 2:** Run `python3 tools/ui_check.py --width 320 --height 640`. Expected: all pass. Fix any overflow; truncation is allowed, sideways scroll is not.
 - [ ] **Step 3:** Run `python3 tools/ui_shots.py` (every shot) and look at each PNG at 393 × 817. Note anything that misreads and fix it.
+  Then, in the browser pane at 393 × 817, run these flows by hand:
+  - onboarding on a fresh install;
+  - tick and undo, and swipe a row;
+  - start a workout and log sets with Enter;
+  - leave the workout, resume it from the live bar, and finish it;
+  - a swim, cook mode with a timer, and mobility;
+  - a check-in apply;
+  - a backup, then a restore of that file.
 - [ ] **Step 4:** Archive the v1.5 Playwright scenario tests. Update `AGENTS.md`:
   - the layout line names `ui-today.js`, `ui-train.js`, `ui-food.js`, `ui-progress.js` and `ui-flows.js`;
   - "Check your work" says `tools/check.sh` also runs `tools/ui_check.py` (headless Chrome, skipped when none is found);
