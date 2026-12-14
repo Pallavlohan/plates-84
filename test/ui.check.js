@@ -169,6 +169,9 @@
   shot('meal', scr('meal'));
   shot('exsheet', scr('ex'));
   shot('checkin', scr('checkin'));
+  /* ---------- narrow: at 320 px wide nothing scrolls sideways (only checked when the window is 360 px or less) ---------- */
+  t('narrow', 'no sideways scroll', () => { if (G.innerWidth > 360) return true; const bad = []; [['today'], ['plan'], ['train'], ['food', 'today'], ['food', 'cook'], ['food', 'shop'], ['food', 'kitchen'], ['progress', 'workouts'], ['progress', 'body'], ['progress', 'badges']].forEach(([tab, sub]) => { setToday(30); U.tab = tab; if (sub) U.sub[tab] = sub; U.render(); const m = q('#main'); if (m.scrollWidth > m.clientWidth + 1) bad.push(tab + (sub ? '/' + sub : '') + ' ' + m.scrollWidth); }); return bad.length === 0 || bad.join(' | '); });
+
   shot('today', () => setToday(30));
   shot('today-gym', () => setToday(gymDay()));
   shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });
