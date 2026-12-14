@@ -145,7 +145,7 @@
     const cv = (m, v) => (m === 'reps' ? v : E.fromKg(v, uu));
     const cu = m => (m === 'reps' ? 'reps' : uu);
     const chart = h.length >= 2 ? U.lineChart(E.metricSeries(id, M).map(p => [p[0], cv(M, p[1])]), { h: 140, dots: true, dec: M === 'vol' || M === 'bestSet' || M === 'reps' ? 0 : 1 }) : '';
-    const recs = E.records(id), recRow = (m, l) => recs[m] ? `<div class="stat"><div class="num" style="font-size:22px">${M === 'reps' && m === 'reps' ? recs[m].v : U.fmtK(cv(m, recs[m].v))}<span class="mu" style="font-size:13px"> ${cu(m)}</span></div><div class="lb">${l}, Day ${recs[m].d}</div></div>` : '';
+    const recs = E.records(id), recRow = (m, l) => recs[m] ? `<div class="stat"><div class="num f20">${M === 'reps' && m === 'reps' ? recs[m].v : U.fmtK(cv(m, recs[m].v))}<span class="mu xs"> ${cu(m)}</span></div><div class="lb">${l}, Day ${recs[m].d}</div></div>` : '';
     const metricBar = h.length >= 2 ? `<div class="chips" style="margin-bottom:8px">${Object.keys(MET).map(m => `<button class="chipb sm ${M === m ? 'on' : ''}" data-a="exMetric" data-v="${m}" aria-pressed="${M === m}">${MET[m]}</button>`).join('')}</div>` : '';
     const recHTML = Object.keys(recs).length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Personal records</h2><div class="stats" style="margin-top:0">${recRow('e1', 'Est. max')}${recRow('top', 'Heaviest weight')}${recRow('bestSet', 'Best set volume')}${recRow('vol', 'Best session volume')}</div></div>` : '';
     const tab = U.draft.exTab === 'hist' ? 'hist' : 'how';
@@ -179,7 +179,7 @@
   /* workout history */
   const wUnit = () => S().unit;
   const wVol = kg => `${U.fmtK(E.fromKg(kg, wUnit()))} ${wUnit()}`;
-  U.workoutRow = w => `<div class="li" data-a="sheet" data-v="workout" data-arg="${w.n}"><div class="pl ${E.session(w.n).col}" style="width:44px;height:44px;flex:none"><span class="num" style="font-size:18px">${w.k || ''}</span></div><div class="grow"><div class="t">${esc(E.session(w.n).name)}, Day ${w.n} <span class="mu sm">${E.fmtDate(w.n, true)}</span></div><div class="s">${w.mins ? `${w.mins} min · ` : ''}${w.sets} set${w.sets === 1 ? '' : 's'} · ${wVol(w.vol)}${w.prs ? ` · <b style="color:var(--ok)">${w.prs} PR${w.prs > 1 ? 's' : ''}</b>` : ''}</div></div>${U.I.chev}</div>`;
+  U.workoutRow = w => `<div class="li" data-a="sheet" data-v="workout" data-arg="${w.n}"><div class="pl ${E.session(w.n).col}" style="width:44px;height:44px;flex:none"><span class="num f20">${w.k || ''}</span></div><div class="grow"><div class="t">${esc(E.session(w.n).name)}, Day ${w.n} <span class="mu sm">${E.fmtDate(w.n, true)}</span></div><div class="s">${w.mins ? `${w.mins} min · ` : ''}${w.sets} set${w.sets === 1 ? '' : 's'} · ${wVol(w.vol)}${w.prs ? ` · <b class="ok">${w.prs} PR${w.prs > 1 ? 's' : ''}</b>` : ''}</div></div>${U.I.chev}</div>`;
   U.SH.workouts = () => { const log = E.workoutLog(); return { title: 'All workouts', body: log.length ? `<div class="list">${log.map(U.workoutRow).join('')}</div>` : '<div class="empty">No workouts logged yet.</div>' }; };
   U.SH.workout = arg => {
     const n = +arg, w = E.workoutLog().find(x => x.n === n);
@@ -190,7 +190,7 @@
     return { title: `${esc(E.session(n).name)}, Day ${n}`, body: `<p class="mu sm">${E.fmtDate(n, true)}${w.done ? '' : ' · not finished'}</p>
       <div class="stats"><div class="stat"><div class="num">${w.mins || '–'}</div><div class="lb">minutes</div></div><div class="stat"><div class="num">${w.sets}</div><div class="lb">sets</div></div><div class="stat"><div class="num">${U.fmtK(E.fromKg(w.vol, wUnit()))}</div><div class="lb">${wUnit()} volume</div></div><div class="stat"><div class="num">${w.prs}</div><div class="lb">PRs</div></div></div>
       ${(() => { const m = E.workoutMuscles(n); return m.prim.length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:8px">Muscles trained</h2>${U.musclesHTML(m, w.k === 'A' ? 'a' : 'b')}</div>` : ''; })()}
-      ${exs.map(x => { const ex = D.EX[x.id]; return `<div class="sec" style="margin-top:14px"><div class="row-flex" data-a="sheet" data-v="ex" data-arg="${x.id}|${n}"><h2 class="h3 grow">${esc(ex.name)}</h2>${prIds.includes(x.id) ? '<span class="tag" style="background:var(--ok);color:#06130B">PR</span>' : ''}${U.I.chev}</div>
+      ${exs.map(x => { const ex = D.EX[x.id]; return `<div class="sec" style="margin-top:14px"><div class="row-flex" data-a="sheet" data-v="ex" data-arg="${x.id}|${n}"><h2 class="h3 grow">${esc(ex.name)}</h2>${prIds.includes(x.id) ? '<span class="tag pr">PR</span>' : ''}${U.I.chev}</div>
         <table class="t" style="margin-top:6px"><tbody>${x.h.sets.map((st, i) => `<tr><td class="mu" style="width:44px">${i + 1}</td><td>${fw(st.w)} ${x.h.u}${ex.perHand ? ' each' : ''} × ${st.r}</td><td class="r mu">${st.rir !== undefined ? `${st.rir} left` : ''}${st.ank ? `, ankle ${st.ank}` : ''}</td></tr>`).join('')}</tbody></table></div>`; }).join('')}` };
   };
 
@@ -215,7 +215,7 @@
     const counts = avail.map(p => [p, r.plates.filter(x => x === p).length]).filter(x => x[1]);
     return `<div class="pc-bar" style="margin-top:6px">${U.plateSVG(r.plates, pc.u)}</div>
       <div class="h3" style="margin-top:10px;text-align:center">${r.plates.length ? r.plates.map(fw).join(' + ') : 'No plates'} <span class="mu sm">${pc.u} each side</span></div>
-      <div class="list" style="margin-top:10px">${counts.map(([p, c]) => `<div class="li"><span class="pcdot" style="background:${PCOL[avail.indexOf(p)]}"></span><div class="grow"><div class="t">${fw(p)} ${pc.u}</div></div><div class="num" style="font-size:20px">${c} <span class="mu sm">a side</span></div></div>`).join('')}</div>
+      <div class="list" style="margin-top:10px">${counts.map(([p, c]) => `<div class="li"><span class="pcdot" style="background:${PCOL[avail.indexOf(p)]}"></span><div class="grow"><div class="t">${fw(p)} ${pc.u}</div></div><div class="num f20">${c} <span class="mu sm">a side</span></div></div>`).join('')}</div>
       ${r.left ? `<div class="note" style="margin-top:10px">${fw(r.left)} ${pc.u} can’t be made with standard plates. Closest: ${fw(pc.w - r.left)} ${pc.u}.</div>` : ''}
       <p class="xs mu" style="margin-top:10px">Total ${fw(pc.w)} ${pc.u} = ${pc.bar ? `bar ${pc.bar} + ` : ''}${fw(r.side)} each side.</p>`;
   };
@@ -225,7 +225,7 @@
     U.draft.pcArg = arg;
     const pc = U.draft.pc;
     return { title: 'Plate calculator', body: `
-      <div class="row-flex" style="gap:10px;align-items:flex-end"><div class="grow"><div class="xs mu" style="margin-bottom:4px">Total weight</div><input class="inp" style="width:100%;font-size:22px" type="number" inputmode="decimal" min="0" step="0.5" value="${pc.w || ''}" data-live="pcW" aria-label="Total weight"></div>
+      <div class="row-flex" style="gap:10px;align-items:flex-end"><div class="grow"><div class="xs mu" style="margin-bottom:4px">Total weight</div><input class="inp pc-in" type="number" inputmode="decimal" min="0" step="0.5" value="${pc.w || ''}" data-live="pcW" aria-label="Total weight"></div>
         <div class="chips">${['kg', 'lb'].map(x => `<button class="chipb ${pc.u === x ? 'on' : ''}" data-a="pcU" data-v="${x}" aria-pressed="${pc.u === x}">${x}</button>`).join('')}</div></div>
       <div class="xs mu" style="margin:12px 0 4px">Bar</div><div class="chips">${BARS[pc.u].map(([b, l]) => `<button class="chipb sm ${pc.bar === b ? 'on' : ''}" data-a="pcBar" data-v="${b}" aria-pressed="${pc.bar === b}">${l}</button>`).join('')}</div>
       <div id="pcOut" style="margin-top:12px">${pcOut()}</div>

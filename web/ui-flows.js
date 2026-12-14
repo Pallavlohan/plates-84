@@ -24,7 +24,7 @@
       const cols = ['red', 'blue', 'yellow', 'green', 'white'];
       return {
         head: `<div class="ttl"><b>Plates 84</b><span>Set up, once</span></div>`,
-        body: `<div class="onb"><div class="plates-row">${cols.map((c, i) => `<div class="pl ${c}"><span class="num" style="font-size:18px">${['A', 'B', 'H', 'E', 'R'][i]}</span></div>`).join('')}</div>
+        body: `<div class="onb"><div class="plates-row">${cols.map((c, i) => `<div class="pl ${c}"><span class="num f20">${['A', 'B', 'H', 'E', 'R'][i]}</span></div>`).join('')}</div>
           <h1>84 days, one plate at a time</h1>
           <p class="lead">Your training plan and Kitchen Playbook in one place: today’s session with animated how-tos, every set logged with the right weight, swim paces, cook mode with timers, check-ins, and a bar that loads up as you go.</p>
           <label for="ob-start">Day 1 of the plan</label><input id="ob-start" class="inp" type="date" value="${st.start}" data-live="obStart">
@@ -425,9 +425,9 @@
       const a = E.parseTime(dr.a), b = E.parseTime(dr.b), p = a && b && a > b ? (a - b) / 2 : null;
       const parts = test ? `<ol class="steps" style="margin-top:6px">${D.SWIM.test.map(x => `<li>${esc(x)}</li>`).join('')}</ol>
         <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">400 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="7:00" value="${esc(dr.a)}" data-live="swOvT" data-s="a" aria-label="400 m time"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">200 m time (m:ss)</div><input class="inp" inputmode="numeric" placeholder="3:20" value="${esc(dr.b)}" data-live="swOvT" data-s="b" aria-label="200 m time"></div></div>
-        <div class="row-flex" style="margin-top:12px;gap:22px"><div><div class="xs mu">Test pace / 100 m</div><div class="pace" style="font-size:36px" id="swoP">${p ? mmss(p) : '–:––'}</div></div><div><div class="xs mu">Easy pace</div><div class="pace" style="font-size:36px" id="swoE">${p ? mmss(p + 8) : '–:––'}</div></div></div>
+        <div class="row-flex" style="margin-top:12px;gap:22px"><div><div class="xs mu">Test pace / 100 m</div><div class="pace d40" id="swoP">${p ? mmss(p) : '–:––'}</div></div><div><div class="xs mu">Easy pace</div><div class="pace d40" id="swoE">${p ? mmss(p + 8) : '–:––'}</div></div></div>
         <p class="xs mu" style="margin-top:4px">(400 time − 200 time) ÷ 2. Example: 7:00 and 3:20 gives 1:50.</p>` :
-        sp.parts.map((x, i) => `<div class="swpart" data-a="swPart" data-i="${i}" style="cursor:pointer"><span class="m">${x.m}</span><div><div class="b">${esc(x.what)}</div><div class="xs mu">${esc(x.note)}</div>${x.target ? `<div class="sm" style="color:var(--acc)">Target ${mmss(x.target)} per 100 m</div>` : x.main ? '<div class="xs mu">No test pace yet: swim it at the session effort.</div>' : ''}</div><button class="chk ${L.swim.parts[i] ? 'on' : ''}" aria-label="Mark ${esc(x.what)} done" aria-pressed="${!!L.swim.parts[i]}"></button></div>`).join('');
+        sp.parts.map((x, i) => `<div class="swpart" data-a="swPart" data-i="${i}" style="cursor:pointer"><span class="m">${x.m}</span><div><div class="b">${esc(x.what)}</div><div class="xs mu">${esc(x.note)}</div>${x.target ? `<div class="sm tacc">Target ${mmss(x.target)} per 100 m</div>` : x.main ? '<div class="xs mu">No test pace yet: swim it at the session effort.</div>' : ''}</div><button class="chk ${L.swim.parts[i] ? 'on' : ''}" aria-label="Mark ${esc(x.what)} done" aria-pressed="${!!L.swim.parts[i]}"></button></div>`).join('');
       return {
         style: U.accStyle(s.col),
         head: U.ovHead(test ? 'Swim test' : sp.name, `Day ${n}, effort ${sp.effort}/10${L.swim.done ? ', saved' : ''}`),
@@ -490,7 +490,7 @@
           <div class="seg">${['4 days', '3 days', '2 days'].map((l, i) => `<button class="${idx === i ? 'on' : ''}" data-a="cookIdx" data-v="${i}">${l}</button>`).join('')}</div>
           <p class="xs mu" style="margin-top:6px">Rice level: ${S().riceLvl === 0 ? 'normal' : S().riceLvl < 0 ? 'Cut Toggle' : 'Fuel Boost'}, ${E.rice(idx)} g dry rice.${v.days < 4 ? ` A ${v.days}-day batch runs the same order, a bit quicker.` : ''}</p>
           <div class="clock" style="margin-top:12px"><div class="grow"><div class="xs mu">${start ? 'Cooking for' : 'Ready when you are'}</div><div class="num">${start ? `<span data-el="${start}">0:00</span>` : '0:00'}</div></div>${start ? `<button class="btn sm" data-a="cookClock" data-v="0">Reset</button>` : `<button class="btn pri sm" data-a="cookClock" data-v="1">${U.I.play}Start the clock</button>`}</div>
-          ${timers.length ? `<div class="note b" style="margin-top:10px">${timers.map(t => `<div class="row-flex" style="padding:3px 0"><span class="grow">${esc(t.label)}</span><span class="num" style="font-size:20px" data-cd="${t.end}">${mmss(Math.max(0, (t.end - Date.now()) / 1000))}</span><button class="btn xs ghost" data-a="stopTimer" data-id="${t.id}">${t.end <= Date.now() ? 'Clear' : 'Stop'}</button></div>`).join('')}</div>` : ''}
+          ${timers.length ? `<div class="note b" style="margin-top:10px">${timers.map(t => `<div class="row-flex" style="padding:3px 0"><span class="grow">${esc(t.label)}</span><span class="num f20" data-cd="${t.end}">${mmss(Math.max(0, (t.end - Date.now()) / 1000))}</span><button class="btn xs ghost" data-a="stopTimer" data-id="${t.id}">${t.end <= Date.now() ? 'Clear' : 'Stop'}</button></div>`).join('')}</div>` : ''}
           <div class="sec" style="margin-top:18px"><h2 class="h3">The plan, minute by minute</h2>${U.gantt(el)}</div>
           <div class="sec" style="margin-top:14px">${stepRows}</div>
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Weigh these out first</h2>${U.batchTable(idx)}</div>
@@ -522,9 +522,9 @@
   };
   function divCalc(what, days) {
     const k = 'div-' + what, v = U.draft[k];
-    return `<div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:130px" type="number" inputmode="numeric" min="0" placeholder="Total ${what}, g" value="${v || ''}" data-live="divLive" data-in="divSet" data-k="${k}" aria-label="Total ${what} in grams"><span class="sm tx2" id="${k}">${v ? `÷ ${days} = <b class="num" style="font-size:18px">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`}</span></div>`;
+    return `<div class="row-flex" style="margin-top:8px"><input class="inp sm" style="width:130px" type="number" inputmode="numeric" min="0" placeholder="Total ${what}, g" value="${v || ''}" data-live="divLive" data-in="divSet" data-k="${k}" aria-label="Total ${what} in grams"><span class="sm tx2" id="${k}">${v ? `÷ ${days} = <b class="num f20">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`}</span></div>`;
   }
-  U.L.divLive = el => { const k = el.dataset.k, v = parseFloat(el.value) || null; U.draft[k] = v; const days = (U.ov && U.ov.st.days) || 4; const out = U.$('#' + k); if (out) out.innerHTML = v ? `÷ ${days} = <b class="num" style="font-size:18px">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`; };
+  U.L.divLive = el => { const k = el.dataset.k, v = parseFloat(el.value) || null; U.draft[k] = v; const days = (U.ov && U.ov.st.days) || 4; const out = U.$('#' + k); if (out) out.innerHTML = v ? `÷ ${days} = <b class="num f20">${Math.round(v / days)} g</b> a box` : `then ÷ ${days}`; };
   U.A.divSet = () => {};
   U.A.cookIdx = el => { const L = E.day(U.ov.arg.n); L.cook.idx = +el.dataset.v; E.save(); U.renderOv(true); };
   U.A.cookClock = el => { const L = E.day(U.ov.arg.n); if (el.dataset.v === '1') { L.cook.start = Date.now(); U.buzz(20); } else delete L.cook.start; E.save(); U.renderOv(true); };
@@ -548,9 +548,9 @@
       return {
         style: U.accStyle('white'),
         head: U.ovHead('Mobility, 4 minutes', fin ? 'Done' : `Part ${st.p + 1} of 2`),
-        body: fin ? `<div class="page" style="text-align:center;padding-top:40px"><div class="pl green" style="width:110px;height:110px;margin:0 auto"><span class="num" style="font-size:36px">4:00</span></div><div class="ex-name" style="margin-top:16px">Mobility done</div><p class="tx2" style="margin-top:6px">No other stretching needed.</p></div>` :
+        body: fin ? `<div class="page" style="text-align:center;padding-top:40px"><div class="pl green" style="width:110px;height:110px;margin:0 auto"><span class="num d40">4:00</span></div><div class="ex-name" style="margin-top:16px">Mobility done</div><p class="tx2" style="margin-top:6px">No other stretching needed.</p></div>` :
           `<div class="stage">${U.rig(ph.rig, 'mob')}</div><div class="page" style="text-align:center"><div class="ex-name">${ph.name}</div><div class="xs mu" style="margin-top:4px">${ph.half} at 1:00</div>
-          <div class="num" style="font-size:84px;line-height:1.05;margin-top:12px" id="mobT">${mmss(Math.ceil(left))}</div>
+          <div class="num d64" style="margin-top:12px" id="mobT">${mmss(Math.ceil(left))}</div>
           <div class="row-flex" style="justify-content:center;margin-top:10px">${st.end ? '<button class="btn" data-a="mobCtl" data-v="pause">Pause</button>' : `<button class="btn pri" data-a="mobCtl" data-v="go">${U.I.play}${st.left !== undefined && st.left < ph.secs ? 'Resume' : 'Start'}</button>`}<button class="btn ghost" data-a="mobCtl" data-v="skip">Skip part</button></div></div>`,
         foot: fin ? `<button class="btn pri grow" data-a="mobDone">Save, load 5 kg</button>` : '',
       };
@@ -583,7 +583,7 @@
     const first = E.history(id)[0];
     const e1 = v && v.w > 0 && v.r > 0 ? E.e1rm(E.toKg(v.w, u), v.r) : null;
     const e0 = first ? E.sessionE1(first) : null;
-    return `${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b style="color:${e1 >= e0 ? 'var(--ok)' : 'var(--bad)'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}`;
+    return `${e1 ? `Estimated max ${U.f1(e1)} kg` : 'Estimated max from weight and reps (tapered above 10 reps)'}${e0 ? `. Week 1: ${U.f1(e0)} kg${e1 && e0 > 0 ? `, <b class="${e1 >= e0 ? 'ok' : 'bad'}">${e1 >= e0 ? '+' : ''}${Math.round((e1 / e0 - 1) * 100)}%</b>` : ''}` : ''}`;
   };
   U.OV.test = {
     render(o) {

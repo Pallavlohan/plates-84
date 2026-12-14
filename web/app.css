@@ -293,6 +293,16 @@ body.sh-over #sheet-root{z-index:35}
 .pick .grid11 button{height:48px;border-radius:14px;background:var(--s2);font:400 20px var(--fd)}
 .pick .grid11 button.on{background:var(--tx);color:var(--bg)}
 
+/* type and colour helpers for templates (no inline font or colour) */
+.f20{font-size:20px}
+.d64{font:400 64px/1.05 var(--fd);letter-spacing:.01em}
+.tacc{color:var(--acc)}
+.supp-h{margin:12px 0 4px;color:var(--c)}
+td.tsec{padding-top:12px;color:var(--c,var(--tx))}
+.pl.dim{--c:var(--s3);color:var(--mu)}
+.tag.pr{background:var(--ok);color:#06130B}
+.pc-in{width:100%;font-size:20px}
+
 /* Progress */
 .lvl-r{text-align:right}
 .lvl-n{font-size:20px}

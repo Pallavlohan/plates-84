@@ -135,6 +135,40 @@
   t('progress', 'badges', () => { U.sub.progress = 'badges'; U.render(); return qa('#main .bdg').length === PLAN.BADGES.length; });
   t('progress', 'unit switch still works', () => { U.openSheet('settings'); tap(q('.sheet [data-a=setUnit][data-v=lb]')); const ok = ENG.S().unit === 'lb'; U.closeSheet(); return ok; });
 
+  /* ---------- style: one type scale, no inline type or colour, one action colour, four radii ---------- */
+  const textEls = root => qa('*', root).filter(el => !(el instanceof SVGElement) && Array.from(el.childNodes).some(c => c.nodeType === 3 && c.nodeValue.trim()));
+  const layer = () => (U.sheets.length ? q('#sheet-root') : U.ov ? q('#overlay-root') : q('#main'));
+  const tabScr = (tab, set) => () => { setToday(30); U.tab = tab; if (set) set(); U.render(); };
+  const ovScr = (name, n, today) => () => { setToday(today || 30); U.tab = 'today'; U.render(); U.openOv(name, n === undefined ? undefined : { n }); };
+  const shScr = (name, arg, pre) => () => { setToday(30); U.tab = 'progress'; U.render(); if (pre) pre(); U.openSheet(name, arg); };
+  const SCREENS = [
+    ['today', tabScr('today')], ['plan', tabScr('plan')],
+    ['train', tabScr('train', () => ['warm', 'power', 'rules', 'rir', 'tests', 'weeks', 'daily', 'pool', 'day1'].forEach(k => { U.open[k] = true; }))],
+    ...['today', 'cook', 'shop', 'kitchen'].map(v => ['food ' + v, tabScr('food', () => { U.sub.food = v; })]),
+    ...['workouts', 'body', 'badges'].map(v => ['progress ' + v, tabScr('progress', () => { U.sub.progress = v; })]),
+    ['onboard', ovScr('onboard')], ['gym', () => { setToday(30); const g = gymDay(); setToday(g); U.openOv('gym', { n: g }); }],
+    ['swim 2', ovScr('swim', 2, 2)], ['swim 30', ovScr('swim', 30)], ['cook', () => { setToday(30); let n = 30; while (ENG.kind(n) !== 'R') n++; setToday(n); U.openOv('cook', { n }); }],
+    ['mob', ovScr('mob', 3)], ['test', ovScr('test', 83, 83)],
+    ['meal', shScr('meal', '2|30')], ['ex', shScr('ex', 'legpress|30')], ['checkin', shScr('checkin', 28)], ['ankle', shScr('ankle', 28)],
+    ['swimtest', shScr('swimtest', 2)], ['settings', shScr('settings')],
+    ['gymSum', () => { setToday(30); const g = gymDay(); setToday(g); U.openOv('gym', { n: g }); U.openSheet('gymSum', g); }],
+  ];
+  const screens = fn => SCREENS.forEach(([name, set]) => { closeAll(); set(); fn(layer(), name); closeAll(); });
+  t('style', 'type scale', () => { const bad = new Set(); screens((root, nm) => textEls(root).forEach(el => { const px = parseFloat(getComputedStyle(el).fontSize); if (![12, 14, 16, 20, 28, 40, 64].includes(px)) bad.add(nm + ': ' + px + ' ' + el.tagName.toLowerCase() + '.' + el.className); })); return bad.size === 0 || [...bad].slice(0, 12).join(' | ') + ` (${bad.size})`; });
+  t('style', 'no inline type or colour', () => { const bad = []; screens((root, nm) => qa('[style]', root).forEach(el => { if (/font-size|(^|;)\s*font:|(^|;)\s*color:|--acc/.test(el.getAttribute('style'))) bad.push(nm + ': ' + (el.className || el.tagName)); })); return bad.length === 0 || bad.slice(0, 40).join(' | ') + ` (${bad.length})`; });
+  t('style', 'one action colour', () => { const bad = []; screens((root, nm) => qa('.btn.pri', root).forEach(b => { if (getComputedStyle(b).backgroundColor !== 'rgb(245, 197, 24)') bad.push(nm + ': ' + b.textContent.trim()); })); return bad.length === 0 || bad.join(' | '); });
+  t('style', 'radii', () => { const ok = [10, 14, 20, 24]; const bad = []; screens((root, nm) => qa('.btn,.card,.inp,.chipb,.seg', root).forEach(el => { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius); if (!ok.includes(r) && r < 99) bad.push(nm + ': ' + el.className + ' ' + r); })); return bad.length === 0 || bad.slice(0, 40).join(' | '); });
+
+  const scr = name => () => { closeAll(); SCREENS.find(x => x[0] === name)[1](); };
+  shot('onboard', scr('onboard'));
+  shot('swim', scr('swim 30'));
+  shot('swimtest', scr('swimtest'));
+  shot('cook', scr('cook'));
+  shot('mob', scr('mob'));
+  shot('testday', scr('test'));
+  shot('meal', scr('meal'));
+  shot('exsheet', scr('ex'));
+  shot('checkin', scr('checkin'));
   shot('today', () => setToday(30));
   shot('today-gym', () => setToday(gymDay()));
   shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });

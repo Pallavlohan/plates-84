@@ -84,7 +84,7 @@
     <p class="sm mu why-p">${esc(D.LOCKIN)}</p>` });
 
   /* ================= SHEETS: meal, supplements, rice, Ninja, batch, week; cook-day chart and boxes; shop actions ================= */
-  const suppHTML = () => [['Take daily', D.SUPPS.daily, 'var(--ok)'], ['Finish, then don’t rebuy', D.SUPPS.finish, 'var(--yellow)'], ['Stop now', D.SUPPS.stop, 'var(--bad)']].map(([h, l, c]) => `<div class="b sm" style="margin:12px 0 4px;color:${c}">${h}</div>${l.map(r => `<div class="li" style="padding:8px 0"><span class="dot" style="--c:${c}"></span><div class="grow"><div class="t" style="font-size:14.5px">${esc(r[0])}</div><div class="s">${esc(r[1])}</div></div></div>`).join('')}`).join('');
+  const suppHTML = () => [['Take daily', D.SUPPS.daily, 'var(--ok)'], ['Finish, then don’t rebuy', D.SUPPS.finish, 'var(--yellow)'], ['Stop now', D.SUPPS.stop, 'var(--bad)']].map(([h, l, c]) => `<div class="b sm supp-h" style="--c:${c}">${h}</div>${l.map(r => `<div class="li" style="padding:8px 0"><span class="dot" style="--c:${c}"></span><div class="grow"><div class="t sm">${esc(r[0])}</div><div class="s">${esc(r[1])}</div></div></div>`).join('')}`).join('');
   U.SH.supp = () => ({ title: 'Supplements', body: suppHTML() });
   U.SH.rice = () => ({ title: 'Rice level', body: `<p class="tx2">Each step is 40 g of dry rice a day (about 150 kcal), the same as LockIn’s toggles. Water stays at about 1.5 mL per gram of rice. Change it at a check-in, not day to day.</p>
     <table class="t" style="margin-top:12px"><thead><tr><th>Level</th><th class="r">4 days</th><th class="r">3 days</th><th class="r">kcal a day</th></tr></thead><tbody>${[-2, -1, 0, 1, 2].map(l => `<tr class="${S().riceLvl === l ? 'cur' : ''}"><td>${LVL_NAME(l)}</td><td class="r">${D.RICE_BASE[0] + D.RICE_PER_LVL[0] * l} g</td><td class="r">${D.RICE_BASE[1] + D.RICE_PER_LVL[1] * l} g</td><td class="r">${l > 0 ? '+' : ''}${l * 150}</td></tr>`).join('')}</tbody></table>
@@ -96,11 +96,11 @@
     const ing = m.ing ? `<table class="t"><tbody>${m.ing.map(r => `<tr><td>${esc(r[0])}</td><td class="r">${esc(r[1])}</td></tr>`).join('')}</tbody></table>` :
       `<table class="t"><thead><tr><th></th><th class="r">${m.n === 2 ? '1 bowl' : '1 plate'}</th><th class="r">4 days</th></tr></thead><tbody>${m.amounts.map(r => {
         const one = (r[0] === 'Basmati, dry' && mm.riceG !== undefined) ? `${mm.riceG} g` : r[1];
-        return `${r[3] ? `<tr><td colspan="3" class="b" style="color:${c};padding-top:12px">${r[3]}</td></tr>` : ''}<tr><td>${esc(r[0])}</td><td class="r">${esc(one)}</td><td class="r">${esc(r[2])}</td></tr>`;
+        return `${r[3] ? `<tr><td colspan="3" class="b tsec" style="--c:${c}">${r[3]}</td></tr>` : ''}<tr><td>${esc(r[0])}</td><td class="r">${esc(one)}</td><td class="r">${esc(r[2])}</td></tr>`;
       }).join('')}</tbody></table>`;
     const extras = [].concat(m.extra ? [m.extra] : [], m.daily ? [m.daily] : [], m.extras || []);
     return { title: `Meal ${m.n}: ${esc(m.name)}`, body: `
-      <div class="row-flex"><div class="pl" style="--c:${c};width:58px;height:58px"><span class="num" style="font-size:24px">${m.n}</span></div><div class="grow"><div class="b">${m.time} ${m.n === 2 ? 'after the gym or pool' : ''}</div><div class="mu sm">${esc(m.how)}</div></div></div>
+      <div class="row-flex"><div class="pl" style="--c:${c};width:58px;height:58px"><span class="num f20">${m.n}</span></div><div class="grow"><div class="b">${m.time} ${m.n === 2 ? 'after the gym or pool' : ''}</div><div class="mu sm">${esc(m.how)}</div></div></div>
       <div class="macros"><div class="macro"><div class="num">${mm.kcal}</div><div class="lb">kcal</div></div><div class="macro"><div class="num">${mm.p}</div><div class="lb">g protein</div></div><div class="macro"><div class="num">${mm.c}</div><div class="lb">g carbs</div></div><div class="macro"><div class="num">${mm.f}</div><div class="lb">g fat</div></div></div>
       <p class="xs mu" style="margin-top:6px">${m.leu} g leucine.${m.from8 ? (n >= 8 ? ` Includes 12 g chia (Days 1–7 used 6 g: ${m.kcal} kcal).` : ` From Day 8, with 12 g chia: ${m.from8.kcal} kcal, ${m.from8.p} g protein, ${m.from8.c} g carbs, ${m.from8.f} g fat.`) : ''}${(m.n === 2 || m.n === 4) && L !== 0 ? ` Adjusted for ${LVL_NAME(L)} (${mm.riceG} g dry rice).` : ''}</p>
       <div class="sec" style="margin-top:18px"><h2 class="h3" style="margin-bottom:6px">${m.ing ? 'One serving' : 'Amounts'}</h2>${ing}${m.spices ? `<p class="sm tx2" style="margin-top:10px"><b>Spices, 4-day batch.</b> ${esc(m.spices)}</p>` : ''}</div>
@@ -118,7 +118,7 @@
     <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">If something goes wrong</h2>${D.NINJA_WRONG.map(r => `<div class="note"><b>${esc(r[0])}.</b> ${esc(r[1])}</div>`).join('')}</div>` });
   const partsOutHTML = (tot, dv) => {
     const part = tot > 0 ? tot / (dv * 3) : null;
-    return part ? `<div class="row-flex" style="margin-top:10px;gap:16px"><div><div class="num" style="font-size:26px">${Math.round(part)} g</div><div class="xs mu">1 part (÷ ${dv * 3})</div></div><div><div class="num" style="font-size:26px">${Math.round(part * 2)} g</div><div class="xs mu">each lunch box</div></div><div><div class="num" style="font-size:26px">${Math.round(part * dv)} g</div><div class="xs mu">dinner rice box</div></div></div>`
+    return part ? `<div class="row-flex" style="margin-top:10px;gap:16px"><div><div class="num d28">${Math.round(part)} g</div><div class="xs mu">1 part (÷ ${dv * 3})</div></div><div><div class="num d28">${Math.round(part * 2)} g</div><div class="xs mu">each lunch box</div></div><div><div class="num d28">${Math.round(part * dv)} g</div><div class="xs mu">dinner rice box</div></div></div>`
       : '<div class="xs mu" style="margin-top:8px">Example: 1,860 g ÷ 12 = 155 g. Lunch 310 g, dinner 155 g.</div>';
   };
   const partsCalc = (key, days) => {
@@ -139,7 +139,7 @@
     if (out) out.innerHTML = partsOutHTML(tot, dv);
   };
   U.A.partsTot = () => {};
-  U.batchTable = idx => `<table class="t">${D.BATCH.map(g => `<tbody><tr><td colspan="2" class="b" style="padding-top:12px;color:var(--tx)">${esc(g.g)}</td></tr>${g.rows.map(r => {
+  U.batchTable = idx => `<table class="t">${D.BATCH.map(g => `<tbody><tr><td colspan="2" class="b tsec">${esc(g.g)}</td></tr>${g.rows.map(r => {
     let v = r[1];
     if (v === 'rice') v = `${E.rice(idx)} g`; else if (v === 'water') v = `${E.riceWater(idx).toLocaleString('en-CA')} mL`; else if (Array.isArray(v)) v = typeof v[idx] === 'number' ? `${v[idx].toLocaleString('en-CA')}${r[2] ? ' ' + r[2] : ''}` : v[idx];
     return `<tr><td>${esc(r[0])}</td><td class="r">${v}</td></tr>`;
