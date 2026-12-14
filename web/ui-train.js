@@ -12,7 +12,7 @@
   /* ================= TRAIN ================= */
   const nextOf = kind => { const t = E.clampN(E.todayN()); for (let n = t; n <= 84; n++) if (E.kind(n) === kind && !E.isTestDay(n)) return n; for (let n = 1; n <= 84; n++) if (E.kind(n) === kind) return n; return 1; };
   const exCol = id => (['legpress', 'inclinedb', 'pulldown', 'legcurl', 'lpcalf', 'ohtri', 'facepull'].includes(id) ? 'a' : 'b');
-  const when = n => (n === E.todayN() ? `Today, Day ${n}` : `Day ${n}, ${E.fmtDate(n, true)}`);
+  const when = U.when;
   U.V.train = () => {
     const t = E.clampN(E.todayN()), w = E.week(t);
     return `<div class="page train"><div class="top"><h1>Train</h1></div>

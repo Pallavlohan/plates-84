@@ -119,6 +119,15 @@
   t('train', 'hold switch keeps guide open', () => { U.open.tests = true; U.render(); const b = ENG.S().ankle.holdFrom; tap(q('.dt[data-k=tests] .toggle[data-f=ankle]')); return (ENG.S().ankle.holdFrom !== b && q('.dt[data-k=tests]').open) || 'closed'; });
   t('train', 'exercise sheet', () => { tap(q('.exr')); const ok = U.sheets[0] && U.sheets[0].name === 'ex'; U.closeSheet(); return ok; });
 
+  /* ---------- food: today's meals, cook, shop, kitchen ---------- */
+  t('food', 'four tabs', () => { setToday(30); U.tab = 'food'; U.sub.food = 'today'; U.render(); return qa('#main .seg button').map(b => b.dataset.v).join() === 'today,cook,shop,kitchen'; });
+  t('food', 'meal tick shared with Today', () => { tap(q('.mrow[data-arg^="2|"] .chk')); U.tab = 'today'; U.render(); return ENG.done(30, 'm2') && !!q('.row[data-k=m2] .chk.on'); });
+  t('food', 'no ticks before Day 1', () => { setToday(-2); U.tab = 'food'; U.render(); return qa('#main .chk').length === 0; });
+  t('food', 'short root', () => { setToday(30); U.tab = 'food'; U.sub.food = 'today'; U.render(); return q('#main').textContent.length < 1200 || q('#main').textContent.length; });
+  t('food', 'why sheet keeps the reasons', () => U.SH.why().body.includes('2,600'));
+  t('food', 'kitchen keeps fixes', () => { U.sub.food = 'kitchen'; U.render(); return q('#main').textContent.includes('When something goes wrong'); });
+  t('food', 'every sub renders', () => ['today', 'cook', 'shop', 'kitchen'].every(s => { U.sub.food = s; U.render(); return q('#main').textContent.length > 100; }));
+
   shot('today', () => setToday(30));
   shot('today-gym', () => setToday(gymDay()));
   shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });
@@ -132,7 +141,10 @@
   const tabShot = v => () => { setToday(30); U.tab = v; U.render(); };
   shot('train', tabShot('train'));
   shot('train-guides', () => { setToday(30); ['warm', 'power', 'rules', 'rir', 'tests', 'weeks', 'daily', 'pool', 'day1'].forEach(k => { U.open[k] = true; }); U.tab = 'train'; U.render(); });
-  shot('food', tabShot('food'));
+  shot('food', () => { setToday(30); U.tab = 'food'; U.sub.food = 'today'; U.render(); });
+  shot('food-cook', () => { setToday(30); U.tab = 'food'; U.sub.food = 'cook'; U.render(); });
+  shot('food-shop', () => { setToday(30); U.tab = 'food'; U.sub.food = 'shop'; U.render(); });
+  shot('food-kitchen', () => { setToday(30); U.tab = 'food'; U.sub.food = 'kitchen'; U.render(); });
   shot('progress', tabShot('progress'));
 
   G.UICHECK = only => {

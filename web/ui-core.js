@@ -106,6 +106,9 @@
 
   /* Collapsible sections that stay open or closed across re-renders. */
   U.det = (key, title, body, sub) => `<details class="dt" data-k="${key}"${U.open[key] ? ' open' : ''}><summary><span class="grow"><b class="dt-t">${title}</b>${sub ? `<span class="dt-s">${sub}</span>` : ''}</span>${U.I.chev}</summary><div class="dt-b">${body}</div></details>`;
+  U.seg = (t, opts) => `<div class="seg" role="tablist">${opts.map(([v, l]) => `<button class="${U.sub[t] === v ? 'on' : ''}" data-a="sub" data-t="${t}" data-v="${v}" role="tab" aria-selected="${U.sub[t] === v}">${l}</button>`).join('')}</div>`;
+  U.when = n => (n === G.ENG.todayN() ? `Today, Day ${n}` : `Day ${n}, ${G.ENG.fmtDate(n, true)}`);
+  U.L = U.L || {};
   document.addEventListener('toggle', e => { const d = e.target; if (d && d.matches && d.matches('details.dt[data-k]')) U.open[d.dataset.k] = d.open; }, true);
   U.confetti = () => {
     if (G.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;

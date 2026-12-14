@@ -75,6 +75,7 @@
 
   /* ---------- controls ---------- */
   const chkBtn = (n, k, on, label) => `<button class="chk${on ? ' on' : ''}" data-a="chk" data-k="${k}" data-n="${n}" aria-label="${on ? 'Untick' : 'Tick'} ${esc(label)}" aria-pressed="${on}"></button>`;
+  U.chkBtn = chkBtn;
   const ankleChips = (n, v) => `<div class="chips">${[0, 1, 2, 3].map(x => `<button class="chipb ${v === x ? (x >= 3 ? 'on r' : 'on') : ''}" data-a="ankleAM" data-n="${n}" data-v="${x}" aria-pressed="${v === x}">${x === 3 ? '3+' : x}</button>`).join('')}</div>`;
   function control(r, n) {
     const L = S().log[n] || {};
@@ -279,7 +280,7 @@
     const before = E.done(n, k), on = E.toggle(n, k);
     if (on) { U.sfx.clink(); U.buzz(12); }
     U.refresh();
-    const b = U.$(`#main .row .chk[data-k="${k}"][data-n="${n}"]`); if (b && on) b.classList.add('pop');
+    if (on) U.$$(`#main .chk[data-k="${k}"][data-n="${n}"]`).forEach(b => b.classList.add('pop'));
     const it = E.items(n).find(i => i.key === k);
     U.snack(`${it ? it.label : 'Item'} ${on ? 'ticked' : 'unticked'}`, { action: 'Undo', run: () => { E.toggle(n, k, before); U.refresh(); } });
   };
