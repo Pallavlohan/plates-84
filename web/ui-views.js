@@ -336,7 +336,7 @@
     const lead = k === 'A' ? 'Full body. Day 1 is Gym A, then it alternates with B. About 55–60 minutes in weeks 1–4 and 65–70 once jumps start.' : 'Full body, alternating with A. Same length as Gym A. First one is Day 4.';
     const rirRow = [['Week 1', '3', [1]], ['Weeks 2–4', '2', [2, 3, 4]], ['Weeks 5 and 7', '2 big, 1 small', [5, 7]], ['Week 6', '4, easy week', [6]], ['Weeks 8–11', '1', [8, 9, 10, 11]], ['Week 12', '3', [12]]];
     return `<p class="lead" style="margin-top:14px">${lead}</p><p class="xs mu" style="margin-top:6px">Sets and reps shown for Day ${n}, week ${wo.w}.</p>
-      <div class="sec"><h2>Warm-up, 7 minutes</h2><div class="list">${D.WARMUP.map((x, i) => `<div class="li"><div class="n">${i + 1}</div>${x.rig ? `<div class="fig">${U.rig(x.rig, 'warm', '', 30)}</div>` : '<div class="fig" style="display:grid;place-items:center;height:60px" ><span class="num mu" style="font-size:22px">½ ¾</span></div>'}<div class="grow"><div class="t">${esc(x.name)}</div></div></div>`).join('')}</div></div>
+      <div class="sec"><h2>Warm-up, 7 minutes</h2><div class="list">${D.WARMUP.map((x, i) => `<div class="li"><div class="n">${i + 1}</div>${x.rig ? `<div class="fig">${U.rig(x.rig, 'warm', '', 30)}</div>` : '<div class="fig" style="display:grid;place-items:center;height:60px" ><span class="num mu" style="font-size:22px">½ ¾</span></div>'}<div class="grow"><div class="t">${esc(x.name)}</div>${x.how ? `<div class="s">${esc(x.how)}</div>` : ''}</div></div>`).join('')}</div></div>
       <div class="sec"><h2>Then the power block</h2><p class="lead">On the first two gym days of each week. This week: ${esc(D.WEEKS[wo.w].power)}</p></div>
       <div class="sec"><h2>Exercises</h2><div class="list">${wo.items.map(it => it.exs.map(e => exRow(e, n, col)).join('') + (it.pair ? `<div class="xs mu" style="padding:6px 0 10px 38px;border-bottom:1px solid var(--line)">Pair: alternate one set of each, ${mmss(it.rest)} rest in between.</div>` : '')).join('')}</div>
         <p class="sm tx2" style="margin-top:10px">${esc(D.BIG_RULE[k])} Numbers are sets × reps. ${esc(D.EVERY_REP)}</p></div>
@@ -411,17 +411,32 @@
     const recs = E.records(id), recRow = (m, l) => recs[m] ? `<div class="stat"><div class="num" style="font-size:22px">${M === 'reps' && m === 'reps' ? recs[m].v : U.fmtK(cv(m, recs[m].v))}<span class="mu" style="font-size:13px"> ${cu(m)}</span></div><div class="lb">${l}, Day ${recs[m].d}</div></div>` : '';
     const metricBar = h.length >= 2 ? `<div class="chips" style="margin-bottom:8px">${Object.keys(MET).map(m => `<button class="chipb sm ${M === m ? 'on' : ''}" data-a="exMetric" data-v="${m}" aria-pressed="${M === m}">${MET[m]}</button>`).join('')}</div>` : '';
     const recHTML = Object.keys(recs).length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Personal records</h2><div class="stats" style="margin-top:0">${recRow('e1', 'Est. max')}${recRow('top', 'Heaviest weight')}${recRow('bestSet', 'Best set volume')}${recRow('vol', 'Best session volume')}</div></div>` : '';
+    const tab = U.draft.exTab === 'hist' ? 'hist' : 'how';
+    const tabs = `<div class="seg" style="margin:12px 0 4px"><button class="${tab === 'how' ? 'on' : ''}" data-a="exTab" data-v="how">How to</button><button class="${tab === 'hist' ? 'on' : ''}" data-a="exTab" data-v="hist">History${h.length ? ` (${h.length})` : ''}</button></div>`;
+    const target = e ? `<div class="target"><span>Day ${n}: <b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
+        <div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">Next time</div><div class="w">${unitW(e.sug.w, e.sug.u, ex.perHand)}</div></div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>` : '';
+    const how = `${target}
+      <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:8px">Muscles worked</h2>${U.musclesHTML(ex, col)}</div>
+      ${U.stepsHTML(ex)}
+      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Key cue</h2><p class="tx2">${esc(ex.cue)}</p>${ex.note ? `<p class="sm mu" style="margin-top:6px">${esc(ex.note)}</p>` : ''}</div>
+      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">If it’s taken</h2><p class="tx2">${esc(ex.alt)}</p></div>
+      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Starting weight</h2><p class="tx2">${esc(ex.startTxt)}</p>${ex.log ? `<p class="sm mu" style="margin-top:4px">${esc(ex.log)}</p>` : ''}</div>
+      ${ytBtn(ex.name)}`;
+    const hist = `${recHTML}<div class="sec"><h2 class="h3" style="margin-bottom:8px">Your history</h2>${metricBar}${chart}${h.length ? `<table class="t" style="margin-top:8px"><tbody>${h.slice().reverse().slice(0, 10).map(x => `<tr><td>Day ${x.d}</td><td>${x.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${x.u}</td><td class="r mu">${U.f1(E.fromKg(E.sessionE1(x), uu))} ${uu} est. max</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing logged yet. Your sets show up here after the first session.</div>'}</div>`;
     return { title: esc(ex.name), body: `
       <div class="stage" style="margin:0" data-a="rigToggle">${U.rig(ex.rig, col)}<span class="tapnote">Tap to pause</span></div>
       <div class="mu sm" style="margin-top:10px">${esc(ex.muscles)}</div>
-      ${e ? `<div class="target"><span>Day ${n}: <b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
-        <div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">Next time</div><div class="w">${unitW(e.sug.w, e.sug.u, ex.perHand)}</div></div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>` : ''}
-      <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">How to do it</h2><p class="tx2">${esc(ex.cue)}</p>${ex.note ? `<p class="sm mu" style="margin-top:6px">${esc(ex.note)}</p>` : ''}</div>
-      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">If it’s taken</h2><p class="tx2">${esc(ex.alt)}</p></div>
-      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Starting weight</h2><p class="tx2">${esc(ex.startTxt)}</p>${ex.log ? `<p class="sm mu" style="margin-top:4px">${esc(ex.log)}</p>` : ''}</div>
-      ${ytBtn(ex.name)}
-      ${recHTML}<div class="sec"><h2 class="h3" style="margin-bottom:8px">Your history</h2>${metricBar}${chart}${h.length ? `<table class="t" style="margin-top:8px"><tbody>${h.slice().reverse().slice(0, 10).map(x => `<tr><td>Day ${x.d}</td><td>${x.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${x.u}</td><td class="r mu">${U.f1(E.fromKg(E.sessionE1(x), uu))} ${uu} est. max</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing logged yet. Your sets show up here after the first session.</div>'}</div>` };
+      ${tabs}${tab === 'how' ? how : hist}` };
   };
+  U.A.exTab = el => { U.draft.exTab = el.dataset.v; U.renderSheet(true); };
+  /* Hevy-style how-to parts, shared with the workout screen */
+  U.musclesHTML = (ex, col) => {
+    const nm = k => Body.NAME[k];
+    return `<div class="mchips" style="--hl:${G.Rig.COL[col] || col}"><span class="sm"><i class="mlg"></i>Primary: <b>${ex.prim.map(nm).join(', ')}</b></span>${ex.sec.length ? `<span class="sm"><i class="mlg s"></i>Secondary: ${ex.sec.map(nm).join(', ')}</span>` : ''}</div>
+      <div>${Body.map(ex.prim, ex.sec, G.Rig.COL[col] || col)}</div>`;
+  };
+  U.stepsHTML = (ex, compact) => `<div class="sec" style="margin-top:${compact ? 10 : 16}px">${compact ? '' : '<h2 class="h3" style="margin-bottom:8px">Step by step</h2>'}<ol class="steps" style="--c:var(--tx)">${ex.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+      <div class="sec" style="margin-top:12px"><h2 class="h3" style="margin-bottom:6px">Common mistakes</h2><ul class="mist">${ex.mist.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   U.A.exMetric = el => { U.draft.exM = el.dataset.v; U.renderSheet(true); };
 
   /* workout history */
@@ -656,7 +671,7 @@
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.3. Everything stays on your phone.</p></div>
+      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.4. Everything stays on your phone.</p></div>
     </div>`;
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };

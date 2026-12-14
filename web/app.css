@@ -204,6 +204,7 @@ table.t tr.cur td{color:var(--yellow)}
 /* sheets + overlays */
 #sheet-root,#overlay-root{position:fixed;inset:0;pointer-events:none;z-index:20}
 #overlay-root{z-index:30}
+body.sh-over #sheet-root{z-index:35}
 .scrim{position:absolute;inset:0;background:rgba(4,7,12,.62);opacity:0;transition:opacity .25s;pointer-events:auto}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;background:var(--s1);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);transform:translateY(102%);transition:transform .32s var(--ease);display:flex;flex-direction:column;pointer-events:auto;max-width:620px;margin:0 auto}
 .sheet.in{transform:none}.scrim.in{opacity:1}
@@ -411,3 +412,10 @@ table.t tr.cur td{color:var(--yellow)}
 .rest.mini .nx{text-align:left;margin-top:4px;font-size:13px}
 .rest.mini .ctl{margin-top:10px}
 .rest.mini .ctl .btn{min-height:44px}
+/* how-to: muscles, steps, mistakes */
+.mchips{display:grid;gap:4px;margin-bottom:8px;color:var(--tx2)}
+.mchips>span{display:flex;align-items:center;gap:8px}
+.mlg{width:12px;height:12px;border-radius:4px;background:var(--hl,#F0503C);flex:none}.mlg.s{opacity:.42}
+.mist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mist li{display:grid;grid-template-columns:20px 1fr;gap:8px;color:var(--tx2);line-height:1.4}
+.mist li::before{content:'✕';color:#F0503C;font-weight:700;text-align:center}

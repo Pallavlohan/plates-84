@@ -2,6 +2,7 @@
 .rig line{stroke-linecap:round;fill:none}
 .rig .rn{stroke:#E6EBF2}.rig .rnf{fill:#E6EBF2}
 .rig .rf{stroke:#7D889C}.rig .rff{fill:#7D889C}
+.rig .rhair{fill:#2E3646}.rig .rear{fill:#C9D0DB}
 .rig .rh{stroke:var(--hl)}.rig .rhf{fill:var(--hl)}.rig .rh2{stroke:var(--hl);opacity:.5}
 .rig .p1{stroke:#5B6B85}.rig .p1f{fill:#5B6B85}.rig .p0f{fill:#0E1420}
 .rig .p2{stroke:#34425A}.rig .p2f{fill:#34425A}
@@ -21,3 +22,7 @@
 .rig .parrow{stroke:#F5C518;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rig .pline{stroke:#5B6B85}
 .rig .ptouch{fill:none;stroke:#F5C518;stroke-width:1.5;opacity:.7}
+.mmap{display:block;width:100%;max-width:290px;height:auto;margin:0 auto}
+.mmap .msil{fill:#2A3446}.mmap .mo{fill:#3A465B}.mmap .mp{fill:var(--mc)}.mmap .ms{fill:var(--mc);opacity:.42}
+.mmap path{stroke:#1A2231;stroke-width:.8;stroke-linejoin:round}.mmap .msil path,.mmap .msil ellipse{stroke:none}
+.mmap .mlab{fill:#8C99AD;font:500 9px 'Fira Sans',sans-serif}

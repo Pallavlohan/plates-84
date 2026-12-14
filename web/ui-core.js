@@ -104,8 +104,8 @@
   };
   U.syncRigRoot = () => {
     if (!R.setActiveRoot) return;
-    if (U.ov) R.setActiveRoot($('#overlay-root'));
-    else if (U.sheets.length) R.setActiveRoot($('#sheet-root'));
+    if (U.sheets.length && (!U.ov || U.sheetOverOv)) R.setActiveRoot($('#sheet-root'));
+    else if (U.ov) R.setActiveRoot($('#overlay-root'));
     else R.setActiveRoot(null);
   };
   U.rig = (id, col, cls, fps) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}></div>`;
@@ -133,11 +133,15 @@
   };
 
   /* sheets */
-  U.openSheet = (name, arg) => { U.sheets.push({ name, arg }); U.renderSheet(false); };
+  U.openSheet = (name, arg) => {
+    if (U.ov && !U.sheets.length) { U.sheetOverOv = true; document.body.classList.add('sh-over'); }
+    U.sheets.push({ name, arg }); U.renderSheet(false);
+  };
   U.closeSheet = () => {
     const root = $('#sheet-root'), sh = root.querySelector('.sheet'), sc = root.querySelector('.scrim');
     U.sheets.pop();
     if (U.sheets.length) { U.renderSheet(false, true); return; }
+    U.sheetOverOv = false; document.body.classList.remove('sh-over');
     U.syncRigRoot();
     if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; } }, 280); }
   };
@@ -322,6 +326,7 @@
   });
   G.appBack = () => {
     if (U.pickEl) { U.pickEl.remove(); U.pickEl = null; return true; }
+    if (U.sheets.length && U.sheetOverOv) { U.closeSheet(); return true; }
     if (U.ov) {
       const o = U.OV[U.ov.name];
       if (o.back && o.back(U.ov)) return true;

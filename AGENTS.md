@@ -21,7 +21,7 @@ GitHub: https://github.com/Pallavlohan/plates-84
 ## Layout
 
 ```
-web/       app source. data.js = the plan, engine.js = rules, rig.js = SVG figures, ui-*.js = screens
+web/       app source. data.js = the plan, engine.js = rules, rig.js = SVG figures, body.js = muscle map, ui-*.js = screens
 android/   WebView shell, Gradle project
 tools/     build.py (builds dist/index.html), ui_test.py, shot.py, check.sh
 test/      engine.test.js (node), stress.js (runs in a browser page, not node)

@@ -160,6 +160,55 @@
   }
   const ground = (x1, x2, y) => ln([x1, y], [x2, y], 1.5, 'pfl');
 
+  /* ---------- body shapes ---------- */
+  /* a limb from p to q: width wa at p, wb at q, plus muscle bellies on either side.
+     fr / bk = extra half-width on the front (normal dir(a-90)) and back side, peaking at pk along the segment. */
+  function limb(p, q, wa, wb, fr, bk, pk, cls) {
+    const v = sub(q, p), d = hyp(v) || 1, a = angOf(v);
+    const nF = dir(a - 90), nB = dir(a + 90), N = 9, F = [], B = [];
+    pk = pk === undefined ? 0.4 : pk;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, c = add(p, v, u), base = (wa + (wb - wa) * u) / 2;
+      const bell = Math.pow(Math.sin(Math.PI * Math.min(1, u < pk ? u / pk * 0.5 : 0.5 + (u - pk) / (1 - pk) * 0.5)), 1.6);
+      F.push(add(c, nF, base + (fr || 0) * bell));
+      B.push(add(c, nB, base + (bk || 0) * bell));
+    }
+    void d;
+    return pg(F.concat(B.reverse()), cls + 'f') + ci(p, wa / 2, cls + 'f') + ci(q, wb / 2, cls + 'f');
+  }
+  /* torso from hip to neck base, facing right of its own axis */
+  function torso(hip, nb, cls, chest) {
+    const v = sub(nb, hip), a = angOf(v), nF = dir(a + 90), nB = dir(a - 90), F = [], B = [];
+    const fp = [[0, 6.5], [0.2, 6], [0.4, 6.6], [0.6, 8.6], [0.76, 9.6], [0.9, 8.2], [1, 4.5]];
+    const bp = [[0, 7.8], [0.25, 6.6], [0.5, 7], [0.72, 8.2], [0.9, 7.6], [1, 4]];
+    fp.forEach(([u, w]) => F.push(add(add(hip, v, u), nF, u > 0.5 ? w + (chest || 0) : w)));
+    bp.forEach(([u, w]) => B.push(add(add(hip, v, u), nB, w)));
+    return pg(F.concat(B.reverse()), cls + 'f');
+  }
+  /* head: skull, face profile toward dir(hd + 90), hair on the back */
+  function head(c, hd, cls, front) {
+    const r = L.head;
+    let s = ci(c, r, cls + 'f');
+    if (front) return s + pa(`M${f1(c[0] - r)} ${f1(c[1] - 1)}A${r} ${r} 0 0 1 ${f1(c[0] + r)} ${f1(c[1] - 1)}Q${f1(c[0])} ${f1(c[1] - r * 0.55)} ${f1(c[0] - r)} ${f1(c[1] - 1)}Z`, 'rhair');
+    const fw = dir(hd + 90), up = dir(hd);
+    const nose = add(add(c, fw, r + 1.5), up, -1), n1 = add(add(c, fw, r - 1), up, 1.6), n2 = add(add(c, fw, r - 1), up, -2.8);
+    const chin = add(add(c, fw, r * 0.5), up, -r - 0.8), jaw = add(add(c, fw, -r * 0.15), up, -r + 1);
+    s += pg([n1, nose, n2], cls + 'f') + pg([add(c, fw, r * 0.7), chin, jaw], cls + 'f');
+    const at = (th, rr) => add(c, dir(hd + th), rr);
+    const hair = [];
+    for (let th = 50; th >= -150; th -= 20) hair.push(at(th, r + 0.7));
+    [[-150, r - 0.5], [-115, r - 2.6], [-60, r - 3.4], [0, r - 3.2], [35, r - 2.4], [50, r - 0.8]].forEach(([th, rr]) => hair.push(at(th, rr)));
+    s += pg(hair, 'rhair');
+    return s + ci(add(add(c, fw, -1.5), up, -0.5), 1.6, 'rear');
+  }
+  /* limb profiles: [w at start, w at end, front belly, back belly, peak] */
+  const PRO = { th: [13, 9.5, 2.2, 1.6, 0.38], sh: [9.5, 5.5, 0.6, 2.6, 0.28], ua: [8.5, 7, 1.4, 1.2, 0.45], fa: [7.6, 5.2, 1.2, 0.6, 0.3] };
+  const seg = (p, q, k, cls) => { const r = PRO[k]; return limb(p, q, r[0], r[1], r[2], r[3], r[4], cls); };
+  function foot(He, T, cls) {
+    const v = sub(T, He), a = angOf(v), up = dir(a - 90);
+    return pg([add(He, up, 2.6), add(add(He, v, 0.55), up, 3.4), add(T, up, 1.3), add(T, up, -2.2), add(He, up, -2.6)], cls + 'f') + ci(He, 2.6, cls + 'f') + ci(T, 2, cls + 'f');
+  }
+
   /* ---------- drawing ---------- */
   function hlSeg(p, q, nrm, off, w, a0, a1, cls) {
     const s = part(p, q, a0, a1), o = [nrm[0] * off, nrm[1] * off];
@@ -185,29 +234,25 @@
     const hi = ex._hi, pr = ex.pr ? ex.pr(J, P) : {};
     const op = P.op === undefined ? 1 : P.op;
     let s = `<g opacity="${f1(op)}">` + (pr.b || '');
-    if (J.aF) s += ln(J.aF.S, J.aF.E, W.ua, 'rf') + ln(J.aF.E, J.aF.H, W.fa, 'rf') + ci(J.aF.H, W.hand, 'rff') + (pr.af || '');
-    if (J.lF) s += ln(J.lF.H, J.lF.K, W.th, 'rf') + ln(J.lF.K, J.lF.A, W.sh, 'rf') + ln(J.lF.He, J.lF.T, W.ft, 'rf') + (ex.farHi === false ? '' : legHi(J.lF, hi, 'rh2'));
+    if (J.aF) s += seg(J.aF.S, J.aF.E, 'ua', 'rf') + seg(J.aF.E, J.aF.H, 'fa', 'rf') + ci(J.aF.H, W.hand, 'rff') + (pr.af || '');
+    if (J.lF) s += seg(J.lF.H, J.lF.K, 'th', 'rf') + seg(J.lF.K, J.lF.A, 'sh', 'rf') + foot(J.lF.He, J.lF.T, 'rf') + (ex.farHi === false ? '' : legHi(J.lF, hi, 'rh2'));
     s += pr.m0 || '';
-    const t = dir(J.tor);
-    s += ci(J.hip, W.pel, 'rnf');
-    s += ln(J.hip, J.nb, W.tor, 'rn');
-    const c = part(J.hip, J.nb, 0.52, 0.86);
-    s += ln(c[0], c[1], W.chest, 'rn');
-    s += ln(J.nb, add(J.nb, dir(J.hd), 7), W.neck, 'rn');
-    s += ci(J.head, L.head, 'rnf');
-    if (hi.chest) s += hlSeg(J.hip, J.nb, dir(J.tor + 90), 4.2, 8, 0.62, 0.9);
-    if (hi.back) s += hlSeg(J.hip, J.nb, dir(J.tor - 90), 4.2, 8, 0.45, 0.88);
+    s += ci(add(J.hip, dir(J.tor - 90), 2), W.pel, 'rnf');
+    s += limb(J.nb, add(J.nb, dir(J.hd), 8), 7.5, 6.5, 0, 0, 0.5, 'rn');
+    s += torso(J.hip, J.nb, 'rn');
+    s += head(J.head, J.hd, 'rn');
+    if (hi.chest) s += hlSeg(J.hip, J.nb, dir(J.tor + 90), 5.2, 8, 0.6, 0.88);
+    if (hi.back) s += hlSeg(J.hip, J.nb, dir(J.tor - 90), 4.6, 8, 0.45, 0.86);
     if (hi.abs) s += hlSeg(J.hip, J.nb, dir(J.tor + 90), 3.8, 7, 0.15, 0.5);
-    if (hi.glute) s += ci(add(J.hip, dir(J.tor - 90), 3.5), 6.2, 'rhf');
-    if (J.lN) s += ln(J.lN.H, J.lN.K, W.th, 'rn') + ln(J.lN.K, J.lN.A, W.sh, 'rn') + ln(J.lN.He, J.lN.T, W.ft, 'rn') + legHi(J.lN, hi);
+    if (hi.glute) s += ci(add(J.hip, dir(J.tor - 90), 4.2), 6.4, 'rhf');
+    if (J.lN) s += seg(J.lN.H, J.lN.K, 'th', 'rn') + seg(J.lN.K, J.lN.A, 'sh', 'rn') + foot(J.lN.He, J.lN.T, 'rn') + legHi(J.lN, hi);
     s += pr.m || '';
     if (J.aN) {
-      s += ln(J.aN.S, J.aN.E, W.ua, 'rn') + ln(J.aN.E, J.aN.H, W.fa, 'rn') + armHi(J.aN, hi);
-      if (hi.delt) s += ci(J.aN.S, 5.2, 'rhf');
+      s += seg(J.aN.S, J.aN.E, 'ua', 'rn') + seg(J.aN.E, J.aN.H, 'fa', 'rn') + armHi(J.aN, hi);
+      if (hi.delt) s += ci(J.aN.S, 5.6, 'rhf');
       s += ci(J.aN.H, W.hand, 'rnf');
     }
     s += (pr.f || '') + '</g>';
-    void t;
     return s;
   }
   function drawFront(J, ex, P) {
@@ -215,7 +260,7 @@
     let s = pr.b || '';
     const fleg = (G, cls) => {
       const foot = add(G.A, [G.side * 4.5, 2.5]);
-      return ln(G.H, G.K, W.th, cls) + ln(G.K, G.A, W.sh, cls) + ln(add(G.A, [-G.side * 1.5, 2]), foot, W.ft + 0.5, cls) +
+      return limb(G.H, G.K, 13, 9.5, 1.8, 1.8, 0.35, cls) + limb(G.K, G.A, 9, 5.5, 1.6, 1.6, 0.3, cls) + ln(add(G.A, [-G.side * 1.5, 2]), foot, W.ft + 0.5, cls) +
         (hi.quad ? hlSeg(G.H, G.K, [0, 0], 0, 5.5, 0.2, 0.8) : '') + (hi.calf ? hlSeg(G.K, G.A, [0, 0], 0, 5, 0.12, 0.5) : '');
     };
     s += fleg(J.lR, 'rn') + fleg(J.lL, 'rn');
@@ -224,11 +269,11 @@
     const sw = hyp(sub(J.SL, J.SR)) / 2 + 3, mid = lerpP(J.SR, J.SL, 0.5);
     s += pg([add(J.c, r, -11), add(J.c, r, 11), add(waist, r, 10.5), add(add(mid, r, sw), u, -2), add(add(mid, r, sw - 3), u, 4), add(add(mid, r, -sw + 3), u, 4), add(add(mid, r, -sw), u, -2), add(waist, r, -10.5)], 'rnf');
     s += ln(J.SR, J.SL, 8, 'rn');
-    s += ln(J.nb, add(J.nb, u, 6), W.neck, 'rn') + ci(J.head, L.head, 'rnf');
+    s += ln(J.nb, add(J.nb, u, 6), W.neck, 'rn') + head(J.head, 0, 'rn', true);
     if (hi.chest) s += ln(add(mid, u, -9), add(mid, u, -9), 0, 'rh') + ln(add(add(mid, r, -9), u, -10), add(add(mid, r, 9), u, -10), 9, 'rh');
     if (hi.delt) s += ci(J.SR, 5.6, 'rhf') + ci(J.SL, 5.6, 'rhf');
     s += pr.m || '';
-    const farmD = A => ln(A.S, A.E, W.ua, 'rn') + ln(A.E, A.H, W.fa, 'rn') + ci(A.H, W.hand, 'rnf');
+    const farmD = A => seg(A.S, A.E, 'ua', 'rn') + seg(A.E, A.H, 'fa', 'rn') + ci(A.H, W.hand, 'rnf');
     s += farmD(J.aR) + farmD(J.aL);
     if (hi.delt) s += ci(J.SR, 5.2, 'rhf') + ci(J.SL, 5.2, 'rhf');
     s += pr.f || '';

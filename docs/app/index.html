@@ -16,6 +16,7 @@
 .rig line{stroke-linecap:round;fill:none}
 .rig .rn{stroke:#E6EBF2}.rig .rnf{fill:#E6EBF2}
 .rig .rf{stroke:#7D889C}.rig .rff{fill:#7D889C}
+.rig .rhair{fill:#2E3646}.rig .rear{fill:#C9D0DB}
 .rig .rh{stroke:var(--hl)}.rig .rhf{fill:var(--hl)}.rig .rh2{stroke:var(--hl);opacity:.5}
 .rig .p1{stroke:#5B6B85}.rig .p1f{fill:#5B6B85}.rig .p0f{fill:#0E1420}
 .rig .p2{stroke:#34425A}.rig .p2f{fill:#34425A}
@@ -35,6 +36,10 @@
 .rig .parrow{stroke:#F5C518;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .rig .pline{stroke:#5B6B85}
 .rig .ptouch{fill:none;stroke:#F5C518;stroke-width:1.5;opacity:.7}
+.mmap{display:block;width:100%;max-width:290px;height:auto;margin:0 auto}
+.mmap .msil{fill:#2A3446}.mmap .mo{fill:#3A465B}.mmap .mp{fill:var(--mc)}.mmap .ms{fill:var(--mc);opacity:.42}
+.mmap path{stroke:#1A2231;stroke-width:.8;stroke-linejoin:round}.mmap .msil path,.mmap .msil ellipse{stroke:none}
+.mmap .mlab{fill:#8C99AD;font:500 9px 'Fira Sans',sans-serif}
 
 :root{
   --bg:#0E1420;--s1:#151D2B;--s2:#1B2536;--s3:#243045;--line:#222D3F;--line2:#2E3B52;
@@ -242,6 +247,7 @@ table.t tr.cur td{color:var(--yellow)}
 /* sheets + overlays */
 #sheet-root,#overlay-root{position:fixed;inset:0;pointer-events:none;z-index:20}
 #overlay-root{z-index:30}
+body.sh-over #sheet-root{z-index:35}
 .scrim{position:absolute;inset:0;background:rgba(4,7,12,.62);opacity:0;transition:opacity .25s;pointer-events:auto}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;background:var(--s1);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);transform:translateY(102%);transition:transform .32s var(--ease);display:flex;flex-direction:column;pointer-events:auto;max-width:620px;margin:0 auto}
 .sheet.in{transform:none}.scrim.in{opacity:1}
@@ -449,6 +455,13 @@ table.t tr.cur td{color:var(--yellow)}
 .rest.mini .nx{text-align:left;margin-top:4px;font-size:13px}
 .rest.mini .ctl{margin-top:10px}
 .rest.mini .ctl .btn{min-height:44px}
+/* how-to: muscles, steps, mistakes */
+.mchips{display:grid;gap:4px;margin-bottom:8px;color:var(--tx2)}
+.mchips>span{display:flex;align-items:center;gap:8px}
+.mlg{width:12px;height:12px;border-radius:4px;background:var(--hl,#F0503C);flex:none}.mlg.s{opacity:.42}
+.mist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mist li{display:grid;grid-template-columns:20px 1fr;gap:8px;color:var(--tx2);line-height:1.4}
+.mist li::before{content:'✕';color:#F0503C;font-weight:700;text-align:center}
 
 </style>
 </head>
@@ -554,6 +567,138 @@ table.t tr.cur td{color:var(--yellow)}
       cue: 'Ball of the foot on a low step. Full heel drop, pause 1 s, rise all the way. Both legs together in weeks 1–2.',
       alt: 'Seated calf raise. Sore ankle: 3 × 30 s calf hold.', start: { kg: 0, lb: 0 }, startTxt: 'Body weight first.' },
   };
+
+  /* step-by-step how-tos: primary and secondary muscles (keys from Body.NAME), numbered steps, common mistakes */
+  D.HOW = {
+    legpress: { prim: ['quads', 'glutes'], sec: ['adductors', 'hams'],
+      steps: ['Sit with your back and hips flat on the pad. Feet hip-width, low to middle of the platform, toes slightly out.',
+        'Push the platform up and release the safety handles. Hold the side grips.',
+        'Lower the platform under control for about 2 s, letting your knees travel toward your chest.',
+        'Stop just before your tailbone starts to curl off the seat.',
+        'Drive through your whole foot until your legs are almost straight. Don’t lock your knees.',
+        'After the last rep, lock the safety handles before you take your feet off.'],
+      mist: ['Tailbone lifting off the pad at the bottom', 'Knees caving in', 'Locking the knees hard at the top', 'Pushing only through the toes'] },
+    inclinedb: { prim: ['chest', 'fdelt'], sec: ['triceps'],
+      steps: ['Set the bench to 30°. Sit with the dumbbells on your thighs.',
+        'Lie back and kick the dumbbells up one at a time to above your shoulders.',
+        'Pull your shoulder blades back and down, and keep your feet flat.',
+        'Lower the dumbbells to the outside of your upper chest, elbows about 45° from your sides.',
+        'Pause 1 s at the bottom without relaxing.',
+        'Press up and slightly in until your arms are straight above your shoulders.'],
+      mist: ['Elbows flared straight out to the sides', 'Bouncing out of the bottom', 'Bench set too steep, which turns it into a shoulder press', 'Bum lifting off the bench'] },
+    pulldown: { prim: ['lats'], sec: ['biceps', 'midback', 'rdelt'],
+      steps: ['Set the thigh pad so your legs are locked in. Fit the neutral-grip (palms facing) handle.',
+        'Stand, grab the handle, and sit down with your arms straight.',
+        'Let your shoulders rise up toward your ears for a full stretch.',
+        'Lean back about 15° and pull your elbows down toward your back pockets.',
+        'Bring the handle to your upper chest and squeeze for a moment.',
+        'Let the weight pull your arms back up slowly, all the way to the stretch.'],
+      mist: ['Leaning way back and swinging', 'Pulling with your hands instead of your elbows', 'Stopping short of the full stretch at the top', 'Shrugging up during the pull'] },
+    legcurl: { prim: ['hams'], sec: ['calves'],
+      steps: ['Adjust the back pad so your knee lines up with the machine’s pivot.',
+        'Set the lower pad just above your heels and clamp the thigh pad down tight.',
+        'Hold the handles and sit tall against the back pad.',
+        'Curl your heels down and back as far as they go.',
+        'Lower slowly until your legs are straight.',
+        'Pause 1 s with your legs straight before the next rep.'],
+      mist: ['Knee not lined up with the pivot', 'Thigh pad loose, so your hips lift', 'Short reps that never straighten the legs', 'Dropping the weight on the way up'] },
+    lpcalf: { prim: ['calves'], sec: [],
+      steps: ['Sit in the leg press and put only the balls of your feet on the bottom edge of the platform.',
+        'Press the platform up with straight legs. Keep the safety handles locked on.',
+        'Knees straight but not locked.',
+        'Let your heels drop as far as they go, and pause 1 s in the stretch.',
+        'Push through the ball of your big toe as high as you can.',
+        'Lower slowly and repeat. Keep the feet steady on the edge.'],
+      mist: ['Bending the knees to help', 'Bouncing at the bottom', 'Tiny half reps', 'Feet slipping on the edge: move them up if they slide'] },
+    ohtri: { prim: ['triceps'], sec: [],
+      steps: ['Fit the rope and set the pulley low. Grab the rope and turn away from the stack.',
+        'Step forward into a staggered stance and lean slightly forward.',
+        'Raise the rope above your head with your upper arms next to your ears.',
+        'Bend your elbows and let your hands go down behind your head for a deep stretch.',
+        'Straighten your arms forward and up, without letting your elbows spread out.',
+        'Squeeze the back of your arms at the top, then lower again.'],
+      mist: ['Elbows flaring wide', 'Upper arms dropping forward, turning it into a pullover', 'Arching your lower back', 'Cutting the stretch short'] },
+    latraise: { prim: ['sdelt'], sec: ['fdelt', 'traps'],
+      steps: ['Stand tall with a dumbbell in each hand at your sides, palms facing in.',
+        'Bend your elbows slightly and keep them that way.',
+        'Lift the dumbbells out and slightly forward, about 30° in front of your sides.',
+        'Lead with your elbows and keep your little fingers level with your thumbs.',
+        'Stop when your arms are level with your shoulders.',
+        'Lower slowly, about 2 s, without swinging.'],
+      mist: ['Swinging the body to get the weight up', 'Shrugging the shoulders up', 'Lifting above shoulder height', 'Thumbs turning down'] },
+    facepull: { prim: ['rdelt', 'midback'], sec: ['traps', 'biceps'],
+      steps: ['Set the pulley at eye level with a rope. Grab it with your thumbs at the rope ends.',
+        'Step back until your arms are straight and the weight is off the stack.',
+        'Stand tall with soft knees.',
+        'Pull the rope toward your forehead, elbows high and wide.',
+        'Turn your fists back so they finish beside your ears. Hold 1 s.',
+        'Let your arms straighten slowly.'],
+      mist: ['Pulling to the chin instead of the face', 'Elbows dropping low', 'Leaning back to move the weight', 'Going too heavy to hold the squeeze'] },
+    rdl: { prim: ['hams', 'glutes'], sec: ['lowback', 'forearms'],
+      steps: ['Stand with feet hip-width, a dumbbell in each hand in front of your thighs.',
+        'Unlock your knees slightly and keep that bend the whole time.',
+        'Push your hips straight back, letting the dumbbells slide down close to your legs.',
+        'Keep your back flat and your chest proud. Take about 3 s to go down.',
+        'Stop when your hips can’t move back any further, usually around mid-shin.',
+        'Squeeze your glutes and push your hips forward to stand tall.'],
+      mist: ['Rounding the back', 'Bending the knees more as you go down, turning it into a squat', 'Dumbbells drifting away from your legs', 'Leaning back at the top'] },
+    inclinemach: { prim: ['chest'], sec: ['fdelt', 'triceps'],
+      steps: ['Set the seat so the handles line up with your upper chest.',
+        'Sit back with your shoulder blades pinned to the pad and feet flat.',
+        'Grab the handles. Pause 1 s in the stretch with the handles at your chest.',
+        'Press the handles out quickly until your arms are almost straight.',
+        'Return under control to the stretch.'],
+      mist: ['Seat too high or too low', 'Shoulders rolling forward off the pad', 'Locking the elbows hard', 'Half reps that skip the stretch'] },
+    row: { prim: ['midback', 'lats'], sec: ['biceps', 'rdelt'],
+      steps: ['Set the chest pad so your arms can just reach the handles when fully stretched.',
+        'Sit with your chest pressed on the pad.',
+        'Let your shoulder blades reach forward for the stretch.',
+        'Drive your elbows back past your body.',
+        'Squeeze your shoulder blades together and hold 1 s.',
+        'Let your arms straighten slowly.'],
+      mist: ['Chest coming off the pad', 'Jerking the weight', 'Shrugging toward the ears', 'Cutting the stretch short'] },
+    goblet: { prim: ['quads', 'glutes'], sec: ['adductors', 'abs'],
+      steps: ['Hold one dumbbell upright against your chest, hands under the top end.',
+        'Feet a bit wider than hips, toes turned slightly out.',
+        'Brace your stomach as if bracing for a light punch.',
+        'Sit down between your heels for about 2 s, knees following your toes.',
+        'Go as deep as you can with a flat back and heels down.',
+        'Stand by driving through your whole foot.'],
+      mist: ['Heels lifting', 'Knees caving in', 'Chest dropping forward', 'Rushing the way down'] },
+    splitsq: { prim: ['quads', 'glutes'], sec: ['adductors', 'calves'],
+      steps: ['Hold a dumbbell in each hand at your sides.',
+        'Take a long step forward. Back heel up, front foot flat.',
+        'Stand tall with most of your weight on the front leg.',
+        'Drop your back knee straight down toward the floor.',
+        'Stop just above the floor, then push up through your front foot.',
+        'Finish all reps on one leg, then switch.'],
+      mist: ['Stance too short, so the front heel lifts', 'Leaning far forward', 'Front knee caving in', 'Pushing off the back leg'] },
+    inclinecurl: { prim: ['biceps'], sec: ['forearms'],
+      steps: ['Set the bench to 45°. Sit back with your head and upper back on the pad.',
+        'Let your arms hang straight down, elbows slightly behind your body.',
+        'Palms facing forward.',
+        'Curl the dumbbells up without moving your upper arms.',
+        'Squeeze at the top for a moment.',
+        'Lower slowly all the way to a straight arm.'],
+      mist: ['Elbows swinging forward', 'Lifting your head and shoulders off the bench', 'Not straightening the arm at the bottom', 'Using momentum'] },
+    pallof: { prim: ['abs', 'obliques'], sec: ['glutes'],
+      steps: ['Set the cable at chest height. Stand side-on to it, holding the handle at your chest with both hands.',
+        'Step away until the cable pulls on you. Feet hip-width, knees soft.',
+        'Brace your stomach and keep your ribs down.',
+        'Press the handle straight out in front of your chest.',
+        'Hold 2 s without letting the cable twist you.',
+        'Bring it back to your chest. Finish the reps, then face the other way.'],
+      mist: ['Twisting toward the cable', 'Arching the back', 'Standing too close, so there’s no pull', 'Rushing the hold'] },
+    slcalf: { prim: ['calves'], sec: [],
+      steps: ['Stand on a low step on the ball of one foot. Hold something for balance.',
+        'Let the other foot hang behind.',
+        'Keep your knee straight but not locked.',
+        'Lower your heel as far as it goes and pause 1 s.',
+        'Rise up as high as you can onto the ball of your foot.',
+        'Finish the reps, then switch legs.'],
+      mist: ['Bouncing at the bottom', 'Bending the knee to push', 'Rolling onto the little toe', 'Rushing the reps'] },
+  };
+  Object.keys(D.HOW).forEach(k => Object.assign(D.EX[k], D.HOW[k]));
 
   /* sessions: big = counts as a big lift; std/peak = [sets, lo, hi] */
   D.GYM = {
@@ -1132,6 +1277,55 @@ table.t tr.cur td{color:var(--yellow)}
   }
   const ground = (x1, x2, y) => ln([x1, y], [x2, y], 1.5, 'pfl');
 
+  /* ---------- body shapes ---------- */
+  /* a limb from p to q: width wa at p, wb at q, plus muscle bellies on either side.
+     fr / bk = extra half-width on the front (normal dir(a-90)) and back side, peaking at pk along the segment. */
+  function limb(p, q, wa, wb, fr, bk, pk, cls) {
+    const v = sub(q, p), d = hyp(v) || 1, a = angOf(v);
+    const nF = dir(a - 90), nB = dir(a + 90), N = 9, F = [], B = [];
+    pk = pk === undefined ? 0.4 : pk;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, c = add(p, v, u), base = (wa + (wb - wa) * u) / 2;
+      const bell = Math.pow(Math.sin(Math.PI * Math.min(1, u < pk ? u / pk * 0.5 : 0.5 + (u - pk) / (1 - pk) * 0.5)), 1.6);
+      F.push(add(c, nF, base + (fr || 0) * bell));
+      B.push(add(c, nB, base + (bk || 0) * bell));
+    }
+    void d;
+    return pg(F.concat(B.reverse()), cls + 'f') + ci(p, wa / 2, cls + 'f') + ci(q, wb / 2, cls + 'f');
+  }
+  /* torso from hip to neck base, facing right of its own axis */
+  function torso(hip, nb, cls, chest) {
+    const v = sub(nb, hip), a = angOf(v), nF = dir(a + 90), nB = dir(a - 90), F = [], B = [];
+    const fp = [[0, 6.5], [0.2, 6], [0.4, 6.6], [0.6, 8.6], [0.76, 9.6], [0.9, 8.2], [1, 4.5]];
+    const bp = [[0, 7.8], [0.25, 6.6], [0.5, 7], [0.72, 8.2], [0.9, 7.6], [1, 4]];
+    fp.forEach(([u, w]) => F.push(add(add(hip, v, u), nF, u > 0.5 ? w + (chest || 0) : w)));
+    bp.forEach(([u, w]) => B.push(add(add(hip, v, u), nB, w)));
+    return pg(F.concat(B.reverse()), cls + 'f');
+  }
+  /* head: skull, face profile toward dir(hd + 90), hair on the back */
+  function head(c, hd, cls, front) {
+    const r = L.head;
+    let s = ci(c, r, cls + 'f');
+    if (front) return s + pa(`M${f1(c[0] - r)} ${f1(c[1] - 1)}A${r} ${r} 0 0 1 ${f1(c[0] + r)} ${f1(c[1] - 1)}Q${f1(c[0])} ${f1(c[1] - r * 0.55)} ${f1(c[0] - r)} ${f1(c[1] - 1)}Z`, 'rhair');
+    const fw = dir(hd + 90), up = dir(hd);
+    const nose = add(add(c, fw, r + 1.5), up, -1), n1 = add(add(c, fw, r - 1), up, 1.6), n2 = add(add(c, fw, r - 1), up, -2.8);
+    const chin = add(add(c, fw, r * 0.5), up, -r - 0.8), jaw = add(add(c, fw, -r * 0.15), up, -r + 1);
+    s += pg([n1, nose, n2], cls + 'f') + pg([add(c, fw, r * 0.7), chin, jaw], cls + 'f');
+    const at = (th, rr) => add(c, dir(hd + th), rr);
+    const hair = [];
+    for (let th = 50; th >= -150; th -= 20) hair.push(at(th, r + 0.7));
+    [[-150, r - 0.5], [-115, r - 2.6], [-60, r - 3.4], [0, r - 3.2], [35, r - 2.4], [50, r - 0.8]].forEach(([th, rr]) => hair.push(at(th, rr)));
+    s += pg(hair, 'rhair');
+    return s + ci(add(add(c, fw, -1.5), up, -0.5), 1.6, 'rear');
+  }
+  /* limb profiles: [w at start, w at end, front belly, back belly, peak] */
+  const PRO = { th: [13, 9.5, 2.2, 1.6, 0.38], sh: [9.5, 5.5, 0.6, 2.6, 0.28], ua: [8.5, 7, 1.4, 1.2, 0.45], fa: [7.6, 5.2, 1.2, 0.6, 0.3] };
+  const seg = (p, q, k, cls) => { const r = PRO[k]; return limb(p, q, r[0], r[1], r[2], r[3], r[4], cls); };
+  function foot(He, T, cls) {
+    const v = sub(T, He), a = angOf(v), up = dir(a - 90);
+    return pg([add(He, up, 2.6), add(add(He, v, 0.55), up, 3.4), add(T, up, 1.3), add(T, up, -2.2), add(He, up, -2.6)], cls + 'f') + ci(He, 2.6, cls + 'f') + ci(T, 2, cls + 'f');
+  }
+
   /* ---------- drawing ---------- */
   function hlSeg(p, q, nrm, off, w, a0, a1, cls) {
     const s = part(p, q, a0, a1), o = [nrm[0] * off, nrm[1] * off];
@@ -1157,29 +1351,25 @@ table.t tr.cur td{color:var(--yellow)}
     const hi = ex._hi, pr = ex.pr ? ex.pr(J, P) : {};
     const op = P.op === undefined ? 1 : P.op;
     let s = `<g opacity="${f1(op)}">` + (pr.b || '');
-    if (J.aF) s += ln(J.aF.S, J.aF.E, W.ua, 'rf') + ln(J.aF.E, J.aF.H, W.fa, 'rf') + ci(J.aF.H, W.hand, 'rff') + (pr.af || '');
-    if (J.lF) s += ln(J.lF.H, J.lF.K, W.th, 'rf') + ln(J.lF.K, J.lF.A, W.sh, 'rf') + ln(J.lF.He, J.lF.T, W.ft, 'rf') + (ex.farHi === false ? '' : legHi(J.lF, hi, 'rh2'));
+    if (J.aF) s += seg(J.aF.S, J.aF.E, 'ua', 'rf') + seg(J.aF.E, J.aF.H, 'fa', 'rf') + ci(J.aF.H, W.hand, 'rff') + (pr.af || '');
+    if (J.lF) s += seg(J.lF.H, J.lF.K, 'th', 'rf') + seg(J.lF.K, J.lF.A, 'sh', 'rf') + foot(J.lF.He, J.lF.T, 'rf') + (ex.farHi === false ? '' : legHi(J.lF, hi, 'rh2'));
     s += pr.m0 || '';
-    const t = dir(J.tor);
-    s += ci(J.hip, W.pel, 'rnf');
-    s += ln(J.hip, J.nb, W.tor, 'rn');
-    const c = part(J.hip, J.nb, 0.52, 0.86);
-    s += ln(c[0], c[1], W.chest, 'rn');
-    s += ln(J.nb, add(J.nb, dir(J.hd), 7), W.neck, 'rn');
-    s += ci(J.head, L.head, 'rnf');
-    if (hi.chest) s += hlSeg(J.hip, J.nb, dir(J.tor + 90), 4.2, 8, 0.62, 0.9);
-    if (hi.back) s += hlSeg(J.hip, J.nb, dir(J.tor - 90), 4.2, 8, 0.45, 0.88);
+    s += ci(add(J.hip, dir(J.tor - 90), 2), W.pel, 'rnf');
+    s += limb(J.nb, add(J.nb, dir(J.hd), 8), 7.5, 6.5, 0, 0, 0.5, 'rn');
+    s += torso(J.hip, J.nb, 'rn');
+    s += head(J.head, J.hd, 'rn');
+    if (hi.chest) s += hlSeg(J.hip, J.nb, dir(J.tor + 90), 5.2, 8, 0.6, 0.88);
+    if (hi.back) s += hlSeg(J.hip, J.nb, dir(J.tor - 90), 4.6, 8, 0.45, 0.86);
     if (hi.abs) s += hlSeg(J.hip, J.nb, dir(J.tor + 90), 3.8, 7, 0.15, 0.5);
-    if (hi.glute) s += ci(add(J.hip, dir(J.tor - 90), 3.5), 6.2, 'rhf');
-    if (J.lN) s += ln(J.lN.H, J.lN.K, W.th, 'rn') + ln(J.lN.K, J.lN.A, W.sh, 'rn') + ln(J.lN.He, J.lN.T, W.ft, 'rn') + legHi(J.lN, hi);
+    if (hi.glute) s += ci(add(J.hip, dir(J.tor - 90), 4.2), 6.4, 'rhf');
+    if (J.lN) s += seg(J.lN.H, J.lN.K, 'th', 'rn') + seg(J.lN.K, J.lN.A, 'sh', 'rn') + foot(J.lN.He, J.lN.T, 'rn') + legHi(J.lN, hi);
     s += pr.m || '';
     if (J.aN) {
-      s += ln(J.aN.S, J.aN.E, W.ua, 'rn') + ln(J.aN.E, J.aN.H, W.fa, 'rn') + armHi(J.aN, hi);
-      if (hi.delt) s += ci(J.aN.S, 5.2, 'rhf');
+      s += seg(J.aN.S, J.aN.E, 'ua', 'rn') + seg(J.aN.E, J.aN.H, 'fa', 'rn') + armHi(J.aN, hi);
+      if (hi.delt) s += ci(J.aN.S, 5.6, 'rhf');
       s += ci(J.aN.H, W.hand, 'rnf');
     }
     s += (pr.f || '') + '</g>';
-    void t;
     return s;
   }
   function drawFront(J, ex, P) {
@@ -1187,7 +1377,7 @@ table.t tr.cur td{color:var(--yellow)}
     let s = pr.b || '';
     const fleg = (G, cls) => {
       const foot = add(G.A, [G.side * 4.5, 2.5]);
-      return ln(G.H, G.K, W.th, cls) + ln(G.K, G.A, W.sh, cls) + ln(add(G.A, [-G.side * 1.5, 2]), foot, W.ft + 0.5, cls) +
+      return limb(G.H, G.K, 13, 9.5, 1.8, 1.8, 0.35, cls) + limb(G.K, G.A, 9, 5.5, 1.6, 1.6, 0.3, cls) + ln(add(G.A, [-G.side * 1.5, 2]), foot, W.ft + 0.5, cls) +
         (hi.quad ? hlSeg(G.H, G.K, [0, 0], 0, 5.5, 0.2, 0.8) : '') + (hi.calf ? hlSeg(G.K, G.A, [0, 0], 0, 5, 0.12, 0.5) : '');
     };
     s += fleg(J.lR, 'rn') + fleg(J.lL, 'rn');
@@ -1196,11 +1386,11 @@ table.t tr.cur td{color:var(--yellow)}
     const sw = hyp(sub(J.SL, J.SR)) / 2 + 3, mid = lerpP(J.SR, J.SL, 0.5);
     s += pg([add(J.c, r, -11), add(J.c, r, 11), add(waist, r, 10.5), add(add(mid, r, sw), u, -2), add(add(mid, r, sw - 3), u, 4), add(add(mid, r, -sw + 3), u, 4), add(add(mid, r, -sw), u, -2), add(waist, r, -10.5)], 'rnf');
     s += ln(J.SR, J.SL, 8, 'rn');
-    s += ln(J.nb, add(J.nb, u, 6), W.neck, 'rn') + ci(J.head, L.head, 'rnf');
+    s += ln(J.nb, add(J.nb, u, 6), W.neck, 'rn') + head(J.head, 0, 'rn', true);
     if (hi.chest) s += ln(add(mid, u, -9), add(mid, u, -9), 0, 'rh') + ln(add(add(mid, r, -9), u, -10), add(add(mid, r, 9), u, -10), 9, 'rh');
     if (hi.delt) s += ci(J.SR, 5.6, 'rhf') + ci(J.SL, 5.6, 'rhf');
     s += pr.m || '';
-    const farmD = A => ln(A.S, A.E, W.ua, 'rn') + ln(A.E, A.H, W.fa, 'rn') + ci(A.H, W.hand, 'rnf');
+    const farmD = A => seg(A.S, A.E, 'ua', 'rn') + seg(A.E, A.H, 'fa', 'rn') + ci(A.H, W.hand, 'rnf');
     s += farmD(J.aR) + farmD(J.aL);
     if (hi.delt) s += ci(J.SR, 5.2, 'rhf') + ci(J.SL, 5.2, 'rhf');
     s += pr.f || '';
@@ -1815,6 +2005,65 @@ table.t tr.cur td{color:var(--yellow)}
   document.addEventListener('visibilitychange', kick);
   function toggle(el) { const i = el && el._rig; if (!i) return; i.playing = !i.playing; if (i.playing) { i.t0 = performance.now() - (i.pausedAt || 0); kick(); } else i.pausedAt = performance.now() - i.t0; return i.playing; }
   G.Rig = { EX, svg, mount, unmount, unmountAll, setActiveRoot, toggle, frame, COL };
+})(window);
+
+/* Plates 84 — muscle map. Front and back body; muscles light up as primary (full colour) or secondary (faded).
+   Shapes are drawn for one half of the body (x >= 0) and mirrored. Original drawing, no outside assets. */
+(function (G) {
+  'use strict';
+  /* body outline, one half, centre line x = 0, head top y = 4 */
+  const SIL = 'M0 32 L5 31 L9 33 L17 35 Q24 36 27 43 Q30 52 30 60 L33 76 L35 96 Q36 104 32 106 Q29 104 29 98 L25 78 Q22 70 21 62 L19 76 Q18 88 20 98 Q22 104 21 112 Q22 132 20 150 Q19 160 19 168 L18 186 Q20 192 13 193 L9 192 Q8 184 9 170 Q8 160 8 150 Q6 132 4 118 L1 112 L0 112 Z';
+  const HEAD = '<ellipse cx="0" cy="16" rx="10" ry="12"/><path d="M-5 26 L5 26 L6 33 L-6 33 Z"/>';
+  const FRONT = {
+    traps: 'M5 31 L9 33 L16 35 L8 36 Z',
+    chest: 'M1 37 Q9 35 18 39 Q21 47 16 53 Q9 56 1 53 Z',
+    fdelt: 'M18 37 Q24 38 25 45 Q23 51 19 52 Q19 45 17 40 Z',
+    sdelt: 'M21 36 Q28 39 29 48 Q27 51 25 50 Q25 41 21 36 Z',
+    biceps: 'M21 54 Q26 53 28 60 Q29 68 26 74 Q22 70 21 62 Z',
+    forearms: 'M26 77 Q31 76 33 84 L34 97 Q31 99 29 96 L25 81 Z',
+    abs: 'M1 56 L8 55 Q10 70 9 86 Q8 96 1 102 Z',
+    obliques: 'M10 56 Q17 56 19 64 Q18 78 19 92 Q14 92 11 88 Q12 72 10 56 Z',
+    quads: 'M5 108 Q12 101 20 106 Q22 128 18 148 Q14 152 10 149 Q6 132 5 108 Z',
+    adductors: 'M1 112 L5 110 Q6 128 8 140 Q4 130 1 120 Z',
+    calves: 'M15 160 Q19 163 19 172 L18 182 Q16 176 15 168 Z',
+  };
+  const BACK = {
+    traps: 'M1 30 L5 31 L16 35 Q11 40 7 46 Q3 52 1 58 Z',
+    rdelt: 'M18 37 Q26 38 28 46 Q26 52 21 51 Q19 44 18 37 Z',
+    sdelt: 'M21 36 Q28 39 29 48 Q28 50 27 49 Q26 41 21 36 Z',
+    midback: 'M3 46 Q9 40 16 38 Q18 46 14 52 Q9 56 3 62 Z',
+    lats: 'M14 53 Q19 48 21 58 Q20 74 15 86 Q10 84 6 80 Q6 68 14 53 Z',
+    lowback: 'M1 64 Q5 64 6 80 Q6 92 1 98 Z',
+    triceps: 'M20 52 Q26 51 28 58 Q29 68 26 75 Q22 70 21 62 Z',
+    forearms: 'M26 77 Q31 76 33 84 L34 97 Q31 99 29 96 L25 81 Z',
+    glutes: 'M1 98 Q10 92 18 98 Q22 108 18 116 Q9 120 1 116 Z',
+    hams: 'M4 119 Q12 120 19 117 Q21 132 18 148 Q14 152 10 149 Q6 134 4 119 Z',
+    calves: 'M9 156 Q15 152 19 160 Q20 170 17 180 Q13 182 11 178 Q8 166 9 156 Z',
+  };
+  /* names shown under the map */
+  const NAME = { chest: 'Chest', fdelt: 'Front delts', sdelt: 'Side delts', rdelt: 'Rear delts', traps: 'Traps', midback: 'Upper back', lats: 'Lats',
+    lowback: 'Lower back', biceps: 'Biceps', triceps: 'Triceps', forearms: 'Forearms', abs: 'Abs', obliques: 'Obliques', glutes: 'Glutes',
+    quads: 'Quads', hams: 'Hamstrings', adductors: 'Inner thighs', calves: 'Calves' };
+  function half(shapes, prim, sec) {
+    let s = '';
+    for (const k in shapes) {
+      const c = prim.includes(k) ? 'mp' : sec.includes(k) ? 'ms' : 'mo';
+      s += `<path d="${shapes[k]}" class="${c}"/>`;
+    }
+    return s;
+  }
+  function fig(shapes, prim, sec, x, label) {
+    const h = half(shapes, prim, sec);
+    return `<g transform="translate(${x} 0)"><g class="msil">${HEAD}<path d="${SIL}"/><path d="${SIL}" transform="scale(-1 1)"/></g>` +
+      `<g>${h}</g><g transform="scale(-1 1)">${h}</g><text x="0" y="206" class="mlab" text-anchor="middle">${label}</text></g>`;
+  }
+  /* map(prim, sec, col): an svg string. prim and sec are arrays of keys from NAME. */
+  function map(prim, sec, col) {
+    prim = prim || []; sec = sec || [];
+    return `<svg class="mmap" viewBox="-8 0 196 212" style="--mc:${col || '#F0503C'}" role="img" aria-label="Muscles worked: ${prim.map(k => NAME[k]).join(', ')}">` +
+      fig(FRONT, prim, sec, 44, 'Front') + fig(BACK, prim, sec, 136, 'Back') + '</svg>';
+  }
+  G.Body = { map, NAME, keys: Object.keys(NAME) };
 })(window);
 
 /* Plates 84 — state, calendar, progression, check-ins, scoring. */
@@ -2522,8 +2771,8 @@ table.t tr.cur td{color:var(--yellow)}
   };
   U.syncRigRoot = () => {
     if (!R.setActiveRoot) return;
-    if (U.ov) R.setActiveRoot($('#overlay-root'));
-    else if (U.sheets.length) R.setActiveRoot($('#sheet-root'));
+    if (U.sheets.length && (!U.ov || U.sheetOverOv)) R.setActiveRoot($('#sheet-root'));
+    else if (U.ov) R.setActiveRoot($('#overlay-root'));
     else R.setActiveRoot(null);
   };
   U.rig = (id, col, cls, fps) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}></div>`;
@@ -2551,11 +2800,15 @@ table.t tr.cur td{color:var(--yellow)}
   };
 
   /* sheets */
-  U.openSheet = (name, arg) => { U.sheets.push({ name, arg }); U.renderSheet(false); };
+  U.openSheet = (name, arg) => {
+    if (U.ov && !U.sheets.length) { U.sheetOverOv = true; document.body.classList.add('sh-over'); }
+    U.sheets.push({ name, arg }); U.renderSheet(false);
+  };
   U.closeSheet = () => {
     const root = $('#sheet-root'), sh = root.querySelector('.sheet'), sc = root.querySelector('.scrim');
     U.sheets.pop();
     if (U.sheets.length) { U.renderSheet(false, true); return; }
+    U.sheetOverOv = false; document.body.classList.remove('sh-over');
     U.syncRigRoot();
     if (sh) { sh.classList.remove('in'); sc.classList.remove('in'); setTimeout(() => { if (!U.sheets.length) { if (R.unmountAll) R.unmountAll(root); root.innerHTML = ''; } }, 280); }
   };
@@ -2740,6 +2993,7 @@ table.t tr.cur td{color:var(--yellow)}
   });
   G.appBack = () => {
     if (U.pickEl) { U.pickEl.remove(); U.pickEl = null; return true; }
+    if (U.sheets.length && U.sheetOverOv) { U.closeSheet(); return true; }
     if (U.ov) {
       const o = U.OV[U.ov.name];
       if (o.back && o.back(U.ov)) return true;
@@ -3118,7 +3372,7 @@ table.t tr.cur td{color:var(--yellow)}
     const lead = k === 'A' ? 'Full body. Day 1 is Gym A, then it alternates with B. About 55–60 minutes in weeks 1–4 and 65–70 once jumps start.' : 'Full body, alternating with A. Same length as Gym A. First one is Day 4.';
     const rirRow = [['Week 1', '3', [1]], ['Weeks 2–4', '2', [2, 3, 4]], ['Weeks 5 and 7', '2 big, 1 small', [5, 7]], ['Week 6', '4, easy week', [6]], ['Weeks 8–11', '1', [8, 9, 10, 11]], ['Week 12', '3', [12]]];
     return `<p class="lead" style="margin-top:14px">${lead}</p><p class="xs mu" style="margin-top:6px">Sets and reps shown for Day ${n}, week ${wo.w}.</p>
-      <div class="sec"><h2>Warm-up, 7 minutes</h2><div class="list">${D.WARMUP.map((x, i) => `<div class="li"><div class="n">${i + 1}</div>${x.rig ? `<div class="fig">${U.rig(x.rig, 'warm', '', 30)}</div>` : '<div class="fig" style="display:grid;place-items:center;height:60px" ><span class="num mu" style="font-size:22px">½ ¾</span></div>'}<div class="grow"><div class="t">${esc(x.name)}</div></div></div>`).join('')}</div></div>
+      <div class="sec"><h2>Warm-up, 7 minutes</h2><div class="list">${D.WARMUP.map((x, i) => `<div class="li"><div class="n">${i + 1}</div>${x.rig ? `<div class="fig">${U.rig(x.rig, 'warm', '', 30)}</div>` : '<div class="fig" style="display:grid;place-items:center;height:60px" ><span class="num mu" style="font-size:22px">½ ¾</span></div>'}<div class="grow"><div class="t">${esc(x.name)}</div>${x.how ? `<div class="s">${esc(x.how)}</div>` : ''}</div></div>`).join('')}</div></div>
       <div class="sec"><h2>Then the power block</h2><p class="lead">On the first two gym days of each week. This week: ${esc(D.WEEKS[wo.w].power)}</p></div>
       <div class="sec"><h2>Exercises</h2><div class="list">${wo.items.map(it => it.exs.map(e => exRow(e, n, col)).join('') + (it.pair ? `<div class="xs mu" style="padding:6px 0 10px 38px;border-bottom:1px solid var(--line)">Pair: alternate one set of each, ${mmss(it.rest)} rest in between.</div>` : '')).join('')}</div>
         <p class="sm tx2" style="margin-top:10px">${esc(D.BIG_RULE[k])} Numbers are sets × reps. ${esc(D.EVERY_REP)}</p></div>
@@ -3193,17 +3447,32 @@ table.t tr.cur td{color:var(--yellow)}
     const recs = E.records(id), recRow = (m, l) => recs[m] ? `<div class="stat"><div class="num" style="font-size:22px">${M === 'reps' && m === 'reps' ? recs[m].v : U.fmtK(cv(m, recs[m].v))}<span class="mu" style="font-size:13px"> ${cu(m)}</span></div><div class="lb">${l}, Day ${recs[m].d}</div></div>` : '';
     const metricBar = h.length >= 2 ? `<div class="chips" style="margin-bottom:8px">${Object.keys(MET).map(m => `<button class="chipb sm ${M === m ? 'on' : ''}" data-a="exMetric" data-v="${m}" aria-pressed="${M === m}">${MET[m]}</button>`).join('')}</div>` : '';
     const recHTML = Object.keys(recs).length ? `<div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Personal records</h2><div class="stats" style="margin-top:0">${recRow('e1', 'Est. max')}${recRow('top', 'Heaviest weight')}${recRow('bestSet', 'Best set volume')}${recRow('vol', 'Best session volume')}</div></div>` : '';
+    const tab = U.draft.exTab === 'hist' ? 'hist' : 'how';
+    const tabs = `<div class="seg" style="margin:12px 0 4px"><button class="${tab === 'how' ? 'on' : ''}" data-a="exTab" data-v="how">How to</button><button class="${tab === 'hist' ? 'on' : ''}" data-a="exTab" data-v="hist">History${h.length ? ` (${h.length})` : ''}</button></div>`;
+    const target = e ? `<div class="target"><span>Day ${n}: <b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
+        <div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">Next time</div><div class="w">${unitW(e.sug.w, e.sug.u, ex.perHand)}</div></div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>` : '';
+    const how = `${target}
+      <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:8px">Muscles worked</h2>${U.musclesHTML(ex, col)}</div>
+      ${U.stepsHTML(ex)}
+      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Key cue</h2><p class="tx2">${esc(ex.cue)}</p>${ex.note ? `<p class="sm mu" style="margin-top:6px">${esc(ex.note)}</p>` : ''}</div>
+      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">If it’s taken</h2><p class="tx2">${esc(ex.alt)}</p></div>
+      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Starting weight</h2><p class="tx2">${esc(ex.startTxt)}</p>${ex.log ? `<p class="sm mu" style="margin-top:4px">${esc(ex.log)}</p>` : ''}</div>
+      ${ytBtn(ex.name)}`;
+    const hist = `${recHTML}<div class="sec"><h2 class="h3" style="margin-bottom:8px">Your history</h2>${metricBar}${chart}${h.length ? `<table class="t" style="margin-top:8px"><tbody>${h.slice().reverse().slice(0, 10).map(x => `<tr><td>Day ${x.d}</td><td>${x.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${x.u}</td><td class="r mu">${U.f1(E.fromKg(E.sessionE1(x), uu))} ${uu} est. max</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing logged yet. Your sets show up here after the first session.</div>'}</div>`;
     return { title: esc(ex.name), body: `
       <div class="stage" style="margin:0" data-a="rigToggle">${U.rig(ex.rig, col)}<span class="tapnote">Tap to pause</span></div>
       <div class="mu sm" style="margin-top:10px">${esc(ex.muscles)}</div>
-      ${e ? `<div class="target"><span>Day ${n}: <b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
-        <div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">Next time</div><div class="w">${unitW(e.sug.w, e.sug.u, ex.perHand)}</div></div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>` : ''}
-      <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:6px">How to do it</h2><p class="tx2">${esc(ex.cue)}</p>${ex.note ? `<p class="sm mu" style="margin-top:6px">${esc(ex.note)}</p>` : ''}</div>
-      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">If it’s taken</h2><p class="tx2">${esc(ex.alt)}</p></div>
-      <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Starting weight</h2><p class="tx2">${esc(ex.startTxt)}</p>${ex.log ? `<p class="sm mu" style="margin-top:4px">${esc(ex.log)}</p>` : ''}</div>
-      ${ytBtn(ex.name)}
-      ${recHTML}<div class="sec"><h2 class="h3" style="margin-bottom:8px">Your history</h2>${metricBar}${chart}${h.length ? `<table class="t" style="margin-top:8px"><tbody>${h.slice().reverse().slice(0, 10).map(x => `<tr><td>Day ${x.d}</td><td>${x.sets.map(s => `${fw(s.w)}×${s.r}`).join(', ')} ${x.u}</td><td class="r mu">${U.f1(E.fromKg(E.sessionE1(x), uu))} ${uu} est. max</td></tr>`).join('')}</tbody></table>` : '<div class="empty">Nothing logged yet. Your sets show up here after the first session.</div>'}</div>` };
+      ${tabs}${tab === 'how' ? how : hist}` };
   };
+  U.A.exTab = el => { U.draft.exTab = el.dataset.v; U.renderSheet(true); };
+  /* Hevy-style how-to parts, shared with the workout screen */
+  U.musclesHTML = (ex, col) => {
+    const nm = k => Body.NAME[k];
+    return `<div class="mchips" style="--hl:${G.Rig.COL[col] || col}"><span class="sm"><i class="mlg"></i>Primary: <b>${ex.prim.map(nm).join(', ')}</b></span>${ex.sec.length ? `<span class="sm"><i class="mlg s"></i>Secondary: ${ex.sec.map(nm).join(', ')}</span>` : ''}</div>
+      <div>${Body.map(ex.prim, ex.sec, G.Rig.COL[col] || col)}</div>`;
+  };
+  U.stepsHTML = (ex, compact) => `<div class="sec" style="margin-top:${compact ? 10 : 16}px">${compact ? '' : '<h2 class="h3" style="margin-bottom:8px">Step by step</h2>'}<ol class="steps" style="--c:var(--tx)">${ex.steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div>
+      <div class="sec" style="margin-top:12px"><h2 class="h3" style="margin-bottom:6px">Common mistakes</h2><ul class="mist">${ex.mist.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`;
   U.A.exMetric = el => { U.draft.exM = el.dataset.v; U.renderSheet(true); };
 
   /* workout history */
@@ -3438,7 +3707,7 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="li" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
         <div class="li" data-a="resetAll"><div class="grow"><div class="t" style="color:var(--bad)">Reset all data</div><div class="s">Starts the app from scratch</div></div></div>
       </div></div>
-      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.3. Everything stays on your phone.</p></div>
+      <div class="sec"><h2>What changed from the Gemini plan</h2><ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul><p class="xs mu" style="margin-top:14px">Plates 84, version 1.4. Everything stays on your phone.</p></div>
     </div>`;
   };
   U.SH.badge = id => { const b = D.BADGES.find(x => x.id === id), d = S().badges[id], i = D.BADGES.indexOf(b); return { title: esc(b.name), body: `<div style="text-align:center;padding:10px 0 4px"><div class="pl ${['red', 'blue', 'yellow', 'green', 'white'][i % 5]}" style="width:120px;height:120px;margin:0 auto;${d ? '' : '--c:var(--s3);color:var(--mu2)'}"><span class="num" style="font-size:${b.mark.length > 3 ? 26 : 36}px">${esc(b.mark)}</span></div><p class="tx2" style="margin-top:14px;font-size:16px">${esc(b.how)}</p><p class="mu sm" style="margin-top:6px">${d ? `Earned on Day ${d}.` : 'Not earned yet.'}</p></div>` }; };
@@ -3753,8 +4022,8 @@ table.t tr.cur td{color:var(--yellow)}
         <div class="target"><span><b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
         ${e.mode === 'skip' ? '' : `<div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">${first ? 'Start around' : 'Today'}</div><div class="w">${fw(e.sug.w)} ${e.sug.u}</div>${ex.perHand ? '<div class="xs mu">each hand</div>' : ''}</div><div class="grow sm tx2">${esc(e.sug.why)}${prevTxt ? `<div class="xs mu" style="margin-top:4px">${esc(prevTxt)}</div>` : ''}</div></div>`}
         ${notes}
-        <button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide' : 'How to do it'}</button>
-        ${cueOpen ? `<p class="tx2 sm">${esc(ex.cue)}</p><p class="sm mu" style="margin-top:6px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
+        <div class="row-flex" style="gap:14px"><button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide steps' : 'Show steps'}</button><button class="linkbtn" data-a="sheet" data-v="ex" data-arg="${e.id}|${n}">Full guide and muscles</button></div>
+        ${cueOpen ? `<p class="tx2 sm"><b>Key cue:</b> ${esc(ex.cue)}</p>${U.stepsHTML(ex, true)}<p class="sm mu" style="margin-top:10px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
         ${e.mode === 'hold' ? holdBlock(n, e) : ''}${e.mode === 'skip' ? '<div class="empty">Skipped for the shoulder hold.</div>' : ''}
         ${e.mode === 'lift' ? setTable(n, it, e, nxt) : ''}
       </div>`;

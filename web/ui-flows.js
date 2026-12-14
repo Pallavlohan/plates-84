@@ -197,8 +197,8 @@
         <div class="target"><span><b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
         ${e.mode === 'skip' ? '' : `<div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">${first ? 'Start around' : 'Today'}</div><div class="w">${fw(e.sug.w)} ${e.sug.u}</div>${ex.perHand ? '<div class="xs mu">each hand</div>' : ''}</div><div class="grow sm tx2">${esc(e.sug.why)}${prevTxt ? `<div class="xs mu" style="margin-top:4px">${esc(prevTxt)}</div>` : ''}</div></div>`}
         ${notes}
-        <button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide' : 'How to do it'}</button>
-        ${cueOpen ? `<p class="tx2 sm">${esc(ex.cue)}</p><p class="sm mu" style="margin-top:6px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
+        <div class="row-flex" style="gap:14px"><button class="linkbtn" data-a="cueTog" data-id="${e.id}">${cueOpen ? 'Hide steps' : 'Show steps'}</button><button class="linkbtn" data-a="sheet" data-v="ex" data-arg="${e.id}|${n}">Full guide and muscles</button></div>
+        ${cueOpen ? `<p class="tx2 sm"><b>Key cue:</b> ${esc(ex.cue)}</p>${U.stepsHTML(ex, true)}<p class="sm mu" style="margin-top:10px"><b>If it’s taken:</b> ${esc(ex.alt)}</p>` : ''}
         ${e.mode === 'hold' ? holdBlock(n, e) : ''}${e.mode === 'skip' ? '<div class="empty">Skipped for the shoulder hold.</div>' : ''}
         ${e.mode === 'lift' ? setTable(n, it, e, nxt) : ''}
       </div>`;

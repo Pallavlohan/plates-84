@@ -227,4 +227,17 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(log[0].prs === 1 && log[0].mins === 0, 'workoutLog counts PRs and missing clock');
   E.reset();
 }
+// every lift has a how-to: valid muscle keys, numbered steps, common mistakes
+{
+  require('../web/body.js');
+  const keys = Body.keys;
+  Object.keys(D.EX).forEach(id => {
+    const x = D.EX[id];
+    ok(Array.isArray(x.prim) && x.prim.length && x.prim.every(k => keys.includes(k)), id + ' has valid primary muscles ' + x.prim);
+    ok(Array.isArray(x.sec) && x.sec.every(k => keys.includes(k) && !x.prim.includes(k)), id + ' has valid secondary muscles ' + x.sec);
+    ok(Array.isArray(x.steps) && x.steps.length >= 4, id + ' has steps');
+    ok(Array.isArray(x.mist) && x.mist.length >= 2, id + ' has common mistakes');
+  });
+  ok(Body.map(['quads'], ['hams']).includes('class="mp"'), 'muscle map marks primary muscles');
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');
