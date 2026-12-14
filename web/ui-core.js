@@ -443,25 +443,6 @@
   document.addEventListener('touchend', rowSwipeEnd, { passive: true });
   document.addEventListener('touchcancel', rowSwipeEnd, { passive: true });
 
-  /* swipe left or right in the workout player to move between exercises */
-  let sw = null;
-  document.addEventListener('touchstart', e => {
-    sw = null;
-    if (!U.ov || U.ov.name !== 'gym' || e.touches.length !== 1) return;
-    const t = e.target;
-    if (!t.closest('.ov-body') || t.closest('input,textarea,button,.st,.chips,.rest,.seg,.chart,[data-noswipe]')) return;
-    sw = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
-  }, { passive: true });
-  document.addEventListener('touchend', e => {
-    if (!sw || !U.ov || U.ov.name !== 'gym') { sw = null; return; }
-    const c = e.changedTouches[0], dx = c.clientX - sw.x, dy = c.clientY - sw.y, dt = Date.now() - sw.t; sw = null;
-    if (dt > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.5) return;
-    const st = U.ov.st, d = dx < 0 ? 1 : -1, to = st.i + d;
-    if (!st.steps || to < 0 || to > st.steps.length - 1) return;
-    U.A.gStep({ dataset: { d } });
-    const pg = $('#overlay-root .ov-body'); if (pg) { pg.classList.remove('sw-l', 'sw-r'); void pg.offsetWidth; pg.classList.add(d > 0 ? 'sw-l' : 'sw-r'); }
-    U.buzz(8);
-  }, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { E.saveNow(); U.syncTicker(); } else { U.tick(true); U.refresh(); U.syncTicker(); } });
   G.addEventListener('pagehide', () => E.saveNow());
 

@@ -305,7 +305,7 @@ body.sh-over #sheet-root{z-index:35}
 .ov-head{display:flex;align-items:center;gap:12px;padding:8px 12px;min-height:60px;border-bottom:1px solid var(--line);flex:none;background:var(--bg)}
 .ov-head .ttl{flex:1;min-width:0}
 .ov-head .ttl b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ov-head .ttl span{display:block;font-size:12px;color:var(--mu)}
+.ov-head .ttl>span{display:block;font-size:12px;color:var(--mu)}
 .ov-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .ov-foot{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:12px;background:var(--bg)}
 .pick{position:absolute;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;pointer-events:auto}
@@ -314,10 +314,7 @@ body.sh-over #sheet-root{z-index:35}
 .pick .grid11 button{height:48px;border-radius:14px;background:var(--s2);font:400 20px var(--fd)}
 .pick .grid11 button.on{background:var(--tx);color:var(--bg)}
 
-/* workout player (v1.5 parts still in use) */
-.pdots{display:flex;gap:4px;padding:10px 14px 0;flex:none}
-.pdots i{flex:1;height:4px;border-radius:3px;background:var(--s3)}
-.pdots i.on{background:var(--sc)}.pdots i.cur{background:var(--tx)}
+/* figure stage, used by swim, mobility and the guide sheets */
 .stage{background:var(--s1);border-radius:20px;margin:12px 16px 0;padding:6px;position:relative}
 .stage .tapnote{position:absolute;right:12px;bottom:10px;font-size:12px;color:var(--mu)}
 .ex-name{font:400 28px/1.05 var(--fd);letter-spacing:.01em;margin-top:2px}
@@ -326,20 +323,54 @@ body.sh-over #sheet-root{z-index:35}
 .sug{margin-top:12px;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--s1)}
 .sug .w{font:400 28px var(--fd)}
 .sug.up{background:rgba(52,199,123,.1)}
-.set{background:var(--s1);border-radius:14px;padding:12px;margin-bottom:10px}
-.set.done{background:transparent;border:1px dashed var(--line2)}
-.set.next{box-shadow:0 0 0 1px var(--acc) inset}
-.set-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.set-h .lab{font-weight:700;font-size:14px}
-.set-h .who{font-size:12px;color:var(--mu)}
-.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.set-grid>div{min-width:0}
-.set-grid .lb{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-height:44px;font-size:12px;color:var(--mu);margin-bottom:4px}
-.unit-btn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;border-radius:10px;background:var(--s2);border:1px solid var(--line2);font-size:14px;font-weight:600;color:var(--tx)}
-.set-sum{display:flex;align-items:center;gap:10px}
-.set-sum .w{font:400 20px var(--fd)}
-.rir-row{margin-top:10px}
-.logbtn{margin-top:12px}
+
+/* workout: one scrolling screen, a sticky jump bar and a card per part */
+.jbar{position:sticky;top:0;z-index:3;display:flex;gap:6px;padding:8px 16px;overflow-x:auto;background:var(--bg);border-bottom:1px solid var(--line);scrollbar-width:none}
+.jbar::-webkit-scrollbar{display:none}
+.jb{flex:1 1 0;min-width:32px;max-width:56px;height:44px;padding:0 4px;border-radius:14px;background:var(--s2);color:var(--tx2);font:400 20px var(--fd);letter-spacing:.02em}
+.jb.cur{box-shadow:inset 0 0 0 2px var(--acc);color:var(--tx)}
+.jb.done{background:rgba(52,199,123,.16);color:var(--ok)}
+.gcards{padding:0 16px}
+.gcard{background:var(--s1);border-radius:20px;padding:16px;margin-top:12px}
+.gcard.shut{padding:0}
+.gc-line{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;text-align:left;color:var(--tx)}
+.gc-line b{display:block;font-size:16px}
+.gc-line .grow span{display:block}
+.gc-ic{width:32px;height:32px;flex:none;border-radius:99px;display:grid;place-items:center;background:var(--s3);color:var(--mu);font:400 16px var(--fd)}
+.gc-ic.ok{background:var(--ok);color:#06130B}
+.gc-ic svg,.gc-done svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gc-h{display:flex;align-items:center;gap:8px;min-height:24px}
+.gc-h .linkbtn{min-height:24px;padding:0}
+.gc-h+p{margin-top:4px}
+.gc-done{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.gx+.gx{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.gx-top{display:flex;gap:12px;align-items:center;margin-top:12px}
+.gx-fig{width:88px;flex:none;background:var(--s2);border-radius:14px;padding:2px;cursor:pointer;box-shadow:inset 0 -3px 0 var(--sc)}
+.gx-name{font-size:20px;font-weight:600;line-height:1.2}
+.gx-name .tag{vertical-align:middle}
+.gx-tgt{font-size:14px;color:var(--tx2);margin-top:4px}
+.gx-tgt b{color:var(--tx)}
+.gx-how{margin-top:8px}
+.gx-sets,.gx-act{margin-top:12px}
+.gx-pair{margin-top:12px}
+.gx-links{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:4px}
+.gx-cue{margin-top:4px}
+.gcard .sug,.gcard .note,.gcard .st-pl,.gcard .banner:not(.y):not(.r):not(.g){background:var(--s2)}
+.gcard .st{background:transparent;box-shadow:inset 0 0 0 1px var(--line2)}
+.gcard .st-row.wu{background:transparent}
+.gw-list{margin-top:4px}
+.gw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.gw:last-child{border-bottom:0;padding-bottom:0}
+.gw-fig{width:64px;min-height:48px;flex:none;background:var(--s2);border-radius:14px;padding:2px;display:grid;place-items:center}
+.gw-t{font-size:16px;font-weight:600;line-height:1.3}
+.gw.on .gw-t{color:var(--tx2)}
+.gw-tm{margin-top:8px}
+.gpad{height:32px}
+.gpad.rest-on{height:164px}
+.gs-line{margin-top:12px}
+.gs-list{margin-top:8px}
+.gs-h{margin-bottom:8px}
+.gs-act{display:grid;gap:8px;margin-top:16px}
 
 /* set table */
 .st{margin-top:12px;border-radius:14px;overflow:hidden;background:var(--s1)}
@@ -387,13 +418,16 @@ body.sh-over #sheet-root{z-index:35}
 .rest-bar{display:none;height:4px;border-radius:2px;background:var(--s3);overflow:hidden;margin-bottom:10px}
 .rest-bar i{display:block;height:100%;background:var(--acc);transition:width .9s linear}
 .rest.over .rest-bar i{background:var(--ok)}
-.rest.mini{padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
-.rest.mini .rest-bar{display:block}
-.rest.mini .rest-ring{width:auto;height:auto;margin:6px 0 0}
+.rest.mini{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"bar bar bar" "t nx x" "ctl ctl ctl";column-gap:12px;align-items:center;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0}
+.rest.mini .rest-bar{display:block;grid-area:bar}
+.rest.mini>.row-flex{display:contents}
+.rest.mini>.row-flex>b,.rest.mini>.row-flex>span{display:none}
+.rest.mini>.row-flex>.btn{grid-area:x}
+.rest.mini .rest-ring{grid-area:t;width:auto;height:auto;margin:0}
 .rest.mini .rest-ring svg{display:none}
 .rest.mini .rest-ring .t{position:static;display:block;font-size:40px;line-height:1}
-.rest.mini .nx{text-align:left;margin-top:4px;font-size:14px}
-.rest.mini .ctl{margin-top:10px}
+.rest.mini .nx{grid-area:nx;text-align:left;margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rest.mini .ctl{grid-area:ctl;margin-top:10px}
 .rest.mini .ctl .btn{min-height:44px}
 
 /* how-to: muscles, steps, mistakes, pinned note */
@@ -523,10 +557,6 @@ body.sh-over #sheet-root{z-index:35}
 #livebar.over{border-color:var(--ok)}
 #livebar:active{transform:scale(.985)}
 @keyframes lbIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.ov-body.sw-l{animation:swL .22s var(--ease)}
-.ov-body.sw-r{animation:swR .22s var(--ease)}
-@keyframes swL{from{transform:translateX(28px);opacity:.4}to{transform:none;opacity:1}}
-@keyframes swR{from{transform:translateX(-28px);opacity:.4}to{transform:none;opacity:1}}
 
 @media (min-width:700px){
   #nav{max-width:560px;margin:0 auto;width:100%;border-radius:20px 20px 0 0;border:1px solid var(--line)}

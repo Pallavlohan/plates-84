@@ -94,12 +94,32 @@
   t('today', 'plan view and back', () => { setToday(30); tap(q('[data-a=openPlan]')); const ok = U.tab === 'plan' && qa('#main .cal .cp').length === 84 && !q('#main').textContent.includes('How it gets harder'); G.appBack(); return (ok && U.tab === 'today') || U.tab; });
   t('today', 'row sheet', () => { setToday(30); tap(q('.row[data-k=bed] .row-main')); const ok = U.sheets.length === 1 && q('#sheet-root .sh-body').textContent.includes('04:00'); closeAll(); return ok || q('#sheet-root').textContent.slice(0, 80); });
 
+  /* ---------- workout: one scrolling screen ---------- */
+  let g = 0, wo = null;
+  const open = () => { setToday(30); g = gymDay(); setToday(g); wo = ENG.workout(g); U.openOv('gym', { n: g }); };
+  t('workout', 'one card per part', () => { open(); const want = 1 + (wo.power.length ? 1 : 0) + wo.items.length + (wo.jog ? 1 : 0); return qa('#overlay-root .gcard').length === want || qa('.gcard').length; });
+  t('workout', 'jump bar matches cards', () => { open(); return (qa('.jb').length > 0 && qa('.jb').length === qa('.gcard').length) || qa('.jb').length; });
+  t('workout', 'no pages left', () => { open(); return !q('.pdots') && !U.A.gStep && !q('.ov-foot .btn'); });
+  t('workout', 'tick any order', () => { open(); const last = wo.items[wo.items.length - 1].exs.find(e => e.mode === 'lift'); tap(q(`#gc-x${wo.items.length - 1} .st-ck[data-a=tChk][data-id=${last.id}][data-i="0"]`)); const h = (ENG.S().hist[last.id] || []).find(x => x.d === g); return (h && h.sets.length === 1 && !(ENG.S().hist[wo.items[0].exs[0].id] || []).some(x => x.d === g)) || 'not logged'; });
+  t('workout', 'rest shows as a bar', () => !!ENG.getRestTimer() && !!q('.rest.in.mini'));
+  t('workout', 'back clears rest first', () => { G.appBack(); return !ENG.getRestTimer() && U.ov && U.ov.name === 'gym'; });
+  t('workout', 'finish opens summary', () => { tap(q('[data-a=gFinish]')); return U.sheets.length === 1 && U.sheets[0].name === 'gymSum' && !!q('.sheet [data-a=gymFinish]'); });
+  t('workout', 'back closes summary, not workout', () => { G.appBack(); return U.sheets.length === 0 && U.ov && U.ov.name === 'gym'; });
+  t('workout', 'resume scrolls to first open exercise', () => { open(); const it = wo.items[0]; it.exs.filter(e => e.mode === 'lift').forEach(e => { for (let i = 0; i < e.sets; i++) tap(q(`.st-ck[data-a=tChk][data-id=${e.id}][data-i="${i}"]`)); }); U.closeOv(); U.openOv('gym', { n: g }); return U.ov.st.scrolledTo === 'gc-x1' || U.ov.st.scrolledTo; });
+  t('workout', 'one figure animates', () => qa('#overlay-root .gcard[id^=gc-x] [data-rig]:not([data-still])').length === 1);
+  t('workout', 'ticker keeps focus in a set', () => { const i = q('#overlay-root input.st-in'); i.focus(); U.tick(true); return document.activeElement === i; });
+  t('workout', 'save and finish', () => { tap(q('[data-a=gFinish]')); tap(q('.sheet [data-a=gymFinish]')); return ENG.done(g, 'gym') && !U.ov; });
+
   shot('today', () => setToday(30));
   shot('today-gym', () => setToday(gymDay()));
   shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });
   shot('prestart', () => setToday(-2));
   shot('today-backedup', () => { setToday(30); ENG.noteBackup(new Date()); U.render(); });
   shot('plan', () => { setToday(30); U.tab = 'plan'; U.render(); });
+  const gymOpen = sets => { setToday(30); const d = gymDay(); setToday(d); U.openOv('gym', { n: d }); const e = ENG.workout(d).items[0].exs[0]; for (let i = 0; i < sets; i++) tap(q(`.st-ck[data-a=tChk][data-id=${e.id}][data-i="${i}"]`)); };
+  shot('workout-start', () => gymOpen(0));
+  shot('workout', () => gymOpen(2));
+  shot('workout-sum', () => { gymOpen(2); tap(q('[data-a=gFinish]')); });
   const tabShot = v => () => { setToday(30); U.tab = v; U.render(); };
   shot('train', tabShot('train'));
   shot('food', tabShot('food'));

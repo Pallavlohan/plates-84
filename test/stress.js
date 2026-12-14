@@ -12,7 +12,7 @@
       if (k === 'A' || k === 'B') {
         tryit(`gym ${n}`, () => {
           U.openOv(E.isTestDay(n) ? 'test' : 'gym', { n });
-          if (!E.isTestDay(n)) { const st = U.ov.st; for (let i = 0; i < st.steps.length; i++) { st.i = i; U.renderOv(true); } }
+          U.renderOv(true);
           U.closeOv();
         });
       } else if (k === 'R') tryit(`cook ${n}`, () => { U.openOv('cook', { n }); U.renderOv(true); U.closeOv(); });
