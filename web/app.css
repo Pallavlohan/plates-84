@@ -166,25 +166,83 @@ table.t tr.cur td{color:var(--acc)}
 .pl.white::after{border-color:rgba(0,0,0,.14)}
 .pl .num{position:relative;z-index:1}
 
-/* Today (v1.5 layout, replaced screen by screen) */
-.hero{display:flex;gap:16px;align-items:center;padding-top:4px}
-.hero-plate{width:120px;height:120px;flex:none;position:relative}
-.hero-plate svg{width:100%;height:100%;display:block;overflow:visible}
-.hp-ring{fill:none;stroke:rgba(255,255,255,.08);stroke-width:5}
-.hp-prog{fill:none;stroke:var(--tx);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
-.hp-num{font:400 52px var(--fd);text-anchor:middle;dominant-baseline:central}
-.hp-lab{font:600 12px var(--fb);text-anchor:middle}
-.hero h1{font:400 28px/1.05 var(--fd);letter-spacing:.012em}
-.hero .when{color:var(--mu);font-size:14px}
-.daynav{display:flex;align-items:center;justify-content:space-between;margin:0 -8px 8px}
-.daynav button{min-height:44px;padding:8px 10px;border-radius:10px;color:var(--mu);font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
-.daynav button:active{background:var(--s2)}
-.daynav .today-pill{color:var(--acc)}
-.load{margin-top:16px;display:flex;align-items:center;gap:12px}
-.load .bar{flex:1;height:10px;border-radius:99px;background:var(--s2);overflow:hidden;display:flex;gap:2px;padding:2px}
-.load .bar i{flex:1;border-radius:99px;background:var(--s3);transition:background .3s}
-.load .bar i.on{background:var(--ok)}
-.load .xp{font:400 20px var(--fd);white-space:nowrap}
+/* Today */
+.today{padding-top:4px}
+.dayhead{display:flex;align-items:center;min-height:52px;margin:0 -10px 0 -12px}
+.dh-mid{display:flex;flex-direction:column;min-width:0;padding:0 2px}
+.dh-mid b{font-size:16px;font-weight:600;line-height:1.25}
+.dh-mid span{font-size:12px;color:var(--mu)}
+.chip-today{min-height:36px;margin:0 4px;padding:0 14px;border-radius:99px;background:rgba(245,197,24,.14);color:var(--acc);font-size:14px;font-weight:700;flex:none}
+.wlabels,.wstrip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;justify-items:center}
+.wlabels{margin-top:4px;font-size:12px;font-weight:600;color:var(--mu)}
+.wlabels .on{color:var(--tx)}
+.wstrip{margin-top:6px}
+.wstrip .cp{width:100%;max-width:44px}
+.wstrip .cp.today{box-shadow:none}
+.wstrip .cp.today:not(.done){background:var(--cd);border-color:var(--cb);color:var(--tx)}
+.wstrip .cp.today:not(.done)::after{border-color:rgba(255,255,255,.08)}
+.wstrip .cp.sel{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--tx)}
+.hero{display:flex;align-items:center;gap:14px;margin-top:14px}
+.hero-pl{width:56px;height:56px}
+.hero-pl .num{font-size:28px;line-height:1}
+.hero h1{line-height:1.1}
+.hero-ring{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
+.hero-ring svg{position:absolute;inset:0;width:100%;height:100%}
+.hr-bg{fill:none;stroke:var(--s3);stroke-width:5}
+.hr-fg{fill:none;stroke:var(--ok);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .6s var(--ease)}
+.hero-ring b{position:relative;font:400 16px var(--fd);letter-spacing:.02em}
+.today .banner{padding:10px 12px;margin-top:10px}
+.banner .link{min-height:0;padding:12px 0;margin:-12px 0}
+.today .sec{margin-top:20px}
+.bn-act{margin-top:8px}
+.upnext{margin-top:12px;padding:12px 12px 12px 16px;box-shadow:inset 3px 0 0 var(--acc)}
+.upnext .eyebrow .now{color:var(--acc)}
+.un-main{display:flex;align-items:center;gap:12px;margin-top:2px}
+.un-main>.grow{display:flex;flex-direction:column;justify-content:center;min-height:44px;cursor:pointer}
+.un-t,.un-s{display:block}
+.un-t{font-size:16px;font-weight:600;line-height:1.3}
+.un-s{font-size:14px;color:var(--mu)}
+.upnext .inp.n{width:88px}
+.scard{margin-top:12px}
+.sc-top{display:flex;gap:14px;align-items:center}
+.sc-fig{width:84px;flex:none;background:var(--s2);border-radius:14px;padding:2px;box-shadow:inset 0 -3px 0 var(--sc)}
+.sc-name{font:600 16px/1.3 var(--fb);margin-top:2px}
+.sc-meta{font-size:14px;color:var(--mu);margin-top:2px}
+.sc-list{list-style:none;margin:12px 0 0;padding:0}
+.sc-list li{display:flex;gap:10px;font-size:14px;line-height:20px;padding:2px 0;color:var(--tx2);min-width:0}
+.sc-list li b{font:400 14px/20px var(--fd);color:var(--mu);width:24px;flex:none;text-align:center}
+.sc-list li span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scard>.btn,.scard>.row-flex{margin-top:14px}
+.pace-t{color:var(--tx);font-weight:600}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;column-gap:12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--line);background:var(--bg);touch-action:pan-y;transition:transform .2s var(--ease)}
+.row.sw{transition:none;background:linear-gradient(90deg,rgba(52,199,123,.22),rgba(52,199,123,0) 70%)}
+.row-time{font:400 16px var(--fd);color:var(--mu);letter-spacing:.02em}
+.row.nx .row-time{color:var(--acc)}
+.row-main{min-width:0;display:flex;flex-direction:column;justify-content:center;min-height:44px;cursor:pointer}
+.row-t{font-size:16px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row-sub{font-size:14px;line-height:1.35;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row.done .row-t{color:var(--tx2)}
+.row .inp.n{width:84px;height:44px}
+.row.stack .chips{grid-column:2/4;margin-top:6px}
+.foot-note{margin-top:16px}
+.rs-info{margin-top:8px;font-size:16px}
+.rs-ctl{margin-top:16px;display:flex;align-items:center;gap:12px}
+.start-in{margin-top:12px;align-items:flex-start}
+.start-in label{display:flex;flex-direction:column;gap:4px}
+.sec-btn{margin-top:10px}
+.sec-kv{margin-top:12px}
+.plan-now{display:flex;flex-direction:column;align-items:flex-end}
+.plan-now b{font-size:28px;line-height:1}
+.ci-dot{--c:transparent;box-shadow:0 0 0 2px var(--mu)}
+.day-pl{width:56px;height:56px}
+.day-pl .num{font-size:20px}
+.day-det{margin-top:14px}
+.day-act{margin-top:16px}
+.day-tip{margin-top:12px}
+.sh-lead{margin-bottom:12px}
+
+/* v1.5 cards and timeline rows, still used by Food until it is rebuilt */
 .go{margin-top:16px;border-radius:20px;background:var(--s1);overflow:hidden}
 .go-top{display:flex;gap:14px;padding:14px 14px 0;align-items:center}
 .go-fig{width:116px;flex:none;background:var(--s2);border-radius:14px;padding:4px}

@@ -387,6 +387,7 @@
     if (el && U.L && U.L[el.dataset.live]) U.L[el.dataset.live](el, e);
   });
   document.addEventListener('keydown', e => {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[role="button"][data-a]:not(button)')) { e.preventDefault(); e.target.click(); return; }
     if (e.key === 'Enter' && e.target.matches('input[data-in]')) e.target.blur();
     if (e.key === 'Enter' && e.target.matches('.st-in[data-live="tW"]')) {
       e.preventDefault();
@@ -414,6 +415,34 @@
     if (U.tab !== 'today' || U.dayN !== null) { U.tab = 'today'; U.dayN = null; U.render(); return true; }
     return false;
   };
+  /* Swipe a checklist row right to tick it. A mostly vertical drag scrolls the page and never ticks. */
+  let rs = null;
+  const calm = () => !!(G.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  document.addEventListener('touchstart', e => {
+    rs = null;
+    if (e.touches.length !== 1) return;
+    const t = e.target, row = t.closest && t.closest('#main .row[data-swipe]');
+    if (!row || t.closest('input,button,textarea,.chips')) return;
+    rs = { row, x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!rs || calm()) return;
+    const c = e.touches[0], dx = c.clientX - rs.x, dy = c.clientY - rs.y, flat = dx > 0 && Math.abs(dy) <= dx / 2;
+    rs.row.classList.toggle('sw', flat);
+    rs.row.style.transform = flat ? `translateX(${Math.min(dx, 96)}px)` : '';
+  }, { passive: true });
+  const rowSwipeEnd = e => {
+    if (!rs) return;
+    const r = rs, c = e.changedTouches && e.changedTouches[0];
+    rs = null;
+    r.row.classList.remove('sw'); r.row.style.transform = '';
+    if (!c || e.type === 'touchcancel') return;
+    const dx = c.clientX - r.x, dy = c.clientY - r.y;
+    if (dx >= 72 && Math.abs(dy) <= Math.abs(dx) / 2) { U.buzz(10); U.A.chk({ dataset: { n: r.row.dataset.n, k: r.row.dataset.k } }); }
+  };
+  document.addEventListener('touchend', rowSwipeEnd, { passive: true });
+  document.addEventListener('touchcancel', rowSwipeEnd, { passive: true });
+
   /* swipe left or right in the workout player to move between exercises */
   let sw = null;
   document.addEventListener('touchstart', e => {

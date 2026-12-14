@@ -2,7 +2,7 @@ import pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent; W = ROOT / 'web'; OUT = ROOT / 'dist'; OUT.mkdir(exist_ok=True)
 fonts = (ROOT / 'fonts' / 'fonts.css').read_text()
 css = (W / 'rig.css').read_text() + '\n' + (W / 'app.css').read_text()
-order = ['data.js', 'rig.js', 'body.js', 'engine.js', 'ui-core.js', 'ui-views.js', 'ui-flows.js']
+order = ['data.js', 'rig.js', 'body.js', 'engine.js', 'ui-core.js', 'ui-views.js', 'ui-today.js', 'ui-flows.js']
 js = '\n'.join((W / f).read_text() for f in order) + '\nwindow.U.init();\n'
 html = (W / 'shell.html').read_text().replace('/*@FONTS*/', fonts).replace('/*@CSS*/', css).replace('/*@JS*/', js)
 (OUT / 'index.html').write_text(html)

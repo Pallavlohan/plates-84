@@ -52,6 +52,8 @@
   };
   /* A fresh install: default state, onboarding not done. */
   const fresh = () => { closeAll(); E.reset(); const u = U; u.draft = {}; u.dayN = null; u.tab = 'today'; u.render(); };
+  /* Run fn with Today's clock pinned to a minute of the day (Up next follows the clock). */
+  const atMin = (min, fn) => { const o = U.nowMin; U.nowMin = () => min; try { return fn(); } finally { U.nowMin = o; } };
   /* The first gym day from Day 30 on that is not test day, so the sample history feeds its weights. */
   const gymDay = () => { for (let n = 30; n <= 84; n++) { const k = E.kind(n); if ((k === 'A' || k === 'B') && !E.isTestDay(n)) return n; } return 1; };
 
@@ -70,7 +72,34 @@
   t('shell', 'primary is the action yellow', () => { setToday(30); const b = q('#main .btn.pri'); return getComputedStyle(b).backgroundColor === 'rgb(245, 197, 24)' || getComputedStyle(b).backgroundColor; });
   t('shell', 'details remember open', () => { q('#main').innerHTML = U.det('zz', 'Head', 'Body'); const d = q('details[data-k=zz]'); d.open = true; d.dispatchEvent(new Event('toggle')); return U.open.zz === true && U.det('zz', 'H', 'B').includes(' open'); });
 
+  /* ---------- today: week strip, Up next, one-line checklist ---------- */
+  t('today', 'rows in time order', () => { setToday(30); const a = U.dayRows(30).filter(r => r.at !== null).map(r => r.at); return a.every((x, i) => !i || x >= a[i - 1]) || a.join(); });
+  t('today', 'up next before 04:00 is the weigh-in', () => { setToday(30); const u = U.upNext(30, 200); return (u.row.key === 'weigh' && u.when === '04:00') || JSON.stringify(u); });
+  t('today', 'up next at 13:00 is Meal 2 now', () => { setToday(30); const u = U.upNext(30, 780); return (u.row.key === 'm2' && u.when === 'Now') || u.row.key + u.when; });
+  t('today', 'up next skips done', () => { setToday(30, { m2: 1 }); const u = U.upNext(30, 780); return (u.row.key === 'm3' && u.when === '15:45') || u.row.key; });
+  t('today', 'never set up tomorrow', () => { setToday(30, { m4: 1 }); const u = U.upNext(30, 18 * 60 + 40); return u.row.key === 'bed' || u.row.key; });
+  t('today', 'all done', () => { setToday(30); ENG.items(30).forEach(i => ENG.toggle(30, i.key, true)); const L = ENG.day(30); L.w = 90; L.swim = { done: true }; return U.upNext(30, 1200).all === true || JSON.stringify(U.upNext(30, 1200)); });
+  t('today', 'session as up next labels the card', () => { const g = gymDay(); setToday(g, { m1: 1 }); ENG.day(g).w = 90; const u = U.upNext(g, 600); atMin(600, () => U.render()); return (u.row.key === 'session' && !q('#upnext') && q('.scard .eyebrow').textContent === 'Up next') || u.row.key; });
+  t('today', 'up next card follows the clock', () => { setToday(30); atMin(780, () => U.render()); const c = q('#upnext'); return (!!c && c.textContent.includes('Meal 2') && c.textContent.includes('Now') && !!c.querySelector('.chk[data-k=m2]')) || (c ? c.textContent.slice(0, 80) : 'no card'); });
+  t('today', 'week strip', () => { setToday(30); return qa('.wstrip button').length === 7 && q('.wstrip .sel').textContent.includes('30'); });
+  t('today', 'one-line rows', () => { setToday(30); const s = getComputedStyle(q('.row .row-sub')); return (s.whiteSpace === 'nowrap' && s.textOverflow === 'ellipsis') || s.whiteSpace; });
+  t('today', 'tick then undo', () => { setToday(30); tap(q('.row[data-k=m1] .chk')); const on = ENG.done(30, 'm1'); tap(q('#snack .sn-a')); return (on && !ENG.done(30, 'm1')) || on; });
+  t('today', 'swipe right ticks', () => { setToday(30); swipe(q('.row[data-k=bed]'), 90, 4); return ENG.done(30, 'bed'); });
+  t('today', 'diagonal drag never ticks', () => { setToday(30); swipe(q('.row[data-k=bed]'), 80, 60); return !ENG.done(30, 'bed'); });
+  t('today', 'input rows do not swipe', () => { setToday(30); return !q('.row[data-k=weigh]').hasAttribute('data-swipe'); });
+  t('today', 'ticker keeps focus', () => { setToday(30); const i = q('.row[data-k=weigh] input'); i.focus(); U.tick(true); U.syncTicker(); return document.activeElement === i; });
+  t('today', 'before Day 1', () => { setToday(-2); return (q('#main').textContent.includes('Day 1 in 3 days') && !q('[data-swipe]')) || q('#main').textContent.slice(0, 80); });
+  t('today', 'after Day 84', () => { setToday(90); return q('#main').textContent.includes('84 days, done'); });
+  t('today', 'edge days', () => { setToday(30); U.dayN = 1; U.render(); const a = q('.dayhead [data-v="0"]'); U.dayN = 84; U.render(); const b = q('.dayhead [data-v="85"]'); return (a.disabled && b.disabled) || 'not disabled'; });
+  t('today', 'plan view and back', () => { setToday(30); tap(q('[data-a=openPlan]')); const ok = U.tab === 'plan' && qa('#main .cal .cp').length === 84 && !q('#main').textContent.includes('How it gets harder'); G.appBack(); return (ok && U.tab === 'today') || U.tab; });
+  t('today', 'row sheet', () => { setToday(30); tap(q('.row[data-k=bed] .row-main')); const ok = U.sheets.length === 1 && q('#sheet-root .sh-body').textContent.includes('04:00'); closeAll(); return ok || q('#sheet-root').textContent.slice(0, 80); });
+
   shot('today', () => setToday(30));
+  shot('today-gym', () => setToday(gymDay()));
+  shot('today-holiday', () => { setToday(30); ENG.S().start = '2026-12-07'; ENG.save(); U.dayN = 20; U.render(); });
+  shot('prestart', () => setToday(-2));
+  shot('today-backedup', () => { setToday(30); ENG.noteBackup(new Date()); U.render(); });
+  shot('plan', () => { setToday(30); U.tab = 'plan'; U.render(); });
   const tabShot = v => () => { setToday(30); U.tab = v; U.render(); };
   shot('train', tabShot('train'));
   shot('food', tabShot('food'));
@@ -87,5 +116,5 @@
     });
     return { pass, fails };
   };
-  G.UITEST = { t, shot, q, qa, tap, swipe, setToday, fresh, gymDay, closeAll };
+  G.UITEST = { t, shot, q, qa, tap, swipe, setToday, fresh, gymDay, closeAll, atMin };
 })(window);
