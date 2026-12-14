@@ -2,7 +2,8 @@
 (function (G) {
   'use strict';
   const D = G.PLAN, E = G.ENG, R = G.Rig;
-  const U = G.U = { tab: 'today', dayN: null, sub: { train: 'A', fuel: 'today' }, sheets: [], ov: null, A: {}, V: {}, SH: {}, OV: {}, draft: {} };
+  /* tab: today | plan | train | food | progress (plan is a view of its own, reached from Today) */
+  const U = G.U = { tab: 'today', dayN: null, sub: { train: 'A', food: 'today', progress: 'workouts' }, sheets: [], ov: null, A: {}, V: {}, SH: {}, OV: {}, draft: {}, open: {} };
   const $ = U.$ = (s, el) => (el || document).querySelector(s);
   U.$$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const S = U.S = () => E.S();
@@ -11,19 +12,24 @@
   U.f1 = x => (x === null || x === undefined || isNaN(x)) ? '–' : (Math.round(x * 10) / 10).toFixed(1);
   U.fmtK = x => Math.round(x).toLocaleString('en-CA');
   U.mmss = s => E.fmtSec(s);
-  U.ACC = { red: '#D63724', blue: '#2E6FD9', yellow: '#F2C200', green: '#14854C', white: '#EEF1F5' };
-  U.ACT = { red: '#fff', blue: '#fff', yellow: '#0B111B', green: '#fff', white: '#0B111B' };
+  U.ACC = { red: '#E0483A', blue: '#3A78E6', yellow: '#F5C518', green: '#1F9D58', white: '#ECEFF3' };
+  U.ACT = { red: '#fff', blue: '#fff', yellow: '#0B0E13', green: '#fff', white: '#0B0E13' };
   U.MC = { m1: 'var(--m1)', m2: 'var(--m2)', m3: 'var(--m3)', m4: 'var(--m4)', rice: 'var(--rice)', prep: 'var(--prep)' };
-  U.accStyle = col => `--acc:${U.ACC[col]};--acc-tx:${U.ACT[col]}`;
+  /* A session's plate colour, for badges, dots and thin accents only. Buttons stay the action yellow (--acc). */
+  U.accStyle = col => `--sc:${U.ACC[col] || U.ACC.red};--sc-tx:${U.ACT[col] || '#fff'}`;
   U.rigCol = { A: 'a', B: 'b' };
 
   const ic = p => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   U.I = {
     today: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.3"/>'),
-    plan: ic('<circle cx="5.5" cy="5.5" r="1.7"/><circle cx="12" cy="5.5" r="1.7"/><circle cx="18.5" cy="5.5" r="1.7"/><circle cx="5.5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18.5" cy="12" r="1.7"/><circle cx="5.5" cy="18.5" r="1.7"/><circle cx="12" cy="18.5" r="1.7"/><circle cx="18.5" cy="18.5" r="1.7"/>'),
     train: ic('<path d="M2.5 9.5v5M5.5 7v10M18.5 7v10M21.5 9.5v5M5.5 12h13"/>'),
-    fuel: ic('<path d="M3 11.5h18a9 8 0 0 1-18 0zM8.5 8c0-1.6 1.2-2 1.2-3.6M12.5 8c0-1.6 1.2-2 1.2-3.6"/>'),
-    me: ic('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/>'),
+    food: ic('<path d="M3 11.5h18a9 8 0 0 1-18 0zM8.5 8c0-1.6 1.2-2 1.2-3.6M12.5 8c0-1.6 1.2-2 1.2-3.6"/>'),
+    progress: ic('<path d="M3.5 20.5h17M5.5 16l4.5-5 3.5 3 6-7.5"/><path d="M15.5 6.5h4v4"/>'),
+    gear: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.2"/>'),
+    cal: ic('<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+    search: ic('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>'),
+    back: ic('<path d="M19 12H5.5M11 6l-6 6 6 6"/>'),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
     chev: '<svg class="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>',
     left: ic('<path d="m15 6-6 6 6 6"/>'),
@@ -67,8 +73,40 @@
       else if (navigator.vibrate) navigator.vibrate(String(pat).split(',').map(Number));
     } catch (e) { /* no vibration */ }
   };
-  let toastT = 0;
-  U.toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('in'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('in'), 2600); };
+  /* Snackbar: one line of feedback above the tab bar, with an optional action such as Undo.
+     A new snack with an action replaces the one showing; a plain message waits for an action snack to end. */
+  let snT = 0, snCur = null, snNext = null;
+  const snackBottom = () => {
+    const els = U.ov ? U.$$('#overlay-root .ov-foot, #overlay-root .rest.in') : [$('#nav'), $('#livebar')];
+    let top = innerHeight;
+    els.forEach(el => { if (!el || el.classList.contains('hide')) return; const r = el.getBoundingClientRect(); if (r.height) top = Math.min(top, r.top); });
+    return Math.max(12, innerHeight - top + 10);
+  };
+  function snackShow(msg, o) {
+    const el = $('#snack'), a = el.querySelector('.sn-a');
+    snCur = { action: o.action || '', run: o.run || null };
+    el.querySelector('.sn-t').textContent = msg;
+    a.textContent = snCur.action; a.classList.toggle('hide', !snCur.action);
+    el.style.bottom = snackBottom() + 'px';
+    el.classList.add('in');
+    clearTimeout(snT); snT = setTimeout(snackEnd, o.ms || (snCur.action ? 4000 : 2600));
+  }
+  function snackEnd() {
+    clearTimeout(snT); snCur = null;
+    $('#snack').classList.remove('in');
+    if (snNext) { const m = snNext; snNext = null; snT = setTimeout(() => snackShow(m, {}), 220); }
+  }
+  U.snack = (msg, o) => {
+    o = o || {};
+    if (!o.action && snCur && snCur.action) { snNext = msg; return; }
+    snackShow(msg, o);
+  };
+  U.toast = msg => U.snack(msg);
+  U.A.snackAct = () => { const c = snCur, f = c && c.run; if (c) c.run = null; snackEnd(); if (f) f(); };
+
+  /* Collapsible sections that stay open or closed across re-renders. */
+  U.det = (key, title, body, sub) => `<details class="dt" data-k="${key}"${U.open[key] ? ' open' : ''}><summary><span class="grow"><b class="dt-t">${title}</b>${sub ? `<span class="dt-s">${sub}</span>` : ''}</span>${U.I.chev}</summary><div class="dt-b">${body}</div></details>`;
+  document.addEventListener('toggle', e => { const d = e.target; if (d && d.matches && d.matches('details.dt[data-k]')) U.open[d.dataset.k] = d.open; }, true);
   U.confetti = () => {
     if (G.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const c = $('#fx'), x = c.getContext('2d'), dpr = G.devicePixelRatio || 1;
@@ -96,7 +134,9 @@
     U.$$('[data-rig]', root).forEach(el => {
       if (el._rig && el._rig.ex && el._rig.ex.id === el.dataset.rig) return;
       const fps = el.dataset.fps ? Math.min(20, +el.dataset.fps) : 30;
-      const inst = R.mount(el, el.dataset.rig, { col: el.dataset.col || 'a', fps, phase: +(el.dataset.ph || 0) });
+      const opt = { col: el.dataset.col || 'a', fps, phase: +(el.dataset.ph || 0) };
+      if (el.dataset.still) opt.play = false;
+      const inst = R.mount(el, el.dataset.rig, opt);
       if (inst && !inst.playing) {
         const tn = el.parentElement && el.parentElement.querySelector('.tapnote');
         if (tn) tn.textContent = 'Paused, tap to play';
@@ -109,7 +149,8 @@
     else if (U.ov) R.setActiveRoot($('#overlay-root'));
     else R.setActiveRoot(null);
   };
-  U.rig = (id, col, cls, fps) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}></div>`;
+  /* still: draw the figure paused; tapping it still plays it. */
+  U.rig = (id, col, cls, fps, still) => `<div class="${cls || ''}" data-rig="${id}" data-col="${col || 'a'}"${fps ? ` data-fps="${fps}"` : ''}${still ? ' data-still="1"' : ''}></div>`;
   U.render = keep => {
     const m = $('#main'), st = m.scrollTop;
     if (R.unmountAll) R.unmountAll(m);
@@ -126,11 +167,9 @@
     U.checkRewards();
   };
   U.renderNav = () => {
-    const n = E.clampN(U.dayN !== null ? U.dayN : E.todayN());
-    const col = E.todayN() < 1 ? 'white' : (E.session(n) || { col: 'red' }).col;
-    const tabs = [['today', 'Today'], ['plan', 'Plan'], ['train', 'Train'], ['fuel', 'Fuel'], ['me', 'Me']];
-    $('#nav').style.setProperty('--acc', U.ACC[col] || U.ACC.red);
-    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${U.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}"${U.tab === k ? ' aria-current="page"' : ''}>${U.I[k]}<span>${l}</span></button>`).join('');
+    const tabs = [['today', 'Today'], ['train', 'Train'], ['food', 'Food'], ['progress', 'Progress']];
+    const cur = U.tab === 'plan' ? 'today' : U.tab;
+    $('#nav').innerHTML = tabs.map(([k, l]) => `<button class="${cur === k ? 'on' : ''}" data-a="tab" data-v="${k}" aria-label="${l}"${cur === k ? ' aria-current="page"' : ''}><i>${U.I[k]}</i><span>${l}</span></button>`).join('');
   };
 
   /* sheets */
@@ -208,6 +247,7 @@
     }
     U.mountRigs(root);
     U.syncRigRoot();
+    if (U.OV[U.ov.name].after) U.OV[U.ov.name].after(U.ov, root);
     U.syncTicker();
   };
   U.ovHead = (title, sub, right) => `<button class="x" data-a="closeOv" aria-label="Close">${U.I.x}</button><div class="ttl"><b>${title}</b><span>${sub || ''}</span></div>${right || ''}`;
@@ -227,7 +267,7 @@
   U.confirm = (title, text, yes, no, cb) => {
     const el = document.createElement('div');
     el.className = 'pick';
-    el.innerHTML = `<div class="pp"><b style="font-size:17px">${title}</b><p class="tx2" style="margin-top:8px;font-size:14.5px">${text}</p><div class="row-flex" style="margin-top:16px"><button class="btn grow" data-pk="0">${no || 'Cancel'}</button><button class="btn pri grow" data-pk="1" style="--acc:var(--yellow);--acc-tx:#0B111B">${yes}</button></div></div>`;
+    el.innerHTML = `<div class="pp"><b class="h2">${title}</b><p class="tx2 sm" style="margin-top:8px">${text}</p><div class="row-flex" style="margin-top:16px"><button class="btn grow" data-pk="0">${no || 'Cancel'}</button><button class="btn pri grow" data-pk="1">${yes}</button></div></div>`;
     el.addEventListener('click', e => {
       const b = e.target.closest('[data-pk]');
       if (e.target === el || b) { el.remove(); U.pickEl = null; if (b && b.dataset.pk === '1') cb(); }

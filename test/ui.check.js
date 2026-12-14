@@ -3,7 +3,7 @@
    A check passes when its function returns true; any other value is shown as the failure detail. */
 (function (G) {
   'use strict';
-  const U = () => G.U, E = () => G.ENG;
+  const U = G.U, E = G.ENG, ENG = G.ENG, PLAN = G.PLAN;
   const T = [];
   const t = (section, name, fn) => T.push({ section, name, fn });
   const SHOTS = G.UISHOT = {};
@@ -30,7 +30,7 @@
   const clone = o => JSON.parse(JSON.stringify(o));
   /* Close every picker, sheet and overlay at once, without the closing animations. */
   const closeAll = () => {
-    const u = U();
+    const u = U;
     if (u.pickEl) { u.pickEl.remove(); u.pickEl = null; }
     ['#sheet-root', '#overlay-root'].forEach(s => { const r = q(s); if (G.Rig && G.Rig.unmountAll) G.Rig.unmountAll(r); r.innerHTML = ''; });
     u.sheets.length = 0; u.sheetOverOv = false; u.ov = null;
@@ -41,26 +41,40 @@
   const setToday = (n, ticks) => {
     const s = clone(G.FIX30), d = new Date();
     d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (n - 1));
-    s.start = E().iso(d); s.onboarded = true; s.timers = [];
+    s.start = E.iso(d); s.onboarded = true; s.timers = [];
     if (s.log) delete s.log[n];
     if (s.checkins) delete s.checkins[n];
     Object.keys(s.hist || {}).forEach(id => { s.hist[id] = s.hist[id].filter(h => h.d !== n); });
     closeAll();
-    E().replace(s);
-    if (ticks) Object.keys(ticks).forEach(k => E().toggle(n, k, !!ticks[k]));
-    const u = U(); u.draft = {}; u.dayN = null; u.tab = 'today'; u.render(); u.syncTicker();
+    E.replace(s);
+    if (ticks) Object.keys(ticks).forEach(k => E.toggle(n, k, !!ticks[k]));
+    const u = U; u.draft = {}; u.dayN = null; u.tab = 'today'; u.render(); u.syncTicker();
   };
   /* A fresh install: default state, onboarding not done. */
-  const fresh = () => { closeAll(); E().reset(); const u = U(); u.draft = {}; u.dayN = null; u.tab = 'today'; u.render(); };
+  const fresh = () => { closeAll(); E.reset(); const u = U; u.draft = {}; u.dayN = null; u.tab = 'today'; u.render(); };
   /* The first gym day from Day 30 on that is not test day, so the sample history feeds its weights. */
-  const gymDay = () => { for (let n = 30; n <= 84; n++) { const k = E().kind(n); if ((k === 'A' || k === 'B') && !E().isTestDay(n)) return n; } return 1; };
+  const gymDay = () => { for (let n = 30; n <= 84; n++) { const k = E.kind(n); if ((k === 'A' || k === 'B') && !E.isTestDay(n)) return n; } return 1; };
 
   /* ---------- harness ---------- */
   t('harness', 'app booted', () => !!G.U && !!G.ENG && q('#nav').children.length > 0);
-  t('harness', 'fixture loads as day 30', () => { setToday(30); return E().todayN() === 30 || E().todayN(); });
+  t('harness', 'fixture loads as day 30', () => { setToday(30); return E.todayN() === 30 || E.todayN(); });
   t('harness', 'touch events available', () => typeof G.TouchEvent === 'function' && typeof G.Touch === 'function');
 
-  shot('home', () => setToday(30));
+  /* ---------- shell: style system, four tabs, snackbar ---------- */
+  t('shell', 'four tabs', () => { U.tab = 'today'; U.render(); const v = qa('#nav button').map(b => b.dataset.v).join(); return v === 'today,train,food,progress' || v; });
+  t('shell', 'every view renders', () => ['today', 'plan', 'train', 'food', 'progress'].every(v => { U.tab = v; U.render(); return q('#main').textContent.length > 50; }));
+  t('shell', 'plan highlights Today', () => { U.tab = 'plan'; U.render(); return q('#nav .on').dataset.v === 'today'; });
+  t('shell', 'snack runs Undo once', () => { let r = 0; U.snack('Meal 2 ticked', { action: 'Undo', run: () => r++ }); const b = q('#snack .sn-a'); tap(b); tap(b); return (q('#snack .sn-t').textContent === 'Meal 2 ticked' && r === 1) || r; });
+  t('shell', 'toast still works', () => { U.toast('Hello'); return q('#snack .sn-t').textContent === 'Hello'; });
+  t('shell', 'no Fira font', () => !/Fira/.test(document.documentElement.innerHTML.slice(0, 200000)) && !/Fira/.test(getComputedStyle(document.body).fontFamily));
+  t('shell', 'primary is the action yellow', () => { setToday(30); const b = q('#main .btn.pri'); return getComputedStyle(b).backgroundColor === 'rgb(245, 197, 24)' || getComputedStyle(b).backgroundColor; });
+  t('shell', 'details remember open', () => { q('#main').innerHTML = U.det('zz', 'Head', 'Body'); const d = q('details[data-k=zz]'); d.open = true; d.dispatchEvent(new Event('toggle')); return U.open.zz === true && U.det('zz', 'H', 'B').includes(' open'); });
+
+  shot('today', () => setToday(30));
+  const tabShot = v => () => { setToday(30); U.tab = v; U.render(); };
+  shot('train', tabShot('train'));
+  shot('food', tabShot('food'));
+  shot('progress', tabShot('progress'));
 
   G.UICHECK = only => {
     const want = only ? String(only).split(',') : null, fails = [];

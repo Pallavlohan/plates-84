@@ -55,6 +55,7 @@
         </div>
       </div>
       <div class="load"><div class="bar">${bar}</div><span class="xp">${sc.done}/${sc.total}</span></div>
+      <button class="link" data-a="openPlan">All 84 days</button>
       ${banners(n, t)}
       ${sessionCard(n)}
       <div class="sec"><h2>Your day</h2><div class="tl">${timeline(n)}</div></div>
@@ -151,7 +152,7 @@
       const lv = E.leaveTime(n);
       rows.push(tlRow({ time: lv, t: `${s.name}`, s: `Leave at ${lv}, home by 12:45`, on: E.done(n, k === 'SH' || k === 'SE' ? 'swim' : 'gym'), a: 'startSession', attrs: `data-n="${n}"`, right: chkBtn(n, k === 'SH' || k === 'SE' ? 'swim' : 'gym', E.done(n, k === 'SH' || k === 'SE' ? 'swim' : 'gym'), U.ACC[s.col]) }));
     }
-    if (k === 'SH') rows.push(tlRow({ time: '12:45', t: 'Weekly shop', s: 'One fresh shop a week, after the hard swim. Pantry only when it runs low.', right: `<button class="btn xs" data-a="goFuel" data-v="shop">List</button>` }));
+    if (k === 'SH') rows.push(tlRow({ time: '12:45', t: 'Weekly shop', s: 'One fresh shop a week, after the hard swim. Pantry only when it runs low.', right: `<button class="btn xs" data-a="goFood" data-v="shop">List</button>` }));
     meal(2, '13:00', ' Microwave 3–4 min, lemon on top.');
     if (k === 'R') rows.push(tlRow({ time: '14:00', t: 'Walk to 8,500 steps', s: 'Easy pace', on: E.done(n, 'steps'), right: chkBtn(n, 'steps', E.done(n, 'steps')) }));
     meal(3, '15:45', (k === 'SH' || k === 'SE') ? ' Swim day: 750 mL water with ¼ tsp salt and lemon alongside.' : '');
@@ -181,7 +182,7 @@
         <div class="row-flex" style="margin-top:14px"><button class="btn grow" data-a="sheet" data-v="day1">Day 1, step by step</button><button class="btn grow" data-a="dayGo" data-v="1">Preview Day 1</button></div></div></div>
       <div class="sec"><h2>Starting numbers</h2><p class="lead">Optional. The finish line is your waist 5 cm under this, or a 7-day average of 86.0 kg.</p>
         <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Body weight, kg</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.weight || ''}" data-in="base" data-k="weight" aria-label="Starting body weight in kg"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Waist at the navel, cm</div><input class="inp" type="number" inputmode="decimal" step="0.1" value="${S0.base.waist || ''}" data-in="base" data-k="waist" aria-label="Starting waist in cm"></div></div></div>
-      <div class="sec"><h2>Shop for week 1</h2><p class="lead">One fresh shop a week. The list is on the Fuel tab.</p><button class="btn" style="margin-top:10px" data-a="goFuel" data-v="shop">Open the shopping list</button></div>
+      <div class="sec"><h2>Shop for week 1</h2><p class="lead">One fresh shop a week. The list is on the Food tab.</p><button class="btn" style="margin-top:10px" data-a="goFood" data-v="shop">Open the shopping list</button></div>
     </div>`;
   }
 
@@ -252,7 +253,8 @@
     if (f === 'busy') { const w = E.week(n); S().busy[w] = !S().busy[w]; }
     E.save(); U.refresh();
   };
-  U.A.goFuel = el => { U.tab = 'fuel'; U.sub.fuel = el.dataset.v; U.render(); };
+  U.A.goFood = el => { U.tab = 'food'; U.sub.food = el.dataset.v; U.render(); };
+  U.A.openPlan = () => { U.tab = 'plan'; U.render(); };
   U.A.cookStarter = () => U.openOv('cook', { n: 0, idx: 2 });
 
   /* ================= PLAN ================= */
@@ -477,10 +479,10 @@
   };
 
   /* ================= FUEL ================= */
-  U.V.fuel = () => {
-    const sub = U.sub.fuel;
+  U.V.food = () => {
+    const sub = U.sub.food;
     const body = { today: fuelToday, recipes: fuelRecipes, cook: fuelCook, shop: fuelShop, kitchen: fuelKitchen, fixes: fuelFixes }[sub] || fuelToday;
-    return `<div class="page"><h1 class="big-title">Fuel</h1>${seg('fuel', [['today', 'Menu'], ['recipes', 'Recipes'], ['cook', 'Cook'], ['shop', 'Shop'], ['kitchen', 'Kitchen'], ['fixes', 'Fixes']])}${body()}</div>`;
+    return `<div class="page"><h1 class="big-title">Food</h1>${seg('food', [['today', 'Menu'], ['recipes', 'Recipes'], ['cook', 'Cook'], ['shop', 'Shop'], ['kitchen', 'Kitchen'], ['fixes', 'Fixes']])}${body()}</div>`;
   };
   const LVL_NAME = l => l === 0 ? 'Normal' : l < 0 ? `Cut Toggle${l < -1 ? ' × ' + -l : ''}` : `Fuel Boost${l > 1 ? ' × ' + l : ''}`;
   function fuelToday() {
@@ -682,14 +684,14 @@
   U.L.pcW = el => { U.draft.pc.w = Math.max(0, parseFloat(el.value) || 0); const o = document.getElementById('pcOut'); if (o) o.innerHTML = pcOut(); };
   U.A.pcU = el => { const pc = U.draft.pc, nu = el.dataset.v; if (nu === pc.u) return; pc.w = E.convertWeight(pc.w, pc.u, nu); const bi = BARS[pc.u].findIndex(b => b[0] === pc.bar); pc.u = nu; pc.bar = BARS[nu][Math.max(0, bi)][0]; U.renderSheet(true); };
   U.A.pcBar = el => { U.draft.pc.bar = +el.dataset.v; U.renderSheet(true); };
-  U.V.me = () => {
+  U.V.progress = () => {
     const sum = E.summary(), xp = sum.xp, lv = E.level(xp), c = sum.counts, st = sum.streak, best = sum.bestStreak, prs = sum.prs, got = sum.badges;
     const ws = E.weights(), avg = ws.map(p => [p[0], E.avg7(p[0])]).filter(p => p[1] !== null);
     const waists = []; for (let n = 1; n <= 84; n++) { const x = S().log[n] && S().log[n].waist; if (typeof x === 'number') waists.push([n, x]); }
     const w0 = E.startWaist();
     const tests = Object.keys(S().swim).map(Number).sort((a, b) => a - b).filter(d => S().swim[d].pace);
     return `<div class="page">
-      <h1 class="big-title">Me</h1>
+      <h1 class="big-title">Progress</h1>
       <div class="lvl" style="margin-top:12px"><div class="row-flex"><div class="grow"><div class="xs mu">Your bar is loaded to</div><div class="bw">${lv.bar} kg</div></div><div style="text-align:right"><div class="num" style="font-size:22px">Level ${lv.i + 1}</div><div class="xs mu">of ${D.LEVELS.length}</div></div></div>
         ${U.barbell(lv.bar)}
         <div class="xpbar"><i style="width:${Math.round(lv.pct * 100)}%"></i></div>
@@ -763,7 +765,7 @@
       ${(c.verdict === 'cut' || c.verdict === 'boost') && !(saved && saved.applied) ? `<p class="sm tx2" style="margin-top:10px">Rice after: ${D.RICE_BASE[0] + D.RICE_PER_LVL[0] * lvAfter} g per 4-day batch, ${D.RICE_BASE[1] + D.RICE_PER_LVL[1] * lvAfter} g per 3-day batch.</p>` : ''}
       ${saved ? `<p class="sm mu" style="margin-top:10px">Saved ${saved.applied ? 'and applied' : ''}: ${E.VERDICT[saved.verdict][0]}.</p>` : ''}
       <div class="row-flex wrap" style="margin-top:14px">
-        ${(c.verdict === 'cut' || c.verdict === 'boost') ? `<button class="btn pri grow" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="ciSave" data-n="${n}" data-apply="1">Apply ${V[0]}</button>` : ''}
+        ${(c.verdict === 'cut' || c.verdict === 'boost') ? `<button class="btn pri grow" data-a="ciSave" data-n="${n}" data-apply="1">Apply ${V[0]}</button>` : ''}
         <button class="btn grow" data-a="ciSave" data-n="${n}" data-apply="0">${c.verdict === 'cut' || c.verdict === 'boost' ? 'Keep things as they are' : 'Save check-in'}</button></div>
       <div class="sec"><h2 class="h3" style="margin-bottom:6px">How it works</h2><p class="sm tx2">${esc(D.CHECK_HOW)}</p><table class="t" style="margin-top:8px"><tbody>${D.CHECK_RULES.map(r => `<tr><td class="b">${esc(r[0])}</td><td>${esc(r[1])}</td></tr><tr><td></td><td class="mu">${esc(r[2])}</td></tr>`).join('')}</tbody></table></div>` };
   };
@@ -788,7 +790,7 @@
       <div class="list" style="margin-top:10px">${D.ANKLE_TEST.map((x, i) => `<div class="li" data-a="ankItem" data-n="${n}" data-i="${i}"><button class="chk ${dr.items[i] ? 'on' : ''}" aria-label="Ankle check ${i + 1} passed" aria-pressed="${!!dr.items[i]}"></button><div class="grow sm tx2">${esc(x)}</div></div>`).join('')}</div>
       <div class="row-flex" style="margin-top:12px"><div class="grow"><div class="xs mu" style="margin-bottom:5px">Knee-to-wall, left, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kL || ''}" data-in="ankK" data-n="${n}" data-s="kL" aria-label="Knee-to-wall left cm"></div><div class="grow"><div class="xs mu" style="margin-bottom:5px">Right, cm</div><input class="inp" type="number" inputmode="decimal" step="0.5" value="${dr.kR || ''}" data-in="ankK" data-n="${n}" data-s="kR" aria-label="Knee-to-wall right cm"></div></div>
       <div class="note ${all ? 'g' : ''}" style="margin-top:12px">${all ? '<b>Pass.</b> Jumps unlock from tomorrow. Keep landings soft and stop at the first pinch.' : `<b>Not all five yet.</b> ${esc(D.ANKLE_FAIL)}`}</div>
-      <button class="btn pri wide" style="margin-top:12px;--acc:var(--yellow);--acc-tx:#0B111B" data-a="ankSave" data-n="${n}">Save the result</button>` };
+      <button class="btn pri wide" style="margin-top:12px" data-a="ankSave" data-n="${n}">Save the result</button>` };
   };
   U.A.ankItem = el => { const n = el.dataset.n, d = U.draft['ank' + n]; d.items[+el.dataset.i] = !d.items[+el.dataset.i]; U.renderSheet(true); };
   U.A.ankK = el => { const d = U.draft['ank' + el.dataset.n]; d[el.dataset.s] = parseFloat(el.value) || null; };
@@ -809,7 +811,7 @@
       <div class="row-flex" style="margin-top:14px;gap:20px"><div><div class="xs mu">Test pace per 100 m</div><div class="pace" style="font-size:38px" id="swP">${p ? mmss(p) : '–:––'}</div></div><div><div class="xs mu">Easy-swim pace</div><div class="pace" style="font-size:38px" id="swE">${p ? mmss(p + 8) : '–:––'}</div></div></div>
       <p class="xs mu" style="margin-top:6px">(400 time − 200 time) ÷ 2. Pace off the deck clock.</p>
       <div class="row-flex" style="margin-top:12px">${D.SWIM_TESTS.map(x => `<button class="chipb ${x === n ? 'on' : ''}" data-a="sheetSwap" data-v="swimtest" data-arg="${x}">Day ${x}</button>`).join('')}</div>
-      <button class="btn pri wide" style="margin-top:14px;--acc:var(--yellow);--acc-tx:#0B111B" data-a="swSave" data-n="${n}" id="swB" ${p ? '' : 'disabled'}>Save test pace</button>` };
+      <button class="btn pri wide" style="margin-top:14px" data-a="swSave" data-n="${n}" id="swB" ${p ? '' : 'disabled'}>Save test pace</button>` };
   };
   U.A.sheetSwap = el => { U.sheets[U.sheets.length - 1] = { name: el.dataset.v, arg: el.dataset.arg }; U.renderSheet(true); };
   U.L = U.L || {};

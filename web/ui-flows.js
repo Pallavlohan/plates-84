@@ -33,7 +33,7 @@
           <div class="row-flex" style="gap:12px"><div class="grow"><label for="ob-w">Body weight, kg (optional)</label><input id="ob-w" class="inp" type="number" inputmode="decimal" step="0.1" value="${st.w || ''}" data-live="obW"></div>
           <div class="grow"><label for="ob-waist">Waist at the navel, cm</label><input id="ob-waist" class="inp" type="number" inputmode="decimal" step="0.1" value="${st.waist || ''}" data-live="obWaist"></div></div>
           <p class="xs mu" style="margin-top:8px">Finish line: waist 5 cm under this, or a 7-day average at 86.0 kg, whichever comes first.</p></div>`,
-        foot: `<button class="btn pri wide" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="obGo">Start the plan</button>`,
+        foot: `<button class="btn pri wide" data-a="obGo">Start the plan</button>`,
       };
     },
     back() { return true; },
@@ -512,7 +512,7 @@
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Before you press start</h2><ul class="bul">${D.PREP.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Where it all goes</h2>${U.boxMap()}</div>
           <div class="sec"><h2 class="h3" style="margin-bottom:6px">Into the fridge</h2><ul class="bul"><li>Everything into the fridge within 2 hours of cooking, rice within 1 hour. Portion it hot into the open boxes; lids on once the steam stops.</li><li>${esc(D.LABELS)}</li><li>Fridge at 4°C or colder.</li></ul></div></div>`,
-        foot: `<button class="btn pri grow" style="--acc:var(--yellow);--acc-tx:#0B111B" data-a="cookDone" data-n="${n}">${L.cook.done ? 'Close' : n ? `Finish cook day, load ${D.XP.cook} kg` : 'Finish starter batch'}</button>`,
+        foot: `<button class="btn pri grow" data-a="cookDone" data-n="${n}">${L.cook.done ? 'Close' : n ? `Finish cook day, load ${D.XP.cook} kg` : 'Finish starter batch'}</button>`,
       };
     },
     tick(o, now) {
@@ -567,7 +567,7 @@
           `<div class="stage">${U.rig(ph.rig, 'mob')}</div><div class="page" style="text-align:center"><div class="ex-name">${ph.name}</div><div class="xs mu" style="margin-top:4px">${ph.half} at 1:00</div>
           <div class="num" style="font-size:84px;line-height:1.05;margin-top:12px" id="mobT">${mmss(Math.ceil(left))}</div>
           <div class="row-flex" style="justify-content:center;margin-top:10px">${st.end ? '<button class="btn" data-a="mobCtl" data-v="pause">Pause</button>' : `<button class="btn pri" data-a="mobCtl" data-v="go">${U.I.play}${st.left !== undefined && st.left < ph.secs ? 'Resume' : 'Start'}</button>`}<button class="btn ghost" data-a="mobCtl" data-v="skip">Skip part</button></div></div>`,
-        foot: fin ? `<button class="btn pri grow" style="--acc:var(--green)" data-a="mobDone">Save, load 5 kg</button>` : '',
+        foot: fin ? `<button class="btn pri grow" data-a="mobDone">Save, load 5 kg</button>` : '',
       };
     },
     tick(o) {
