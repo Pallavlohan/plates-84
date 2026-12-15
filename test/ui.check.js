@@ -108,6 +108,7 @@
   t('workout', 'resume scrolls to first open exercise', () => { open(); const it = wo.items[0]; it.exs.filter(e => e.mode === 'lift').forEach(e => { for (let i = 0; i < e.sets; i++) tap(q(`.st-ck[data-a=tChk][data-id=${e.id}][data-i="${i}"]`)); }); U.closeOv(); U.openOv('gym', { n: g }); return U.ov.st.scrolledTo === 'gc-x1' || U.ov.st.scrolledTo; });
   t('workout', 'one figure animates', () => qa('#overlay-root .gcard[id^=gc-x] [data-rig]:not([data-still])').length === 1);
   t('workout', 'ticker keeps focus in a set', () => { const i = q('#overlay-root input.st-in'); i.focus(); U.tick(true); return document.activeElement === i; });
+  t('workout', 'logging keeps the card in place', () => { open(); const b = q('#overlay-root .ov-body'), c = () => q('#gc-x0'), y = () => Math.round(c().getBoundingClientRect().top - b.getBoundingClientRect().top); b.scrollTop = b.scrollTop + y() - 80; const y0 = y(); tap(q('#gc-x0 .st-ck[data-a=tChk]')); const y1 = y(); return Math.abs(y1 - y0) <= 2 || `moved ${y0} -> ${y1}`; });
   t('workout', 'save and finish', () => { tap(q('[data-a=gFinish]')); tap(q('.sheet [data-a=gymFinish]')); return ENG.done(g, 'gym') && !U.ov; });
 
   /* ---------- train: workout cards, tools, exercise search, guides ---------- */

@@ -122,6 +122,14 @@
       // Clean up a stale start timestamp left over from an earlier peek when nothing was logged.
       if (L.gym.start && !hasGymActivity(n, wo, L) && Date.now() - L.gym.start > 4 * 3600000) { delete L.gym.start; E.save(); }
       const ps = parts(n, wo, L), cur = ps.find(p => !p.done);
+      // Remember the card at the top of the screen, so after() can put it back where it was when cards above it fold or grow.
+      st.anchor = null;
+      const ob = document.querySelector('#overlay-root .ov[data-name="gym"] .ov-body');
+      if (ob && !st.scrollTo) {
+        const bar = ob.querySelector('.jbar'), top = ob.getBoundingClientRect().top + (bar ? bar.offsetHeight : 0);
+        const c = Array.from(ob.querySelectorAll('.gcard')).find(x => x.getBoundingClientRect().bottom > top + 40);
+        if (c) st.anchor = { id: c.id, y: c.getBoundingClientRect().top - top };
+      }
       // First render starts where the work is: the warm-up when nothing is logged, else the first exercise (or the jog) with work left.
       if (st.scrollTo === undefined) st.scrollTo = anyLogged(wo, n) ? ((ps.find(p => (p.slot !== undefined || p.id === 'gc-j') && !p.done) || {}).id || null) : 'gc-w';
       const live = firstLive(wo, n, L);
@@ -142,7 +150,13 @@
     },
     /* Scroll once to the card render() or logSet asked for; o.st.scrolledTo records it for the UI check. */
     after(o, root) {
-      const id = o.st.scrollTo; if (!id) return;
+      const id = o.st.scrollTo, an = o.st.anchor;
+      o.st.anchor = null;
+      if (!id) {
+        const b = an && root.querySelector('.ov-body'), c = b && root.querySelector('#' + an.id);
+        if (c) { const bar = b.querySelector('.jbar'); b.scrollTop += c.getBoundingClientRect().top - (b.getBoundingClientRect().top + (bar ? bar.offsetHeight : 0)) - an.y; }
+        return;
+      }
       const smooth = !!o.st.smooth && !calm();
       o.st.scrollTo = null; o.st.smooth = false;
       const b = root.querySelector('.ov-body'), c = root.querySelector('#' + id);
