@@ -114,6 +114,25 @@
     const top = Math.max(0, Math.round(b.scrollTop + c.getBoundingClientRect().top - b.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 8));
     if (smooth && b.scrollTo) b.scrollTo({ top, behavior: 'smooth' }); else b.scrollTop = top;
   };
+  /* Ring the jump-bar chip of the card being read: the first one still showing below the bar. The last cards cannot
+     reach the top, so the end of the page means the last one. A tapped chip stays lit until the screen is touched. */
+  const spyJump = (b, st) => {
+    const bar = b.querySelector('.jbar'), cards = Array.from(b.querySelectorAll('.gcard'));
+    if (!bar || !cards.length) return;
+    const line = b.getBoundingClientRect().top + bar.offsetHeight + 40;
+    const end = b.scrollTop > 0 && b.scrollTop + b.clientHeight >= b.scrollHeight - 2;
+    const id = st.pin || ((!end && cards.find(c => c.getBoundingClientRect().bottom > line)) || cards[cards.length - 1]).id;
+    bar.querySelectorAll('.jb').forEach(j => {
+      const on = j.dataset.to === id;
+      j.classList.toggle('cur', on);
+      if (!on) return void j.removeAttribute('aria-current');
+      j.setAttribute('aria-current', 'true');
+      // On a narrow phone the bar itself scrolls; keep the lit chip in view.
+      const jr = j.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      if (jr.left < br.left) bar.scrollLeft -= br.left - jr.left + 16;
+      else if (jr.right > br.right) bar.scrollLeft += jr.right - br.right + 16;
+    });
+  };
   U.OV.gym = {
     awake: true,
     render(o) {
@@ -121,7 +140,7 @@
       L.gym = L.gym || {};
       // Clean up a stale start timestamp left over from an earlier peek when nothing was logged.
       if (L.gym.start && !hasGymActivity(n, wo, L) && Date.now() - L.gym.start > 4 * 3600000) { delete L.gym.start; E.save(); }
-      const ps = parts(n, wo, L), cur = ps.find(p => !p.done);
+      const ps = parts(n, wo, L);
       // Remember the card at the top of the screen, so after() can put it back where it was when cards above it fold or grow.
       st.anchor = null;
       const ob = document.querySelector('#overlay-root .ov[data-name="gym"] .ov-body');
@@ -133,7 +152,7 @@
       // First render starts where the work is: the warm-up when nothing is logged, else the first exercise (or the jog) with work left.
       if (st.scrollTo === undefined) st.scrollTo = anyLogged(wo, n) ? ((ps.find(p => (p.slot !== undefined || p.id === 'gc-j') && !p.done) || {}).id || null) : 'gc-w';
       const live = firstLive(wo, n, L);
-      const jbar = `<nav class="jbar" aria-label="Parts of this workout">${ps.map(p => `<button class="jb${p.done ? ' done' : ''}${cur && p.id === cur.id ? ' cur' : ''}" data-a="gJump" data-to="${p.id}" aria-label="${esc(p.name)}${p.done ? ', done' : ''}">${esc(p.lab)}</button>`).join('')}</nav>`;
+      const jbar = `<nav class="jbar" aria-label="Parts of this workout">${ps.map(p => `<button class="jb${p.done ? ' done' : ''}" data-a="gJump" data-to="${p.id}" aria-label="${esc(p.name)}${p.done ? ', done' : ''}">${esc(p.lab)}</button>`).join('')}</nav>`;
       const cards = [warmCard(n, wo, L, st)];
       if (wo.power.length) cards.push(powerCard(n, wo, L));
       wo.items.forEach((it, i) => cards.push(exCard(n, wo, it, i, st, live, L)));
@@ -150,6 +169,14 @@
     },
     /* Scroll once to the card render() or logSet asked for; o.st.scrolledTo records it for the UI check. */
     after(o, root) {
+      this.place(o, root);
+      const b = root.querySelector('.ov-body');
+      if (!b) return;
+      b.onscroll = () => spyJump(b, o.st);
+      b.ontouchstart = b.onwheel = () => { o.st.pin = null; };
+      spyJump(b, o.st);
+    },
+    place(o, root) {
       const id = o.st.scrollTo, an = o.st.anchor;
       o.st.anchor = null;
       if (!id) {
@@ -158,7 +185,7 @@
         return;
       }
       const smooth = !!o.st.smooth && !calm();
-      o.st.scrollTo = null; o.st.smooth = false;
+      o.st.scrollTo = null; o.st.smooth = false; o.st.pin = null;
       const b = root.querySelector('.ov-body'), c = root.querySelector('#' + id);
       if (!b || !c) return;
       if (id === 'gc-w') b.scrollTop = 0; else scrollToCard(b, c, smooth);
@@ -400,7 +427,10 @@
   U.A.gJump = el => {
     if (U.sheets.length && U.sheetOverOv) U.closeSheet();
     const root = U.$('#overlay-root'), b = root && root.querySelector('.ov-body'), c = b && b.querySelector('#' + el.dataset.to);
-    if (c) scrollToCard(b, c, !calm());
+    if (!c) return;
+    U.ov.st.pin = el.dataset.to;
+    scrollToCard(b, c, !calm());
+    spyJump(b, U.ov.st);
   };
   U.A.gFinish = el => U.openSheet('gymSum', +el.dataset.n);
   U.SH.gymSum = n => {

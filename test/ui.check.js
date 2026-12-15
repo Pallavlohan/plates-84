@@ -109,6 +109,10 @@
   t('workout', 'one figure animates', () => qa('#overlay-root .gcard[id^=gc-x] [data-rig]:not([data-still])').length === 1);
   t('workout', 'ticker keeps focus in a set', () => { const i = q('#overlay-root input.st-in'); i.focus(); U.tick(true); return document.activeElement === i; });
   t('workout', 'logging keeps the card in place', () => { open(); const b = q('#overlay-root .ov-body'), c = () => q('#gc-x0'), y = () => Math.round(c().getBoundingClientRect().top - b.getBoundingClientRect().top); b.scrollTop = b.scrollTop + y() - 80; const y0 = y(); tap(q('#gc-x0 .st-ck[data-a=tChk]')); const y1 = y(); return Math.abs(y1 - y0) <= 2 || `moved ${y0} -> ${y1}`; });
+  const curJb = () => qa('.jb.cur').map(x => x.dataset.to).join();
+  const scrollCard = id => { const b = q('#overlay-root .ov-body'), bar = b.querySelector('.jbar'); b.scrollTop += q('#' + id).getBoundingClientRect().top - (b.getBoundingClientRect().top + bar.offsetHeight) - 8; b.dispatchEvent(new Event('scroll')); };
+  t('workout', 'jump bar follows scrolling', () => { open(); const b = q('#overlay-root .ov-body'); b.scrollTop = 0; b.dispatchEvent(new Event('scroll')); const at0 = curJb(); scrollCard('gc-x2'); const at2 = curJb(); scrollCard('gc-x0'); const back = curJb(); b.scrollTop = b.scrollHeight; b.dispatchEvent(new Event('scroll')); const end = curJb(), last = qa('#overlay-root .gcard').pop().id; return (at0 === 'gc-w' && at2 === 'gc-x2' && back === 'gc-x0' && end === last) || `${at0} ${at2} ${back} ${end}/${last}`; });
+  t('workout', 'tapped part stays lit until a swipe', () => { const b = q('#overlay-root .ov-body'), ids = qa('#overlay-root .gcard').map(x => x.id), id = ids[ids.length - 2]; tap(q(`.jb[data-to="${id}"]`)); b.scrollTop = b.scrollHeight; b.dispatchEvent(new Event('scroll')); const held = curJb(); b.dispatchEvent(new Event('touchstart')); b.dispatchEvent(new Event('scroll')); const freed = curJb(); return (held === id && freed === ids[ids.length - 1]) || `${held} ${freed}, want ${id}`; });
   t('workout', 'save and finish', () => { tap(q('[data-a=gFinish]')); tap(q('.sheet [data-a=gymFinish]')); return ENG.done(g, 'gym') && !U.ov; });
 
   /* ---------- train: workout cards, tools, exercise search, guides ---------- */
@@ -183,6 +187,7 @@
   const gymOpen = sets => { setToday(30); const d = gymDay(); setToday(d); U.openOv('gym', { n: d }); const e = ENG.workout(d).items[0].exs[0]; for (let i = 0; i < sets; i++) tap(q(`.st-ck[data-a=tChk][data-id=${e.id}][data-i="${i}"]`)); };
   shot('workout-start', () => gymOpen(0));
   shot('workout', () => gymOpen(2));
+  shot('workout-scrolled', () => { gymOpen(2); const b = q('#overlay-root .ov-body'), bar = b.querySelector('.jbar'); b.scrollTop += q('#gc-x2').getBoundingClientRect().top - (b.getBoundingClientRect().top + bar.offsetHeight) - 8; b.dispatchEvent(new Event('scroll')); });
   shot('workout-sum', () => { gymOpen(2); tap(q('[data-a=gFinish]')); });
   const tabShot = v => () => { setToday(30); U.tab = v; U.render(); };
   shot('train', tabShot('train'));
