@@ -85,7 +85,9 @@
       if (!o || typeof o !== 'object' || Array.isArray(o) || !o.log || typeof o.log !== 'object') throw new Error('bad');
       const days = Object.keys(o.log).filter(k => +k >= 1 && +k <= 84).length;
       const lifts = o.hist && typeof o.hist === 'object' ? Object.keys(o.hist).length : 0;
-      const exp = typeof o.exported === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.exported) ? o.exported.slice(0, 10) : null;
+      // The stamp is UTC; show the date it was on this phone. Fall back to the stamp's own date if it does not parse.
+      const ed = typeof o.exported === 'string' ? new Date(o.exported) : null;
+      const exp = ed && !isNaN(ed) ? E.iso(ed) : typeof o.exported === 'string' && /^\d{4}-\d{2}-\d{2}/.test(o.exported) ? o.exported.slice(0, 10) : null;
       const info = `${days} logged day${days === 1 ? '' : 's'}${lifts ? `, ${lifts} lift${lifts === 1 ? '' : 's'}` : ''}${exp ? `, saved ${exp}` : ''}`;
       delete o.exported; delete o.app;
       U.confirm('Restore this backup?', `Backup contains ${info}. This replaces everything currently in the app.`, 'Restore backup', 'Cancel', () => {

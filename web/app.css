@@ -528,6 +528,8 @@ td.tsec{padding-top:12px;color:var(--c,var(--tx))}
 /* timers pill, snackbar, confetti */
 #tpill{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:40;background:var(--s2);border:1px solid var(--line2);border-radius:99px;padding:6px 14px 6px 10px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.5);pointer-events:auto}
 #tpill .num{font-size:20px}
+#tpill{max-width:calc(100vw - 32px)}
+#tpill>span:not(.num){min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #tpill.ring{border-color:var(--ok);animation:pulse 1s infinite}
 .ov-open #tpill{top:auto;bottom:calc(86px + env(safe-area-inset-bottom))}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(52,199,123,.25)}}
