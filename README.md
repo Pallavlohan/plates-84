@@ -20,10 +20,13 @@
 
 Plates 84 turns an 84-day plan into an app that tells you what to do today. The plan has five training days a week (three gym, two pool), two rest-and-cook days, and one fixed menu. It runs on a 14-day A/B cycle in four phases: Learn (weeks 1 to 4), Build (5 to 7), Peak (8 to 11) and Test (week 12).
 
+- **Four tabs.** Today (a week strip, what is up next and the day's checklist), Train (workouts, exercises, tools and guides), Food (today's meals, cook mode, the shopping list and the kitchen) and Progress (your bar, charts, records and badges).
 - **Animated exercises.** 33 original animated figures with a human shape cover all 16 gym lifts, the warm-ups, the jumps, the swim and the stretches. The working muscle is highlighted.
 - **Step-by-step guides.** Every lift has numbered steps, common mistakes, and a front-and-back muscle map that lights up the primary and secondary muscles. Open it from any exercise or mid-workout.
 - **Automatic weights.** Double progression picks the next weight once every set reaches the top of the rep range. It logs weight, reps, reps in reserve and ankle pain, finds personal records, and runs the rest timer.
 - **Fast set logging.** Every set sits in one table with last time's numbers beside it. Tick a set to log it and start the rest timer, which shrinks to a bar so you can keep typing. Warm-up sets are worked out for you and shown above the working sets.
+- **Never lose your place.** Leave the workout mid-session and a bar above the tabs shows the clock and rest countdown; tap Resume to land back on the same exercise. The whole workout is one scrolling page with a jump bar, so you can log sets in any order, and on the keyboard Enter goes from weight to reps and logs the set.
+- **Your own notes.** Pin a note to any lift (seat 4, pin 3, neutral grip). It shows above the sets every session and in the exercise guide.
 - **Plate calculator.** Shows exactly which plates go on each side, for the plates-only leg press or any bar, in kg or lb.
 - **History and records.** A summary after every session with volume against last time and a map of the muscles you trained. A workout log with time, sets, volume and PRs, and per-exercise charts of estimated max, heaviest weight, best set, volume or reps, in kg or lb.
 - **Safety gates.** Jumps unlock after an ankle test. Sprints unlock after two easy jogs rated 1 out of 10 or less. Ankle and shoulder holds swap exercises for you.
@@ -48,7 +51,7 @@ fa4db966462781126ed18a104a19f7b5bed8ca0c0394a86a965420f48bdb6768
 
 ## Privacy
 
-The manifest declares two offline permissions: vibration and notifications (for background rest and cook timer alerts). There is no internet permission, so the app cannot send anything anywhere. Data is stored on the phone, in web storage plus a state file in the app's private folder. **Me → Back up your data** saves a JSON file you choose, and **Restore** loads it back. Uninstalling deletes the data.
+The manifest declares two offline permissions: vibration and notifications (for background rest and cook timer alerts). There is no internet permission, so the app cannot send anything anywhere. Data is stored on the phone, in web storage plus a state file in the app's private folder. **Progress → settings (the gear) → Back up your data** saves a JSON file you choose, and **Restore** loads it back. Uninstalling deletes the data.
 
 ## How it is built
 
@@ -58,7 +61,7 @@ A single-file offline web app (HTML, CSS and JavaScript, fonts embedded) runs in
 web/        app source: data.js (the plan), engine.js (rules), rig.js (figures), ui-*.js (screens)
 android/    WebView shell and Gradle project
 tools/      build and test helpers
-test/       engine unit tests and a stress test over all 84 days
+test/       engine unit tests, UI checks and a stress test over all 84 days
 docs/       the project site (GitHub Pages) and a copy of the web app
 ```
 

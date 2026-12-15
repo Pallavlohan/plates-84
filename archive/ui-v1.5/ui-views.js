@@ -415,7 +415,8 @@
     const tabs = `<div class="seg" style="margin:12px 0 4px"><button class="${tab === 'how' ? 'on' : ''}" data-a="exTab" data-v="how">How to</button><button class="${tab === 'hist' ? 'on' : ''}" data-a="exTab" data-v="hist">History${h.length ? ` (${h.length})` : ''}</button></div>`;
     const target = e ? `<div class="target"><span>Day ${n}: <b>${e.sets} × ${range(e)}</b>${ex.each ? ' each side' : ''}</span><span><b>${e.rir}</b> in the tank</span><span>rest <b>${mmss(e.rest)}</b></span></div>
         <div class="sug ${e.sug.up ? 'up' : ''}"><div><div class="xs mu">Next time</div><div class="w">${unitW(e.sug.w, e.sug.u, ex.perHand)}</div></div><div class="grow sm tx2">${esc(e.sug.why)}</div></div>` : '';
-    const how = `${target}
+    const myNote = E.note(id);
+    const how = `${target}${myNote ? `<div class="pin" role="note">${U.I.pin}<span class="grow">${esc(myNote)}</span></div>` : ''}
       <div class="sec" style="margin-top:16px"><h2 class="h3" style="margin-bottom:8px">Muscles worked</h2>${U.musclesHTML(ex, col)}</div>
       ${U.stepsHTML(ex)}
       <div class="sec" style="margin-top:14px"><h2 class="h3" style="margin-bottom:6px">Key cue</h2><p class="tx2">${esc(ex.cue)}</p>${ex.note ? `<p class="sm mu" style="margin-top:6px">${esc(ex.note)}</p>` : ''}</div>

@@ -12,19 +12,21 @@
       if (k === 'A' || k === 'B') {
         tryit(`gym ${n}`, () => {
           U.openOv(E.isTestDay(n) ? 'test' : 'gym', { n });
-          if (!E.isTestDay(n)) { const st = U.ov.st; for (let i = 0; i < st.steps.length; i++) { st.i = i; U.renderOv(true); } }
+          U.renderOv(true);
           U.closeOv();
         });
       } else if (k === 'R') tryit(`cook ${n}`, () => { U.openOv('cook', { n }); U.renderOv(true); U.closeOv(); });
       else tryit(`swim ${n}`, () => { U.openOv('swim', { n }); U.closeOv(); });
     }
   });
-  ['plan', 'train', 'fuel', 'me'].forEach(t => {
+  ['plan', 'train', 'food', 'progress'].forEach(t => {
     tryit('tab ' + t, () => { U.tab = t; U.render(); });
   });
-  [['A'], ['B'], ['power'], ['pool'], ['rules'], ['tests']].forEach(([v]) => tryit('train ' + v, () => { U.sub.train = v; U.tab = 'train'; U.render(); }));
-  ['today', 'recipes', 'cook', 'shop', 'kitchen', 'fixes'].forEach(v => tryit('fuel ' + v, () => { U.sub.fuel = v; U.tab = 'fuel'; U.render(); }));
-  const sheets = [['day', 5], ['week', 6], ['ex', 'legpress|1'], ['ex', 'slcalf|40'], ['move', 'boxjump'], ['meal', 1], ['meal', 2], ['meal', 3], ['meal', 4], ['ninja'], ['batch'], ['rhythm'], ['supp'], ['rice'], ['checkin', 14], ['checkin', 84], ['ankle', 28], ['swimtest', 37], ['timers'], ['day1'], ['badge', 'auto']];
+  tryit('train guides', () => { ['warm', 'power', 'rules', 'rir', 'tests', 'weeks', 'daily', 'pool', 'day1'].forEach(k => { U.open[k] = true; }); U.tab = 'train'; U.render(); });
+  ['today', 'cook', 'shop', 'kitchen'].forEach(v => tryit('food ' + v, () => { U.sub.food = v; U.tab = 'food'; U.render(); }));
+  ['workouts', 'body', 'badges'].forEach(v => tryit('progress ' + v, () => { U.sub.progress = v; U.tab = 'progress'; U.render(); }));
+  tryit('settings', () => { U.openSheet('settings'); U.closeSheet(); });
+  const sheets = [['day', 5], ['week', 6], ['ex', 'legpress|1'], ['ex', 'slcalf|40'], ['move', 'boxjump'], ['meal', 1], ['meal', 2], ['meal', 3], ['meal', 4], ['ninja'], ['batch'], ['rhythm'], ['supp'], ['rice'], ['why'], ['checkin', 14], ['checkin', 84], ['ankle', 28], ['swimtest', 37], ['timers'], ['day1'], ['badge', 'auto']];
   sheets.forEach(([s, a]) => tryit('sheet ' + s, () => { U.openSheet(s, a); U.closeSheet(); }));
   tryit('mob', () => { U.openOv('mob', { n: 3 }); U.closeOv(); });
   tryit('onboard', () => { U.openOv('onboard'); U.closeOv(); });

@@ -265,4 +265,24 @@ E.swap(22, 24); console.log('swap 22<->24', E.kind(22), E.kind(24), 'warn', E.sw
   ok(E.workoutMuscles(2).prim.length === 0, 'no muscles on a day with no sets');
   E.reset();
 }
+{
+  // pinned exercise notes
+  E.reset();
+  ok(E.note('legpress') === '', 'no note by default');
+  ok(E.setNote('legpress', '  Seat   7,\n feet high ') === 'Seat 7, feet high' && E.note('legpress') === 'Seat 7, feet high', 'note is trimmed and single-spaced');
+  ok(E.setNote('row', 'x'.repeat(300)).length === E.NOTE_MAX, 'note is capped');
+  E.setNote('legpress', '   '); ok(E.note('legpress') === '' && !('legpress' in E.S().notes), 'blank note removes it');
+  E.replace({ onboarded: true }); ok(E.S().notes && typeof E.S().notes === 'object', 'old backups without notes still load');
+  E.replace({ notes: 'bad' }); ok(E.note('row') === '', 'a broken notes field is reset');
+  // live session
+  E.reset();
+  const now = Date.now();
+  ok(E.liveSession(now) === null, 'no live session on a fresh state');
+  E.day(5).gym = { start: now - 20 * 60000, step: 3 };
+  let ls = E.liveSession(now); ok(ls && ls.n === 5 && ls.kind === 'gym' && ls.step === 3, 'started gym is live ' + JSON.stringify(ls));
+  E.day(5).gym.done = true; ok(E.liveSession(now) === null, 'finished gym is not live');
+  E.day(6).cook = { start: now - 6 * 3600000 }; ok(E.liveSession(now) === null, 'stale session is ignored');
+  E.day(7).cook = { start: now - 60000 }; ls = E.liveSession(now); ok(ls && ls.kind === 'cook' && ls.n === 7, 'started cook is live');
+  E.reset();
+}
 console.log(fails ? `${fails} FAILURES` : 'ALL OK');

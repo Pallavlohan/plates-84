@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0E1420">
+<meta name="theme-color" content="#0B0E13">
 <meta name="color-scheme" content="dark">
 <title>Plates 84</title>
 <style>
@@ -12,11 +12,11 @@
 </style>
 </head>
 <body>
-<div id="app"><main id="main"></main><nav id="nav" aria-label="Main"></nav></div>
+<div id="app"><main id="main"></main><div id="livebar" class="hide" role="button" tabindex="0" data-a="resumeLive" aria-label="Resume session"></div><nav id="nav" aria-label="Main"></nav></div>
 <div id="sheet-root"></div>
 <div id="overlay-root"></div>
 <div id="tpill" class="hide" role="button" tabindex="0" aria-label="Timers"></div>
-<div id="toast" role="status" aria-live="polite"></div>
+<div id="snack" role="status" aria-live="polite"><span class="sn-t"></span><button class="sn-a hide" data-a="snackAct"></button></div>
 <canvas id="fx"></canvas>
 <script>
 /*@JS*/

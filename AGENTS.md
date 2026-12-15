@@ -21,10 +21,12 @@ GitHub: https://github.com/Pallavlohan/plates-84
 ## Layout
 
 ```
-web/       app source. data.js = the plan, engine.js = rules, rig.js = SVG figures, body.js = muscle map, ui-*.js = screens
+web/       app source. data.js = the plan, engine.js = rules, rig.js = SVG figures, body.js = muscle map,
+           ui-core.js = shell and shared helpers, ui-today.js, ui-train.js, ui-food.js, ui-progress.js = the four tabs,
+           ui-flows.js = workout, swim, cook, mobility, test day and onboarding screens
 android/   WebView shell, Gradle project
-tools/     build.py (builds dist/index.html), ui_test.py, shot.py, check.sh
-test/      engine.test.js (node), stress.js (runs in a browser page, not node)
+tools/     build.py (builds dist/index.html), check.sh, ui_check.py (UI checks), ui_shots.py (screenshots)
+test/      engine.test.js (node), ui.check.js (UI checks and screenshot setups), stress.js (all 84 days), state30.json (sample data)
 docs/      GitHub Pages site plus a copy of the web app and the APK
 ```
 
@@ -34,8 +36,12 @@ docs/      GitHub Pages site plus a copy of the web app and the APK
 tools/check.sh          # builds dist/index.html and runs the engine tests; must end with ALL OK
 ```
 
-UI tests (`tools/ui_test.py`) and screenshots (`tools/shot.py`) need Playwright and a Chrome.
-Set `CHROME_PATH` to a Chrome binary, or let Playwright use its own Chromium.
+`tools/check.sh` also runs `tools/ui_check.py`: the UI checks in `test/ui.check.js` and the stress test, in headless Chrome
+(chrome-headless-shell). They are skipped when no Chrome is found. `python3 tools/ui_check.py --only food` runs one section;
+`--width 320 --height 640` runs them on a narrow screen.
+
+`python3 tools/ui_shots.py [names]` writes screenshots of the named `shot(...)` setups to `shots/v2/` (git-ignored).
+The v1.5 Playwright scripts are in `archive/ui-v1.5-tests/`.
 
 After a web change, keep the bundled copies in step with the build:
 

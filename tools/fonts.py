@@ -1,11 +1,8 @@
 import base64, pathlib
 from fontTools import subset
 src = pathlib.Path("/usr/share/fonts/truetype/google-fonts/ofl")
-faces = [("Anton", 400, src/"anton/Anton-Regular.ttf"),
-         ("Fira Sans", 400, src/"firasans/FiraSans-Regular.ttf"),
-         ("Fira Sans", 500, src/"firasans/FiraSans-Medium.ttf"),
-         ("Fira Sans", 600, src/"firasans/FiraSans-SemiBold.ttf"),
-         ("Fira Sans", 700, src/"firasans/FiraSans-Bold.ttf")]
+# Text uses the phone's own font (system-ui); only Anton is embedded, for numbers and titles.
+faces = [("Anton", 400, src/"anton/Anton-Regular.ttf")]
 uni = "U+0020-007E,U+00A0-00FF,U+2010-2027,U+2030-203A,U+2190-2199,U+2212,U+2264-2265,U+2022,U+2026,U+2122,U+2009,U+202F"
 css = []
 out = pathlib.Path("/home/claude/plates/fonts")

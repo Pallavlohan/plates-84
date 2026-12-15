@@ -9,7 +9,7 @@
 
   /* ---------- state ---------- */
   const DEF = () => ({ v: 1, start: D.START, unit: 'kg', sound: true, haptics: true, awake: true, riceLvl: 0, swaps: {}, log: {}, hist: {}, swim: {},
-    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], onboarded: false, seen: {}, lastBackup: null, savedAt: 0 });
+    ankle: { tests: {}, jog: {} }, checkins: {}, badges: {}, shop: {}, low: {}, busy: {}, flags: {}, base: {}, timers: [], notes: {}, onboarded: false, seen: {}, lastBackup: null, savedAt: 0 });
   let S = DEF();
   E.S = () => S;
   const bridge = () => (G.Android && typeof G.Android === 'object') ? G.Android : null;
@@ -235,6 +235,29 @@
       if (tot[2] <= tot[1] && tot[1] <= tot[0]) return { w: lw, u, why: 'Stalled two sessions: watch your set-2 video, then add 1 rep or the smallest weight on set 1.', stall: true };
     }
     return { w: lw, u, why: noAdd ? 'Same weights this week.' : `Same weight until every set reaches ${hi}.` };
+  };
+  /* ---------- pinned exercise notes (seat height, grip, machine number) ---------- */
+  E.NOTE_MAX = 140;
+  E.note = id => (typeof S.notes[id] === 'string' ? S.notes[id] : '');
+  E.setNote = (id, text) => {
+    const t = String(text == null ? '' : text).replace(/\s+/g, ' ').trim().slice(0, E.NOTE_MAX);
+    if (t) S.notes[id] = t; else delete S.notes[id];
+    E.save();
+    return t;
+  };
+  /* ---------- a session left open: started, not finished, not stale ---------- */
+  E.LIVE_MAX_MS = 5 * 3600000;
+  E.liveSession = (now = Date.now()) => {
+    let best = null;
+    Object.keys(S.log).forEach(k => {
+      const n = +k, L = S.log[k];
+      ['gym', 'cook'].forEach(kind => {
+        const x = L && L[kind];
+        if (!x || !x.start || x.done || now - x.start > E.LIVE_MAX_MS || x.start > now) return;
+        if (!best || x.start > best.start) best = { n, kind, start: x.start, step: x.step || 0 };
+      });
+    });
+    return best;
   };
   E.saveExercise = (n, id, rec) => {
     S.hist[id] = (S.hist[id] || []).filter(h => h.d !== n);
