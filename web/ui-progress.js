@@ -64,7 +64,7 @@
       <div class="li" role="button" tabindex="0" data-a="import"><div class="grow"><div class="t">Restore from a backup</div><div class="s">Replaces everything in the app</div></div>${U.I.chev}</div>
       <div class="li" role="button" tabindex="0" data-a="resetAll"><div class="grow"><div class="t bad">Reset all data</div><div class="s">Starts the app from scratch</div></div></div></div>
       <div class="dts st-dts">${U.det('gemini', 'What changed from the Gemini plan', `<ul class="bul">${D.CHANGES.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`, 'Every change, and why')}</div>
-      <p class="xs mu st-ver">Plates 84, version 1.5. Everything stays on your phone.</p>` };
+      <p class="xs mu st-ver">Plates 84, version 2.0. Everything stays on your phone.</p>` };
   };
 
   /* ================= BADGE, BACKUP, CHECK-IN, ANKLE, SWIM TEST, TIMERS ================= */
